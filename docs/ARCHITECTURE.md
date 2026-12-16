@@ -22,11 +22,11 @@ Full requirement-by-capability mapping with evidence is in the fit-gap document;
 
 ## 2. Platform decision and version pinning (ADR-000)
 
-**Decision:** Frappe Framework + ERPNext, **version-16 line**, with the ERPNext Indonesia Localization (EIL) app by Agile Technica for Indonesian tax documents.
+**Preferred candidate (not yet ratified):** Frappe Framework + ERPNext, version-16 line, with the ERPNext Indonesia Localization (EIL) app by Agile Technica as the leading Indonesian tax-localization candidate. P1 must prove installability, compatibility and core workflows; P5 must prove tax behavior. ROADMAP.md governs phase and decision status.
 
 Pin policy: exact tags, recorded here and in `sites/apps.txt` / `pyproject` constraints at the P0 exit gate; bumps only through a reviewed compatibility change.
 
-| Component | Repository | Selected version (verified 2026-12-16) | Evidence |
+| Component | Repository | Candidate version (re-verify at P1) | Evidence |
 |---|---|---|---|
 | Frappe Framework | `frappe/frappe` | **v16.66.0** (2026-12-15), `version-16` branch | Latest v16 release; actively patched weekly |
 | ERPNext | `frappe/erpnext` | **v16.63.0** (2026-12-09), `version-16` branch | Latest release; v16 is the current stable major line |
@@ -104,7 +104,7 @@ flowchart LR
 Key properties:
 
 - Single bench, one site, multi-company capable (Company = legal entity; Branch = NITKU-linked business locations per EIL).
-- All UI is served by Frappe (Desk + Lumivara custom pages/portal widgets). There is no separate frontend service; see ADR-001.
+- Default direction is hybrid Desk-first, provisional pending the P2 prototype and ADR-001 ratification. There is no separate frontend service in the baseline proposal.
 - Background workers handle stock reposting, scheduled alerts (expiry, calibration, license, reorder), EIL batch XML generation, and email.
 - Attachments and generated tax XML live in site file storage, included in backups with the database.
 
@@ -226,7 +226,7 @@ Ownership matrix — where each concern lives:
 
 - Docker per `frappe_docker`: compose services for mariadb, redis-cache, redis-queue, backend (gunicorn), websocket, scheduler, nginx; site config via env files.
 - Environments: `dev` (local bench), `staging` (customer-acceptance + tax rehearsal), `prod` (hardened, offsite backups). Identical image tags; config differs by env file.
-- Backups: nightly `bench backup --with-files` + push to offsite object storage; monthly restore rehearsal (P8 gate).
+- Backups: nightly `bench backup --with-files` + push to offsite object storage; monthly restore rehearsal (P7 gate).
 - Observability: JSON logs (Frappe v16 structured logging), worker failure alerting, uptime probe, slow-query monitoring.
 - Performance baseline: sub-second list views on 100k-row ledgers with prepared reports where needed; concurrency test at 50 concurrent users before go-live.
 
@@ -234,8 +234,8 @@ Ownership matrix — where each concern lives:
 
 | ADR | Decision | Status |
 |---|---|---|
-| ADR-000 | Frappe/ERPNext v16 line pinned (Frappe v16.66.0, ERPNext v16.63.0, EIL v1.4.1); no forks; exact-tag pinning | Proposed → ratify at P0 exit |
-| ADR-001 | Frontend = hybrid Desk-first (custom app inside Frappe, no separate SPA); escalation gate defined in UX_FRONTEND_SPEC §4 | Proposed → prototype evidence at P2 gate |
+| ADR-000 | Frappe/ERPNext v16 candidate; no forks; exact-tag pinning | Provisional → ratify after P1 install/compatibility PoC |
+| ADR-001 | Frontend = hybrid Desk-first default; reconsider scoped SPA only with measured evidence | Provisional → ratify after P2 prototype |
 | ADR-002 | EIL pinned as the only Indonesia tax component; Lumivara adds workspace/reports only; no duplicate XML generation | Proposed |
 | ADR-003 | FEFO implemented as custom Pick List logic (native picking has no expiry-based strategy — see fit-gap) | Proposed → validate in P1 spike |
 | ADR-004 | Recall scope computed from ERPNext Serial & Batch Traceability report logic, wrapped in Recall Case DocType | Proposed |
