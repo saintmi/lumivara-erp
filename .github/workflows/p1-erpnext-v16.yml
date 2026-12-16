@@ -79,9 +79,12 @@ jobs:
       - name: Wait for database and Redis
         run: |
           for i in $(seq 1 60); do
-            mariadb-admin ping -h 127.0.0.1 -uroot -proot && break
+            if mariadb-admin --connect-timeout=2 ping -h 127.0.0.1 -uroot -proot >/dev/null 2>&1; then
+              break
+            fi
             sleep 2
           done
+          mariadb-admin --connect-timeout=2 ping -h 127.0.0.1 -uroot -proot
           redis-cli -h 127.0.0.1 ping
 
       - name: Install Bench CLI
