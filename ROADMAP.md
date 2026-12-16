@@ -329,6 +329,7 @@ The 90% target is evaluated as workflow-quality similarity, not visual cloning:
 | [UX_FRONTEND_SPEC.md](docs/UX_FRONTEND_SPEC.md) | UX principles, shell, frontend architecture, design tokens, page templates and interaction rules | UX specification; must align with P2/P7 gates |
 | [SCREEN_INVENTORY.md](docs/SCREEN_INVENTORY.md) | Evidence-based reference screen inventory | UX evidence only |
 | [IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Detailed build tickets, role matrix and test execution plan | Execution detail; subordinate to this roadmap |
+| [INDONESIA_TAX_FILE_WORKFLOW.md](docs/INDONESIA_TAX_FILE_WORKFLOW.md) | Official-template registry, Excel validation/export, manual Coretax handoff and audit workflow | P5 tax specification; requires official template fixtures and practitioner review |
 | ADR files (planned) | Decision context and alternatives | A decision is active only when referenced/ratified here |
 
 **Document maintenance rule:** when scope, phase, version, frontend architecture, tax approach or acceptance criteria change, update this roadmap first or in the same reviewed change as the supporting document. Never leave contradictory phase labels or “selected” decisions in companion docs.
@@ -352,7 +353,7 @@ The 90% target is evaluated as workflow-quality similarity, not visual cloning:
 - ERPNext remains the operational/accounting system of record.
 - Indonesia tax calculation and Coretax workbook mapping are isolated behind a Lumivara-owned tax adapter.
 - EIL is not a required dependency for platform installation, P1 CI, or core ERP workflows. Its code may be audited as a source of reusable ideas, but no EIL capability is accepted without independent evidence.
-- Use versioned official Excel templates as fixtures. A template revision change must be detectable and reviewed; do not silently map columns by approximate header matching.
+- Use versioned official Excel templates as fixtures. A template revision change must be detectable and reviewed; do not silently map columns by approximate header matching. Detailed specification: [INDONESIA_TAX_FILE_WORKFLOW.md](docs/INDONESIA_TAX_FILE_WORKFLOW.md).
 - Export pipeline: select period and records → validate tax identity/classification/rates → calculate/reconcile DPP/PPN/PPh → render exact official workbook → produce row-level validation report → user review/download → manual upload in Coretax → record resulting receipt/reference/status manually or by importing an official result file if one is provided.
 - Preserve source-document links, template version/hash, generation timestamp, actor, validation output and exported file metadata in the audit trail.
 - No automatic browser upload, API calls, credential storage or claims of DJP acknowledgement.
