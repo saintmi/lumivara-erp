@@ -1,12 +1,12 @@
 # Lumivara ERP — ERPNext Fit-Gap Analysis
 
-Last updated: 2026-12-16 · Status: Evidence-based baseline, to be re-verified on the installed v16 stack during P1 (fit-gap PoC)
+Last updated: 2026-12-16 · Status: Evidence-based candidate matrix; re-verify on installed stack during P1. Phase ownership is governed by ROADMAP.md.
 
 Method: capabilities were verified against the actual Frappe/ERPNext v16 sources and release notes, the ERPNext Indonesia Localization (EIL) repository (`agile-technica/erpnext-indonesia-localization`, v1.4.1), and official Indonesian tax sources. Each row classifies the capability as **NATIVE** (works out of the box), **CONFIGURATION** (achievable by setup: templates, workflows, permissions, fixtures), **CUSTOM** (Lumivara app code), **INTEGRATION** (external system), or **GAP** (unsupported/unresolved). Evidence cites the inspected artifact. Where a claim could not be verified from source, it says so and is queued for the P1 PoC.
 
-Verified baseline (2026-12-16): Frappe v16.66.0, ERPNext v16.63.0 (release notes inspected), EIL v1.4.1 (README, `pyproject.toml`, releases inspected).
+Candidate source baseline (2026-12-16): Frappe v16.66.0, ERPNext v16.63.0 and EIL v1.4.1 were inspected as candidates. They are not yet a ratified installable stack; P1 must re-verify compatibility and tests.
 
-Legend: Phase = roadmap phase that owns the row. Must/Should/Nice = requirement criticality.
+Legend: Phase = roadmap phase that owns the row; authoritative phase definitions are in ROADMAP.md. Must/Should/Nice = requirement criticality.
 
 ---
 
