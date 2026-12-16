@@ -45,7 +45,11 @@ grep -q "erpnext_indonesia_localization" "$OUT/site-installed-apps.txt"
 for doctype in "Coretax XML Exporter" "CoreTax Importer" "CoreTax Transaction Code Ref" "CoreTax Barang Jasa Ref" "CoreTax Unit Ref"; do
   result="$(bench --site "$SITE_NAME" execute frappe.db.exists --kwargs "{\"doctype\":\"DocType\",\"name\":\"$doctype\"}")"
   printf '%s: %s\n' "$doctype" "$result" | tee -a "$OUT/eil-doctypes.txt"
-  echo "$result" | grep -q "True"
+  # frappe.db.exists returns the matching document name (or None), not a boolean.
+  if [[ -z "$result" || "$result" == "None" || "$result" == "null" ]]; then
+    echo "Required EIL DocType missing: $doctype" | tee -a "$OUT/RESULT.txt"
+    exit 1
+  fi
 done
 
 echo "P1 smoke assertions: PASS" | tee "$OUT/RESULT.txt"
