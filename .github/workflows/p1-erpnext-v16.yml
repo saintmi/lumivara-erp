@@ -126,6 +126,31 @@ jobs:
           chmod +x scripts/p1/smoke.sh
           scripts/p1/smoke.sh "$BENCH_DIR" "$SITE_NAME"
 
+      - name: Run EIL localization regression suite
+        run: |
+          cd "$BENCH_DIR"
+          mkdir -p "$GITHUB_WORKSPACE/p1-evidence"
+          bench --site "$SITE_NAME" run-tests --app erpnext_indonesia_localization 2>&1 | tee "$GITHUB_WORKSPACE/p1-evidence/eil-tests.txt"
+
+      - name: Run ERPNext procure-to-pay and order-to-cash regression modules
+        run: |
+          cd "$BENCH_DIR"
+          set -o pipefail
+          for module in \
+            erpnext.buying.doctype.purchase_order.test_purchase_order \
+            erpnext.stock.doctype.purchase_receipt.test_purchase_receipt \
+            erpnext.stock.doctype.batch.test_batch \
+            erpnext.stock.doctype.serial_no.test_serial_no \
+            erpnext.selling.doctype.sales_order.test_sales_order \
+            erpnext.stock.doctype.delivery_note.test_delivery_note \
+            erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice \
+            erpnext.accounts.doctype.sales_invoice.test_sales_invoice \
+            erpnext.accounts.doctype.payment_entry.test_payment_entry
+          do
+            echo "=== $module ===" | tee -a "$GITHUB_WORKSPACE/p1-evidence/erpnext-regressions.txt"
+            bench --site "$SITE_NAME" run-tests --module "$module" 2>&1 | tee -a "$GITHUB_WORKSPACE/p1-evidence/erpnext-regressions.txt"
+          done
+
       - name: Upload P1 evidence
         if: always()
         uses: actions/upload-artifact@v4
