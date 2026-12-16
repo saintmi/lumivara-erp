@@ -1,6 +1,6 @@
 # Lumivara ERP — Architecture
 
-Last updated: 2026-12-16 · Status: Baseline proposal for the P0 exit gate · Maintainer: solution architecture
+Last updated: 2026-12-16 · Status: Architecture proposal; platform ratification at P1 and frontend ratification at P2 · Maintainer: solution architecture
 
 Companion documents: [ROADMAP.md](../ROADMAP.md) (authoritative project control) · [ERPNext_FIT_GAP.md](ERPNext_FIT_GAP.md) · [UX_FRONTEND_SPEC.md](UX_FRONTEND_SPEC.md) · [SCREEN_INVENTORY.md](SCREEN_INVENTORY.md) · [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 
