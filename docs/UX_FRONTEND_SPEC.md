@@ -117,7 +117,7 @@ The owner supplied seven mobile-browser screenshots from `app.digikes.com`. The 
 
 Principles (encoded from the roadmap + Digikes findings):
 
-1. **Operational speed first.** Daily transactions (SP, GRN, delivery) must be completable in seconds-to-minutes with keyboard, scan and defaults — AI/OCR-assisted entry is a P7 enhancement, the verification-centric pattern is the baseline.
+1. **Operational speed first.** Daily transactions (SP, GRN, delivery) must be completable in seconds-to-minutes with keyboard, scan and defaults — AI/OCR-assisted entry is a post-MVP enhancement, the verification-centric pattern is the baseline.
 2. **Compliance is proactive, not archival.** License expiry, credit limit, expired batches and calibration due dates interrupt the transaction at the right moment with an explanation and a permitted override path.
 3. **Status is always visible.** Every document shows its workflow state; every invoice shows its faktur/tax state; every batch shows its expiry.
 4. **One screen per job.** Operational consoles (order entry, GRN, picking, opname) are purpose-built pages, not generic form mazes.
@@ -245,7 +245,7 @@ Implementation: tokens as CSS variables overriding Frappe theme variables in `ux
 
 ## 7. Interaction details
 
-1. **Creating transactions.** Two paths: (a) from list/console "Buat" action opening T5 console with defaults (party, date, warehouse, price tier auto-filled); (b) from a source document (SO → Delivery Note) with line copying and residual-quantity prefill. AI/OCR SP upload (Digikes Surat Pesanan AI parity) is a P7 enhancement layered on the same console: upload photo → parsed draft lines → human verification grid (every line editable) → submit; the verification step is mandatory and audited.
+1. **Creating transactions.** Two paths: (a) from list/console "Buat" action opening T5 console with defaults (party, date, warehouse, price tier auto-filled); (b) from a source document (SO → Delivery Note) with line copying and residual-quantity prefill. AI/OCR SP upload (Digikes Surat Pesanan AI parity) is a post-MVP enhancement layered on the same console: upload photo → parsed draft lines → human verification grid (every line editable) → submit; the verification step is mandatory and audited.
 2. **Editing & cancelling.** Draft: free edit. Submitted: cancel requires reason + manager permission; amend creates a new draft linked to the cancelled one (native). Cancel cascades are listed before confirm ("Membatalkan SJ membatalkan pembaruan status terkait").
 3. **Tables: filtering & bulk actions.** Filter chips compose (party + status + period + ED window); saved views per role; bulk actions limited to safe operations (print, export, approve with threshold); destructive bulk actions prohibited.
 4. **Approval flows.** Workflow states native; inbox (T6) groups by DocType with SLA aging; reject requires comment; approval power-checks (amount threshold) defined per workflow configuration, not code.
@@ -271,5 +271,5 @@ Target: ≥ 90% of checklist rows rated Met and time/error thresholds met. Resul
 
 1. PBF/PBAK trial access or recordings per §1.5 — owner action. The seven Apotek THT screenshots now provide [U] evidence for shared shell, navigation, product list, cashier and purchase-entry patterns, but do not close the PBF/PBAK workflow evidence gap.
 2. Exact Indonesian terminology glossary sign-off (owner + tax practitioner) before P2 prototype.
-3. Decision on AI/OCR vendor for SP parsing (P7 scope) — evaluation criteria: on-prem vs cloud, cost, Indonesian handwriting accuracy.
+3. Decision on AI/OCR vendor for SP parsing (post-MVP scope) — evaluation criteria: on-prem vs cloud, cost, Indonesian handwriting accuracy.
 4. Dark mode: supported by token architecture but not an MVP acceptance criterion.
