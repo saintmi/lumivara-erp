@@ -146,7 +146,8 @@ Tax rules must be verified against current official Indonesian regulations and C
 - [x] Set an approximate **90% UX similarity target** as a product direction, not a pixel-perfect or source-code replication requirement.
 - [ ] Do not claim the target is achieved until the reference application has been inspected and Lumivara passes documented user-acceptance comparisons.
 - [ ] Study the real Digikes Supplier workflows first, because Lumivara serves a medical-equipment and medical-consumables distributor; do not use pharmacy/POS screens as the only reference.
-- [ ] Use official trial/demo access, public tutorials and user-provided screenshots or recordings as evidence. Never assume unseen screens or invent workflow details.
+- [x] Capture and inspect seven owner-provided mobile screenshots (home, navigation, product list, cashier and purchase invoice entry); evidence recorded in `docs/SCREEN_INVENTORY.md` and `docs/UX_FRONTEND_SPEC.md`.
+- [ ] Obtain official trial/demo access or recordings for Digikes Supplier/PBF. The supplied screenshots show an Apotek THT context and do not validate distributor-specific workflows. Never assume unseen screens or invent workflow details.
 - [ ] Record observed screens, navigation, field behavior, table interactions, statuses, validation, approvals and end-to-end task sequences in a UX reference inventory.
 
 ### UX principles
@@ -173,7 +174,8 @@ ERPNext/Frappe remains the transaction and accounting foundation candidate. The 
 ### UX discovery and acceptance work
 
 - [ ] Obtain legitimate Digikes trial/demo access or sufficient official/user-provided screen recordings and screenshots.
-- [ ] Inspect at least: dashboard; product master; customer/supplier; purchasing and goods receipt; sales/order/invoice; batch/expiry inventory; stock transfer/opname; returns; reports; user/role controls; mobile screens.
+- [x] Inspect available user-provided screenshots: home, navigation drawer, product master, cashier/sales console and purchase invoice entry (mobile; Apotek THT context only).
+- [ ] Inspect/validate PBF/PBAK-specific screens: dashboard; customer/supplier; SP/order; purchasing and goods receipt; sales/invoice; batch/expiry inventory; stock transfer/opname; returns; AR/TTF; finance/tax reports; user/role controls; desktop and mobile screens.
 - [ ] Map each observed workflow as actor → entry point → steps → validation → status transitions → resulting records.
 - [ ] Separately design Lumivara finance and tax flows; do not assume the Digikes reference covers the required accounting depth or Indonesian tax cases.
 - [ ] Create screen inventory, navigation map, workflow diagrams and reusable component specification before broad frontend implementation.
