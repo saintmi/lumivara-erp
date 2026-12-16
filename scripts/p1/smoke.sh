@@ -42,6 +42,20 @@ bench --site "$SITE_NAME" execute frappe.get_installed_apps | tee "$OUT/site-ins
 grep -q "erpnext" "$OUT/site-installed-apps.txt"
 grep -q "erpnext_indonesia_localization" "$OUT/site-installed-apps.txt"
 
-PYTHONPATH="$ROOT_DIR${PYTHONPATH:+:$PYTHONPATH}" bench --site "$SITE_NAME" execute scripts.p1.verify_site.main | tee "$OUT/doctypes-and-site-checks.txt"
+required_doctypes=(
+  "Customer" "Supplier" "Item" "Purchase Order" "Purchase Receipt"
+  "Purchase Invoice" "Sales Order" "Delivery Note" "Sales Invoice"
+  "Payment Entry" "Serial No" "Batch"
+  "Coretax XML Exporter" "CoreTax Importer"
+  "CoreTax Transaction Code Ref" "CoreTax Barang Jasa Ref" "CoreTax Unit Ref"
+)
+result="$(bench --site "$SITE_NAME" execute frappe.get_all --kwargs '{"doctype":"DocType","filters":{"name":["in",["Customer","Supplier","Item","Purchase Order","Purchase Receipt","Purchase Invoice","Sales Order","Delivery Note","Sales Invoice","Payment Entry","Serial No","Batch","Coretax XML Exporter","CoreTax Importer","CoreTax Transaction Code Ref","CoreTax Barang Jasa Ref","CoreTax Unit Ref"]]},"fields":["name"]}')"
+printf '%s\n' "$result" | tee "$OUT/doctypes-and-site-checks.txt"
+for doctype in "${required_doctypes[@]}"; do
+  if ! grep -Fq "$doctype" <<<"$result"; then
+    echo "Required DocType missing: $doctype" | tee -a "$OUT/RESULT.txt"
+    exit 1
+  fi
+done
 
 echo "P1 smoke assertions: PASS" | tee "$OUT/RESULT.txt"
