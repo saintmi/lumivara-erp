@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: p1-erpnext-v16-${{ github.ref }}
+  group: p1-erpnext-v16-${{ github.run_id }}
   cancel-in-progress: true
 
 jobs:
