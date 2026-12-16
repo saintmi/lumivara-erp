@@ -188,6 +188,10 @@ The phase names below are authoritative. Supporting documents must use these pha
 - **Exit:** authoritative docs aligned; no contradictory phase/architecture claims; repo governance agreed.
 
 ### P1 — Platform compatibility and ERPNext proof
+
+**Live status (2026-12-17):** install/compatibility proof is underway. Automated harness: [P1 GitHub Actions run](https://github.com/saintmi/lumivara-erp/actions/runs/49881119888). Earlier harness attempts exposed missing runner dependencies (MariaDB client and Redis server binaries); both have been added to the latest attempt. No platform compatibility result is claimed until clean install, migration, EIL tests and ERPNext regression suites complete.
+
+- [x] Create reproducible disposable CI harness with pinned source references and test artifact collection.
 - [ ] Re-verify candidate Frappe/ERPNext/EIL versions from official repositories and compatibility metadata.
 - [ ] Build disposable development/staging bench using pinned candidate versions.
 - [ ] Install ERPNext and EIL; run migrations, smoke tests and CI.
