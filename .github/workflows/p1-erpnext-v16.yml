@@ -128,13 +128,24 @@ jobs:
           chmod +x scripts/p1/smoke.sh
           scripts/p1/smoke.sh "$BENCH_DIR" "$SITE_NAME"
 
-      - name: Run EIL localization regression suite
+      - name: Run EIL upstream pytest diagnostics (non-gating)
+        continue-on-error: true
         run: |
           cd "$BENCH_DIR"
           mkdir -p "$GITHUB_WORKSPACE/p1-evidence"
           ./env/bin/python -m pip install pytest
-          ./env/bin/python -m pytest -q apps/erpnext_indonesia_localization/erpnext_indonesia_localization/tests 2>&1 | tee "$GITHUB_WORKSPACE/p1-evidence/eil-pytest.txt"
+          set -o pipefail
+          ./env/bin/python -m pytest -q apps/erpnext_indonesia_localization/erpnext_indonesia_localization/tests 2>&1 | tee "$GITHUB_WORKSPACE/p1-evidence/eil-pytest-diagnostic.txt"
+
+      - name: Run EIL site-integrated regression suite
+        run: |
+          cd "$BENCH_DIR"
+          set -o pipefail
           bench --site "$SITE_NAME" run-tests --app erpnext_indonesia_localization 2>&1 | tee "$GITHUB_WORKSPACE/p1-evidence/eil-frappe-tests.txt"
+
+      - name: Install ERPNext regression test dependency
+        run: |
+          "$BENCH_DIR/env/bin/python" -m pip install "freezegun~=1.5.5"
 
       - name: Run ERPNext procure-to-pay and order-to-cash regression modules
         run: |
