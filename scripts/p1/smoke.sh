@@ -42,14 +42,6 @@ bench --site "$SITE_NAME" execute frappe.get_installed_apps | tee "$OUT/site-ins
 grep -q "erpnext" "$OUT/site-installed-apps.txt"
 grep -q "erpnext_indonesia_localization" "$OUT/site-installed-apps.txt"
 
-for doctype in "Coretax XML Exporter" "CoreTax Importer" "CoreTax Transaction Code Ref" "CoreTax Barang Jasa Ref" "CoreTax Unit Ref"; do
-  result="$(bench --site "$SITE_NAME" execute frappe.db.exists --kwargs "{\"doctype\":\"DocType\",\"name\":\"$doctype\"}")"
-  printf '%s: %s\n' "$doctype" "$result" | tee -a "$OUT/eil-doctypes.txt"
-  # frappe.db.exists returns the matching document name (or None), not a boolean.
-  if [[ -z "$result" || "$result" == "None" || "$result" == "null" ]]; then
-    echo "Required EIL DocType missing: $doctype" | tee -a "$OUT/RESULT.txt"
-    exit 1
-  fi
-done
+PYTHONPATH="$ROOT_DIR${PYTHONPATH:+:$PYTHONPATH}" bench --site "$SITE_NAME" execute scripts.p1.verify_site.main | tee "$OUT/doctypes-and-site-checks.txt"
 
 echo "P1 smoke assertions: PASS" | tee "$OUT/RESULT.txt"
