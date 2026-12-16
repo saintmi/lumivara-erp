@@ -1,6 +1,6 @@
 # Lumivara ERP — UX & Frontend Specification
 
-Last updated: 2026-12-16 · Status: UX baseline; updated with seven owner-provided Digikes in-app screenshots on 2026-12-16
+Last updated: 2026-12-16 · Status: UX specification baseline; roadmap governs phases and provisional frontend decisions
 
 Companions: [SCREEN_INVENTORY.md](SCREEN_INVENTORY.md) (screen-by-screen specs) · [ARCHITECTURE.md](ARCHITECTURE.md) (ADR-001) · [ROADMAP.md](../ROADMAP.md)
 
@@ -134,7 +134,7 @@ Principles (encoded from the roadmap + Digikes findings):
 | B. Separate SPA | frappe-ui/React app consuming REST/RPC | Total control, app-store-grade UX | Rebuilds auth/session/permissions/search/print; double maintenance; upgrade risk; violates "no premature separate frontend" roadmap rule |
 | C. **Hybrid (selected)** | Desk as backbone + Lumivara app providing: custom workspaces, branded theme (design tokens), purpose-built custom pages for high-frequency flows, frappe-ui widgets embedded | 80/20: native muscle where it is strong (lists, reports, audit), custom where Digikes-quality speed is needed; one deployment; progressive | Requires disciplined pattern library to avoid one-off pages |
 
-**Decision:** Option C, per ADR-001. **Escalation gate (P2 exit):** if the clickable prototype shows Desk cannot meet the §8 acceptance thresholds for >2 of the 5 core flows even after hybrid remediation, a scoped SPA for those flows only is reconsidered with a new ADR. This keeps the roadmap rule "do not prematurely commit to a separate stack".
+**Provisional default:** Option C, pending P2 prototype and ADR-001 ratification. **Escalation gate (P2 exit):** if the clickable prototype shows Desk cannot meet the §8 acceptance thresholds for >2 of the 5 core flows even after hybrid remediation, a scoped SPA for those flows only is reconsidered with a new ADR. This keeps the roadmap rule "do not prematurely commit to a separate stack".
 
 Technical shape of Option C:
 
