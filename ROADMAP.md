@@ -137,3 +137,47 @@ Tax rules must be verified against current official Indonesian regulations and C
 - Record architecture changes and compatibility changes in this roadmap.
 - Every claimed feature must have a test, reproducible demonstration or explicit documented limitation.
 - Keep secrets, customer data, tax identifiers and production exports out of Git.
+
+## UX and frontend product direction
+
+### Product decision — Digikes as the UX benchmark
+
+- [x] Set Digikes as the primary reference for user experience and operational flow.
+- [x] Set an approximate **90% UX similarity target** as a product direction, not a pixel-perfect or source-code replication requirement.
+- [ ] Do not claim the target is achieved until the reference application has been inspected and Lumivara passes documented user-acceptance comparisons.
+- [ ] Study the real Digikes Supplier workflows first, because Lumivara serves a medical-equipment and medical-consumables distributor; do not use pharmacy/POS screens as the only reference.
+- [ ] Use official trial/demo access, public tutorials and user-provided screenshots or recordings as evidence. Never assume unseen screens or invent workflow details.
+- [ ] Record observed screens, navigation, field behavior, table interactions, statuses, validation, approvals and end-to-end task sequences in a UX reference inventory.
+
+### UX principles
+
+- UX is a core product architecture concern and must be designed before feature implementation, not postponed as visual polish.
+- Reproduce the useful interaction patterns and workflow clarity of the reference while designing Lumivara's own visual identity and domain model.
+- Optimize for fast daily work: clear navigation, low-friction forms, searchable/filterable tables, useful defaults, bulk actions where safe, visible status, actionable validation, contextual history and role-appropriate dashboards.
+- Provide responsive layouts for desktop, tablet and mobile; prioritize operational desktop workflows while ensuring mobile monitoring and field-service tasks remain practical.
+- Indonesian is the default interface language; keep labels and data structures ready for English where needed.
+- Maintain consistent design tokens and reusable frontend components for spacing, typography, color, forms, tables, dialogs, notifications, navigation and responsive behavior.
+- Do not copy proprietary source code, assets, branding or protected visual materials. Recreate interaction principles independently.
+
+### Frontend experience architecture
+
+1. **Experience shell:** application navigation, sidebar, global search, workspace switcher, breadcrumbs, notifications, user menu and responsive behavior.
+2. **Operational workspaces:** dashboard and task-oriented screens for sales, purchasing, inventory, customers, suppliers and principals.
+3. **Finance workspace:** cash/bank, accounts receivable/payable, payment allocation, bank reconciliation, general ledger and financial statements.
+4. **Tax workspace:** tax profiles, input/output tax documents, PPN/PPh workflows, corrections/returns/cancellations, Coretax exchange status and reconciliation.
+5. **Equipment service workspace:** installed-base register, serial history, installation, warranty, maintenance, calibration, service visits and contracts.
+6. **Shared interaction system:** consistent list/detail/form patterns, filters, saved views, approvals, audit history, attachments, exports and permission-aware actions.
+
+ERPNext/Frappe remains the transaction and accounting foundation candidate. The Lumivara frontend/experience layer and custom distributor workflows must be implemented without unnecessary modifications to upstream ERPNext core. Validate the best implementation approach during the fit-gap and technical spike; do not prematurely commit to a separate frontend stack if native Frappe capabilities can meet the UX requirements cleanly.
+
+### UX discovery and acceptance work
+
+- [ ] Obtain legitimate Digikes trial/demo access or sufficient official/user-provided screen recordings and screenshots.
+- [ ] Inspect at least: dashboard; product master; customer/supplier; purchasing and goods receipt; sales/order/invoice; batch/expiry inventory; stock transfer/opname; returns; reports; user/role controls; mobile screens.
+- [ ] Map each observed workflow as actor → entry point → steps → validation → status transitions → resulting records.
+- [ ] Separately design Lumivara finance and tax flows; do not assume the Digikes reference covers the required accounting depth or Indonesian tax cases.
+- [ ] Create screen inventory, navigation map, workflow diagrams and reusable component specification before broad frontend implementation.
+- [ ] Build a clickable or working frontend prototype for representative workflows and review it against the reference.
+- [ ] Conduct task-based acceptance testing with realistic distributor scenarios and representative users.
+- **UX exit gate:** reference evidence captured; key workflows documented; finance and tax journeys included; responsive and permission behavior tested; stakeholders accept the usability and workflow quality. The 90% target is evaluated qualitatively against agreed screens and tasks, not asserted as an unsupported numerical measurement.
+
