@@ -19,7 +19,7 @@ permissions:
 
 concurrency:
   group: p1-erpnext-v16-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   install-and-smoke:
