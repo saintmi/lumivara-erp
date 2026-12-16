@@ -1,6 +1,6 @@
 # Lumivara ERP — UX & Frontend Specification
 
-Last updated: 2026-12-16 · Status: Baseline for P2; Digikes research refreshed from public sources on 2026-12-16
+Last updated: 2026-12-16 · Status: UX baseline; updated with seven owner-provided Digikes in-app screenshots on 2026-12-16
 
 Companions: [SCREEN_INVENTORY.md](SCREEN_INVENTORY.md) (screen-by-screen specs) · [ARCHITECTURE.md](ARCHITECTURE.md) (ADR-001) · [ROADMAP.md](../ROADMAP.md)
 
@@ -12,12 +12,13 @@ Companions: [SCREEN_INVENTORY.md](SCREEN_INVENTORY.md) (screen-by-screen specs) 
 
 Evidence classes used below:
 
-- **[O] Observed** — read directly from Digikes' public web properties during this audit (digikes.com homepage fetched 2026-12-16).
-- **[D] Documented** — stated by Digikes' own product pages (digikes.id/software-pbf) or their published editorial site (blog.apotekdigital.com).
-- **[I] Inferred** — UX pattern implied by a documented feature but whose exact screen behavior we have not seen.
-- **[V] Requires validation** — must be confirmed with legitimate trial access before build decisions.
+- **[O] Observed** — read directly from Digikes' public web properties.
+- **[D] Documented** — stated by Digikes' own product pages or published editorial site.
+- **[U] User-provided screen evidence** — visible directly in screenshots supplied by the Lumivara owner on 2026-12-16. These establish only what is visible in those captures, not unseen behavior.
+- **[I] Inferred** — UX pattern inferred from observed/documented evidence.
+- **[V] Requires validation** — must be confirmed with legitimate PBF/PBAK trial access or further user-provided evidence before build decisions.
 
-We did **not** access app.digikes.com and we do not claim to have inspected any in-app screen. No proprietary assets, source code or protected designs were copied.
+We have not independently logged into or explored the Digikes application. The seven owner-provided screenshots do show in-app screens, but the visible account context is **Apotek THT** and includes pharmacy/clinic functionality. They are valid evidence for the shared application shell and selected transaction patterns, not proof of the Digikes Supplier/PBF experience. No proprietary source code or assets were copied.
 
 ### 1.2 What Digikes is [O/D]
 
@@ -79,6 +80,36 @@ Request exactly the following from Digikes (free trial offered on site) or from 
 4. Printed/exported sample documents (faktur, surat jalan) for structure reference (not design copying).
 
 Until then, Lumivara designs from the documented feature semantics (§1.3) and Frappe-native patterns; no unseen screen is copied or asserted.
+
+
+### 1.6 Owner-provided in-app screenshots [U] — inspected 2026-12-16
+
+The owner supplied seven mobile-browser screenshots from `app.digikes.com`. The visible account label is **Apotek THT**. The captures show the following:
+
+| Screen captured | Directly visible evidence | Lumivara design implication | Boundary |
+|---|---|---|---|
+| Home | Greeting/welcome panel, help/tutorial action, support action, large visual/announcement cards | Home should have a role-specific welcome/operations area, contextual help and a small number of useful announcements; avoid making promotional banners the primary ERP content | Apotek home, not distributor dashboard |
+| Main navigation drawer | Slide-over blue navigation panel, organization identity, in-menu feature search, grouped expandable modules, selected group shown as a light panel, long vertical scroll | Use a searchable, grouped navigation drawer with clear expanded/selected states; keep Lumivara's own visual identity and avoid excessive nested scrolling | Exact role-dependent menu and desktop behavior unknown |
+| Product list | Large page title; QR and add actions; search; filter; utility actions including download/print; dense tabular rows with product name, SKU and rack/location; horizontal table overflow | Master-data list should combine prominent search/filter/create, useful utility actions, dense readable rows and explicit SKU/location; on mobile use prioritized columns or deliberate horizontal scroll with visible affordance | Captured columns are pharmacy-oriented; Lumivara needs medical-device, batch and serial columns |
+| Cashier / sales console | Persistent top bar with session code and utility/notification icons; prominent product search; cart grid with horizontally arranged columns; large total; separate summary panel with invoice discount toggle (%/Rp), promotion, service, packaging, shipping and other costs; fixed bottom action toolbar; PKP status indicator | High-frequency transaction screen should keep product lookup and running total prominent, separate line-entry from totals/charges, support percentage or fixed-amount discounts, and preserve key actions in a reachable toolbar. Lumivara should adapt charges to distributor sales (freight, installation, handling, insurance, other approved charges) | Pharmacy POS-specific fields (service/packaging/promo) are not requirements by themselves; distributor workflow and accounting treatment must determine Lumivara fields |
+| Purchase invoice entry | Strong page title with back/save actions; supplier lookup plus create shortcut; purchase-order number; invoice tax type; receiving warehouse; line grid with product, expiry date and partially visible batch column; add-products shortcut; subtotal refresh; invoice discount (%/Rp), cashback, other charges and notes; PKP status; invoice upload/read action | Purchase invoice/receipt workflow should make supplier, PO reference, tax treatment and receiving warehouse visible at the top; item rows must capture expiry and batch where applicable; totals/discount/charges/notes belong in a distinct summary area; support attachment capture and assisted data extraction only with human verification | Screenshot does not prove OCR accuracy, approval behavior, or whether invoice and physical receipt are one or separate transactions |
+
+#### 1.6.1 Shared interaction patterns observed
+
+1. **Persistent application chrome:** a compact top bar remains visible across screens, carrying navigation/session context, notifications and user/utility actions.
+2. **Search-first operation:** product lookup is prominent on both the product list and cashier screen; navigation itself also has feature search.
+3. **Grouped module navigation:** modules expand/collapse, and the active group is visually distinguished from the rest of the drawer.
+4. **Action hierarchy:** primary actions (add/save) are visually prominent; secondary utilities (filter, download, print, refresh) are grouped near the relevant content.
+5. **Transaction separation:** line items and financial totals/adjustments are visually distinct rather than mixed into one undifferentiated form.
+6. **Mobile compromises are explicit:** wide tables use horizontal overflow; the bottom action strip keeps frequent actions reachable. Lumivara should test whether responsive cards/priority columns are better for each workflow rather than copying horizontal overflow everywhere.
+7. **Operational context is surfaced:** session code and PKP status are visible without opening settings.
+
+#### 1.6.2 What these screenshots do not establish
+
+- They do not show Digikes Supplier/PBF-specific screens, including SP/customer qualification, distributor credit control, warehouse receiving, batch FEFO allocation, distributor AR collection/TTF, serial-number equipment handling or service management.
+- They do not establish desktop layout, keyboard shortcuts, exact field validation, role permissions, workflow approvals, persistence, backend behavior, or accounting postings.
+- The cashier and purchase screenshots do not establish that all displayed amounts/charges map to equivalent Lumivara accounting concepts.
+- The screenshots are reference evidence for interaction patterns only. Lumivara must implement its own domain model, terminology, visual identity and accessible responsive behavior.
 
 ## 2. UX target and principles
 
@@ -238,7 +269,7 @@ Target: ≥ 90% of checklist rows rated Met and time/error thresholds met. Resul
 
 ## 9. Open items
 
-1. Trial access/recordings per §1.5 — owner action; unlocks [V] rows and any pattern corrections before P3 build.
+1. PBF/PBAK trial access or recordings per §1.5 — owner action. The seven Apotek THT screenshots now provide [U] evidence for shared shell, navigation, product list, cashier and purchase-entry patterns, but do not close the PBF/PBAK workflow evidence gap.
 2. Exact Indonesian terminology glossary sign-off (owner + tax practitioner) before P2 prototype.
 3. Decision on AI/OCR vendor for SP parsing (P7 scope) — evaluation criteria: on-prem vs cloud, cost, Indonesian handwriting accuracy.
 4. Dark mode: supported by token architecture but not an MVP acceptance criterion.
