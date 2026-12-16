@@ -72,7 +72,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config mariadb-client libmariadb-dev libmariadb-dev-compat libffi-dev libssl-dev libjpeg-dev zlib1g-dev liblcms2-dev libwebp-dev libpq-dev xvfb redis-tools
+          sudo apt-get install -y build-essential pkg-config mariadb-client libmariadb-dev libmariadb-dev-compat libffi-dev libssl-dev libjpeg-dev zlib1g-dev liblcms2-dev libwebp-dev libpq-dev xvfb redis-server redis-tools
           npm install --global yarn@1.22.22
           python -m pip install --upgrade pip uv
 
@@ -93,6 +93,10 @@ jobs:
           cd "$BENCH_DIR"
           git -C apps/frappe rev-parse HEAD | tee "$GITHUB_WORKSPACE/frappe-sha.txt"
           test "$(git -C apps/frappe describe --tags --exact-match)" = "$FRAPPE_REF"
+          # Reuse the disposable Redis service for all Bench Redis namespaces.
+          bench set-config -g redis_cache redis://127.0.0.1:6379
+          bench set-config -g redis_queue redis://127.0.0.1:6379
+          bench set-config -g redis_socketio redis://127.0.0.1:6379
 
       - name: Fetch pinned ERPNext and EIL
         run: |
