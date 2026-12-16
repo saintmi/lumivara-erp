@@ -104,7 +104,7 @@ jobs:
           bench get-app --branch "$ERPNEXT_REF" erpnext
           # Git clone --branch accepts branch/tag names, not arbitrary commit SHAs.
           bench get-app erpnext_indonesia_localization "$EIL_REPO"
-          git -C apps/erpnext_indonesia_localization fetch --depth 1 origin "$EIL_REF"
+          git -C apps/erpnext_indonesia_localization fetch --depth 1 upstream "$EIL_REF"
           git -C apps/erpnext_indonesia_localization checkout --detach "$EIL_REF"
           test "$(git -C apps/erpnext describe --tags --exact-match)" = "$ERPNEXT_REF"
           test "$(git -C apps/erpnext_indonesia_localization rev-parse HEAD)" = "$EIL_REF"
