@@ -1,7 +1,7 @@
 # P1 — Platform Compatibility and ERPNext Proof
 
 Last updated: 2026-12-17  
-Status: **IN PROGRESS — automated install proof committed; execution evidence pending**  
+Status: **IN PROGRESS — latest full install attempt running in GitHub Actions**  
 Authority: [ROADMAP.md](../ROADMAP.md), Phase P1
 
 ## 1. Purpose and exit criteria
@@ -26,7 +26,7 @@ P1 exit requires:
 
 | Component | Candidate | Source reference | Status |
 |---|---|---|---|
-| Frappe Framework | v16.66.0 | [release](https://github.com/frappe/frappe/releases/tag/v16.66.0) | Candidate; install test pending |
+| Frappe Framework | v16.66.0 | [release](https://github.com/frappe/frappe/releases/tag/v16.66.0) | Candidate; clean bench init pending |
 | ERPNext | v16.63.0 | [release](https://github.com/frappe/erpnext/releases/tag/v16.63.0) | Candidate; install test pending |
 | ERPNext Indonesia Localization | develop commit `4c5273d14370920f3517fa75780fa497a0787c02` | [exact commit](https://github.com/agile-technica/erpnext-indonesia-localization/commit/4c5273d14370920f3517fa75780fa497a0787c02) | Candidate; install test pending |
 | Python | 3.14 | [Frappe installation requirements](https://docs.frappe.io/framework/user/en/installation) | Required by current v16 docs |
@@ -40,7 +40,8 @@ The EIL branch head is pinned by commit SHA rather than the moving `develop` bra
 
 ## 3. Automated installation proof
 
-Workflow: [P1 — ERPNext v16 compatibility proof](../.github/workflows/p1-erpnext-v16.yml)
+Workflow: [P1 — ERPNext v16 compatibility proof](../.github/workflows/p1-erpnext-v16.yml)  
+Latest attempt: [GitHub Actions run 49881119888](https://github.com/saintmi/lumivara-erp/actions/runs/49881119888) — running.
 
 The workflow provisions disposable services (MariaDB 11.8 and Redis 7), installs Python 3.14 / Node 24 / Bench, then:
 
@@ -102,7 +103,7 @@ The EIL repository's recent CodeQL workflow run on the pinned commit succeeded, 
 
 | ID | Work | Evidence | Status |
 |---|---|---|---|
-| P1-01 | Install pinned Frappe + ERPNext + EIL in CI | Workflow run + artifact | Running / pending evidence |
+| P1-01 | Install pinned Frappe + ERPNext + EIL in CI | Workflow run + artifact | Latest attempt 49881119888 running; previous harness failures corrected (missing MariaDB client and Redis server binaries) |
 | P1-02 | Verify EIL app import and DocTypes | Smoke artifact | Included in current run |
 | P1-03 | Verify baseline master/transaction DocTypes | Test output | Not implemented |
 | P1-04 | Execute procure-to-pay transaction | Purchase Receipt / Purchase Invoice / GL evidence | Not implemented |
