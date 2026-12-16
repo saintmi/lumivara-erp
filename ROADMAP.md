@@ -189,7 +189,7 @@ The phase names below are authoritative. Supporting documents must use these pha
 
 ### P1 — Platform compatibility and ERPNext proof
 
-**Live status (2026-12-17):** pinned Frappe bench initialization, ERPNext site installation, EIL installation/migration and asset build have passed on [run 49881907552](https://github.com/saintmi/lumivara-erp/actions/runs/49881907552). The following smoke assertion failed because the harness assumed `frappe.db.exists` returns a boolean; it returns the document name or `None`. The assertion has been corrected and is being rerun on [run 49883397417](https://github.com/saintmi/lumivara-erp/actions/runs/49883397417). EIL/ERPNext regression suites remain pending. Do not ratify the version pins yet.
+**Live status (2026-12-17):** pinned Frappe bench initialization, ERPNext site installation, EIL installation/migration and asset build have passed on [run 49881907552](https://github.com/saintmi/lumivara-erp/actions/runs/49881907552). The following smoke assertion failed because the harness assumed `frappe.db.exists` returns a boolean; it returns the document name or `None`. The check has been replaced with an importable Frappe site verifier that checks the baseline ERPNext and EIL DocTypes; rerun [49884678044](https://github.com/saintmi/lumivara-erp/actions/runs/49884678044) is in progress. EIL/ERPNext regression suites remain pending. Do not ratify the version pins yet.
 
 - [x] Create reproducible disposable CI harness with pinned source references and test artifact collection.
 - [ ] Re-verify candidate Frappe/ERPNext/EIL versions from official repositories and compatibility metadata.
