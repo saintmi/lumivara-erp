@@ -34,7 +34,7 @@ Finance/accounting and Indonesian tax are core product workspaces, not later add
 - Keep upstream Frappe/ERPNext close to upstream; custom behavior belongs in Lumivara app(s).
 - Pin exact compatible versions before any reproducible build or production deployment; do not follow moving branches in production.
 - Treat all release/version claims as candidates until verified in an installable POC and CI.
-- Isolate Indonesian localization and tax integration; never duplicate tax XML generation without a documented gap and ADR.
+- Isolate Indonesian tax logic from ERPNext core. Treat Indonesia localization apps as optional, independently audited adapters—not prerequisites for the ERP platform. The baseline Coretax workflow is file-based: generate/validate the applicable official Excel template, then a user uploads it manually in Coretax. Do not build or assume a DJP/Coretax API.
 - Separate physical receipt, quality/administrative release and commercial availability where the risk profile requires it.
 - Never let expired, quarantined, recalled or otherwise blocked stock be picked by a normal workflow.
 - Every approval, override, stock movement, tax change and cancellation must be attributable and auditable.
@@ -156,7 +156,7 @@ Use these sources as design references, not as proof that Lumivara has implement
 ### 5.1 Platform
 Frappe Framework + ERPNext v16 line is the **preferred candidate**, not yet a production pin. The candidate versions recorded in ARCHITECTURE.md must be rechecked for current compatibility, supported Python/Node/database versions, app dependencies, migration behavior and CI before P1 exit.
 
-Indonesia localization candidate: Agile Technica ERPNext Indonesia Localization (EIL). Treat it as an independently audited dependency; verify source, release compatibility, tax coverage, permissions, migrations and test results. Do not assume the newest tag is automatically suitable.
+Indonesia tax candidate strategy: do not make EIL a mandatory platform dependency. EIL may be retained only as an optional reference/adapter after independent review. Tax rules, mapping and Coretax spreadsheet generation must be isolated in a Lumivara-owned tax adapter so that ERPNext core remains installable and testable without EIL. The baseline Coretax process is export-to-official-Excel-template, human review, manual upload in Coretax, then manual/imported reconciliation of resulting status or reference data. No DJP/Coretax API is assumed or planned.
 
 ### 5.2 Repository boundaries
 - `saintmi/lumivara-erp`: project control plane, roadmap, architecture, fit-gap, UX references, ADRs, test plans and deployment/rehearsal configuration.
@@ -233,15 +233,17 @@ The phase names below are authoritative. Supporting documents must use these pha
 - **Exit:** signed accounting mapping; reconciled transaction-to-GL tests; finance users accept workflows and reports.
 
 ### P5 — Indonesian tax and regulatory evidence
-- [ ] Validate EIL compatibility and tax data model against P1-installed stack.
-- [ ] Map NPWP/NIK/NITKU and branch/company tax profiles.
-- [ ] Validate PPN input/output cases, effective-dated rates and applicable tax templates with tax practitioner.
-- [ ] Test e-Faktur/Coretax file generation, manual submission handoff, import of DJP status/approval and reconciliation.
-- [ ] Validate returns, replacements, cancellations and correction scenarios.
-- [ ] Define PPh withholding categories, e-Bupot operational handoff/export and reconciliation.
-- [ ] Build tax operations queue, tax-period close and exception reporting.
+- [ ] Define a Lumivara-owned, independently testable tax adapter; do not require EIL to install for ERPNext core operation.
+- [ ] Map NPWP/NIK/NITKU and company/branch tax profiles without imposing unverified mandatory fields on unrelated ERPNext workflows.
+- [ ] Validate PPN input/output cases, effective-dated rates, DPP/discount/rounding rules and applicable tax categories with a qualified Indonesian tax practitioner.
+- [ ] Obtain the current official Coretax Excel templates and build versioned workbook import/export adapters; preserve sheet names, headers, data types, code lists, formulas and required validations exactly.
+- [ ] Implement pre-export validation, row-level error reports, preview/review, export evidence and reproducible XLSX generation; user manually uploads the workbook to Coretax.
+- [ ] Support manual recording/import of Coretax-generated references/statuses where available; never label a workbook as submitted or accepted without user-provided evidence.
+- [ ] Validate returns, replacements, cancellations and correction scenarios using the official manual workflow.
+- [ ] Define PPh withholding categories and the relevant official spreadsheet/template handoff and reconciliation.
+- [ ] Build tax operations queue, tax-period close, exception reporting and tax-to-GL reconciliation.
 - [ ] Map CDAKB and authorization/document evidence requirements to records, owners, due dates and audit trail; obtain regulatory review.
-- **Exit:** practitioner-reviewed tax matrix; repeatable import/export tests; reconciled tax-to-GL evidence; limitations and manual steps documented. No unsupported API or compliance claim.
+- **Exit:** practitioner-reviewed tax matrix; official-template fixture tests; repeatable XLSX round-trip/validation tests; reconciled tax-to-GL evidence; manual steps and limitations documented. No API assumption or unsupported compliance claim.
 
 ### P6 — Medical equipment lifecycle
 - [ ] Define Equipment Registry linked to Serial No and customer/site.
@@ -266,7 +268,7 @@ The phase names below are authoritative. Supporting documents must use these pha
 
 ### Post-MVP — Deferred enhancements
 - AI/OCR for Surat Pesanan and supplier invoices, only after deterministic workflows and field validation are stable.
-- Automated Coretax/API submission only if DJP publishes a supported interface and legal/technical validation is completed.
+- Automated Coretax submission is out of scope. Reconsider only if the owner explicitly changes the requirement and a supported official interface is demonstrated.
 - Advanced demand forecasting, AI reorder suggestions, route optimization, customer portal and mobile offline support.
 - Advanced consignment, loaner tray, cold-chain and GS1/UDI integrations where confirmed by actual business requirements.
 - Dark mode and cosmetic refinements beyond accessibility and usability requirements.
@@ -311,10 +313,10 @@ The 90% target is evaluated as workflow-quality similarity, not visual cloning:
 ### ADR index (authoritative status)
 - ADR-000 Platform/version: **provisional candidate**; ratify only after P1.
 - ADR-001 Frontend: **hybrid Desk-first default, provisional**; ratify after P2 prototype.
-- ADR-002 Indonesia localization: **EIL candidate, pending P1/P5 verification**.
+- ADR-002 Indonesia tax: **file-based manual Coretax workflow; EIL is optional and non-blocking, pending P5 fit-gap review**.
 - ADR-003 FEFO: custom allocator only if P1 proves native gap; validate at P1/P3.
 - ADR-004 Recall: use native traceability source data plus Lumivara Recall Case; validate at P3.
-- ADR-005 Coretax exchange: file-based baseline; no unsupported API automation.
+- ADR-005 Coretax exchange: **official Excel template generation + manual Coretax upload; no API integration**.
 - ADR-006 Equipment lifecycle: native serial/maintenance capabilities plus Lumivara registry/service extensions; validate at P6.
 
 ## 10. Supporting document register
@@ -340,3 +342,22 @@ The 90% target is evaluated as workflow-quality similarity, not visual cloning:
 - Separate facts observed in product screens from vendor marketing claims and our design inference.
 - Keep secrets, customer data, tax identifiers and production exports out of Git.
 - Do not start broad implementation before P1 and P2 gates pass.
+
+
+## 12. Decision update — Coretax file-based workflow (2026-12-17)
+
+**Owner-confirmed decision:** Coretax/DJP integration is file-based for Lumivara. The system will prepare data in the official Excel template format; an authorized user reviews and uploads the workbook manually in Coretax. Do not design, implement, test, or document a presumed DJP API. Do not display “submitted”, “accepted”, or “approved” merely because a workbook was generated.
+
+**Architecture consequences**
+- ERPNext remains the operational/accounting system of record.
+- Indonesia tax calculation and Coretax workbook mapping are isolated behind a Lumivara-owned tax adapter.
+- EIL is not a required dependency for platform installation, P1 CI, or core ERP workflows. Its code may be audited as a source of reusable ideas, but no EIL capability is accepted without independent evidence.
+- Use versioned official Excel templates as fixtures. A template revision change must be detectable and reviewed; do not silently map columns by approximate header matching.
+- Export pipeline: select period and records → validate tax identity/classification/rates → calculate/reconcile DPP/PPN/PPh → render exact official workbook → produce row-level validation report → user review/download → manual upload in Coretax → record resulting receipt/reference/status manually or by importing an official result file if one is provided.
+- Preserve source-document links, template version/hash, generation timestamp, actor, validation output and exported file metadata in the audit trail.
+- No automatic browser upload, API calls, credential storage or claims of DJP acknowledgement.
+
+**P1 CI finding from run 49909609443**
+- Frappe init, ERPNext install, EIL install/migration/build, P1 smoke assertions, isolated EIL integration test and the first six ERPNext regression modules passed.
+- The Purchase Invoice regression then failed because EIL made the Branch field branchs_nitku mandatory; the upstream ERPNext test fixture creates a Branch without that Indonesia-specific value. This demonstrates that the EIL app changes baseline ERPNext behavior and must not be a mandatory platform dependency.
+- Next action: remove EIL from the baseline P1 install/regression job, rerun ERPNext core regressions on a clean ERPNext stack, and evaluate tax adapters separately in P5.
