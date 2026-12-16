@@ -78,21 +78,34 @@ These are project-documented capabilities, not yet validated against Lumivara's 
 - Tax templates and sample rates in project documentation are setup examples, not tax advice or a current tax configuration. Obtain practitioner validation during P5.
 - EIL is AGPL-3.0. Legal review of deployment, modification and distribution obligations is required before product distribution.
 
-## 5. Remaining P1 execution work
+## 5. Test coverage selected for the compatibility run
+
+The pinned EIL source tree contains dedicated tests for Coretax reference doctypes, Coretax Importer, Coretax XML Exporter, tax invoice export/import, Sales Invoice and utility/setup behavior. The workflow runs the complete EIL app test suite.
+
+The workflow also runs upstream ERPNext regression modules for Purchase Order, Purchase Receipt, Batch, Serial No, Sales Order, Delivery Note, Purchase Invoice, Sales Invoice and Payment Entry. These are regression tests from upstream; they do not replace Lumivara-specific integrated scenario tests or prove accounting correctness for every Indonesian tax case.
+
+### EIL open issue audit
+
+- [EIL #129 — item price in XML does not consider discount](https://github.com/agile-technica/erpnext-indonesia-localization/issues/129) is open. The report says XML item price may use net rate while separately emitting discount, risking inconsistent unit price/discount/DPP representation. P1 must add a focused regression or explicitly leave this as a release blocker for P5 tax validation.
+- [EIL #107 — Coretax Importer never finished](https://github.com/agile-technica/erpnext-indonesia-localization/issues/107) is reopened. The original report concerns an older v15 deployment, so it is not proof of a v16 defect; nevertheless the importer test suite and a representative import must be exercised before EIL can be accepted.
+
+The EIL repository's recent CodeQL workflow run on the pinned commit succeeded, but that is static analysis evidence only—not a substitute for the functional tests above.
+
+## 6. Remaining P1 execution work
 
 | ID | Work | Evidence | Status |
 |---|---|---|---|
-| P1-01 | Install pinned Frappe + ERPNext + EIL in CI | Workflow run + artifact | Pending run |
-| P1-02 | Verify EIL app import and DocTypes | Smoke artifact | Pending run |
+| P1-01 | Install pinned Frappe + ERPNext + EIL in CI | Workflow run + artifact | Running / pending evidence |
+| P1-02 | Verify EIL app import and DocTypes | Smoke artifact | Included in current run |
 | P1-03 | Verify baseline master/transaction DocTypes | Test output | Not implemented |
 | P1-04 | Execute procure-to-pay transaction | Purchase Receipt / Purchase Invoice / GL evidence | Not implemented |
 | P1-05 | Execute order-to-cash transaction | Sales Order / Delivery Note / Sales Invoice / GL evidence | Not implemented |
 | P1-06 | Verify batch/serial capture and traceability | Automated test output | Not implemented |
 | P1-07 | Verify EIL Coretax exporter/importer regression cases | Test matrix and results | Not implemented |
-| P1-08 | Review EIL issue history, license and security posture | Source audit notes | In progress |
+| P1-08 | Review EIL issue history, license and security posture | Source audit notes | Partial — AGPL-3.0 and open issues #129/#107 recorded |
 | P1-09 | Ratify or reject exact version pins | ADR + green CI | Blocked by P1-01 through P1-08 |
 
-## 6. Known blockers and honesty rules
+## 7. Known blockers and honesty rules
 
 - The Lumivara repository initially contained documentation only: no custom Frappe app, no dependency lock, no CI workflow, no install scripts and no test suite.
 - No GitHub Actions runs existed before this P1 workflow was added.
@@ -101,7 +114,7 @@ These are project-documented capabilities, not yet validated against Lumivara's 
 - If a release pair fails, test the nearest compatible patch pair and update this document and ROADMAP before ratifying it.
 - Do not mark P1 complete based on a green install alone; transaction, inventory and accounting behavior remain mandatory.
 
-## 7. Source register
+## 8. Source register
 
 - [Frappe v16 installation requirements](https://docs.frappe.io/framework/user/en/installation)
 - [Frappe v16.66.0 release](https://github.com/frappe/frappe/releases/tag/v16.66.0)
