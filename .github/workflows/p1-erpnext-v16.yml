@@ -1,0 +1,142 @@
+name: P1 — ERPNext v16 compatibility proof
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/p1-erpnext-v16.yml"
+      - "scripts/p1/**"
+      - "docs/P1_PLATFORM_VALIDATION.md"
+      - "ROADMAP.md"
+  pull_request:
+    paths:
+      - ".github/workflows/p1-erpnext-v16.yml"
+      - "scripts/p1/**"
+      - "docs/P1_PLATFORM_VALIDATION.md"
+      - "ROADMAP.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p1-erpnext-v16-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install-and-smoke:
+    name: Install pinned Frappe + ERPNext + EIL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_ROOT_HOST: "%"
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=30
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      FRAPPE_REF: v16.66.0
+      ERPNEXT_REF: v16.63.0
+      EIL_REF: 4c5273d14370920f3517fa75780fa497a0787c02
+      EIL_REPO: https://github.com/agile-technica/erpnext-indonesia-localization
+      SITE_NAME: lumivara-p1.local
+      BENCH_DIR: ${{ github.workspace }}/frappe-bench
+    steps:
+      - name: Checkout Lumivara control repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libmariadb-dev libmariadb-dev-compat libffi-dev libssl-dev libjpeg-dev zlib1g-dev liblcms2-dev libwebp-dev libpq-dev xvfb
+          npm install --global yarn@1.22.22
+          python -m pip install --upgrade pip uv
+
+      - name: Wait for database and Redis
+        run: |
+          for i in $(seq 1 60); do
+            mariadb-admin ping -h 127.0.0.1 -uroot -proot && break
+            sleep 2
+          done
+          redis-cli -h 127.0.0.1 ping
+
+      - name: Install Bench CLI
+        run: |
+          uv tool install frappe-bench
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/bench" --version
+
+      - name: Initialize pinned Frappe bench
+        run: |
+          bench init --frappe-path https://github.com/frappe/frappe --frappe-branch "$FRAPPE_REF" --python "$(command -v python)" --verbose "$BENCH_DIR"
+          cd "$BENCH_DIR"
+          git -C apps/frappe rev-parse HEAD | tee "$GITHUB_WORKSPACE/frappe-sha.txt"
+          test "$(git -C apps/frappe describe --tags --exact-match)" = "$FRAPPE_REF"
+
+      - name: Fetch pinned ERPNext and EIL
+        run: |
+          cd "$BENCH_DIR"
+          bench get-app --branch "$ERPNEXT_REF" erpnext
+          bench get-app --branch "$EIL_REF" erpnext_indonesia_localization "$EIL_REPO"
+          test "$(git -C apps/erpnext describe --tags --exact-match)" = "$ERPNEXT_REF"
+          test "$(git -C apps/erpnext_indonesia_localization rev-parse HEAD)" = "$EIL_REF"
+          git -C apps/erpnext rev-parse HEAD | tee "$GITHUB_WORKSPACE/erpnext-sha.txt"
+          git -C apps/erpnext_indonesia_localization rev-parse HEAD | tee "$GITHUB_WORKSPACE/eil-sha.txt"
+
+      - name: Create disposable site and install ERPNext
+        run: |
+          cd "$BENCH_DIR"
+          bench new-site "$SITE_NAME" --db-root-username root --db-root-password root --admin-password 'P1-Disposable-Only-2026' --install-app erpnext --no-mariadb-socket
+
+      - name: Install Indonesia localization
+        run: |
+          cd "$BENCH_DIR"
+          bench --site "$SITE_NAME" install-app erpnext_indonesia_localization
+          bench --site "$SITE_NAME" migrate
+          bench build --app erpnext_indonesia_localization
+
+      - name: Run P1 smoke assertions
+        run: |
+          chmod +x scripts/p1/smoke.sh
+          scripts/p1/smoke.sh "$BENCH_DIR" "$SITE_NAME"
+
+      - name: Upload P1 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumivara-p1-evidence-${{ github.run_id }}
+          path: |
+            frappe-sha.txt
+            erpnext-sha.txt
+            eil-sha.txt
+            p1-evidence/
+          if-no-files-found: warn
+          retention-days: 30

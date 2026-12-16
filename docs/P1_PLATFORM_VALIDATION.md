@@ -1,0 +1,113 @@
+# P1 — Platform Compatibility and ERPNext Proof
+
+Last updated: 2026-12-17  
+Status: **IN PROGRESS — automated install proof committed; execution evidence pending**  
+Authority: [ROADMAP.md](../ROADMAP.md), Phase P1
+
+## 1. Purpose and exit criteria
+
+P1 proves that a reproducible, explicitly pinned Frappe/ERPNext stack can be installed, that the Indonesia localization candidate can be installed on it, and that the core platform can expose the baseline DocTypes needed by Lumivara.
+
+P1 is not complete until the GitHub Actions run is green and its artifact is reviewed. A workflow definition or successful dependency download alone is not evidence of a working ERP.
+
+P1 exit requires:
+
+1. A clean disposable installation from pinned source references.
+2. Exact framework, ERPNext and EIL commits recorded in CI artifacts.
+3. ERPNext and EIL both install and migrate without errors.
+4. EIL Python package imports successfully under its real package name.
+5. Required EIL Coretax DocTypes exist after installation.
+6. Baseline ERPNext master/transaction DocTypes exist.
+7. Representative procure-to-pay and order-to-cash transactions are created and submitted with stock and GL effects verified.
+8. Batch and serial behavior is demonstrated, including negative tests for invalid stock states.
+9. Compatibility, licensing, open risks and all failed tests are recorded.
+
+## 2. Current candidate pin set (not yet ratified)
+
+| Component | Candidate | Source reference | Status |
+|---|---|---|---|
+| Frappe Framework | v16.66.0 | [release](https://github.com/frappe/frappe/releases/tag/v16.66.0) | Candidate; install test pending |
+| ERPNext | v16.63.0 | [release](https://github.com/frappe/erpnext/releases/tag/v16.63.0) | Candidate; install test pending |
+| ERPNext Indonesia Localization | develop commit `4c5273d14370920f3517fa75780fa497a0787c02` | [exact commit](https://github.com/agile-technica/erpnext-indonesia-localization/commit/4c5273d14370920f3517fa75780fa497a0787c02) | Candidate; install test pending |
+| Python | 3.14 | [Frappe installation requirements](https://docs.frappe.io/framework/user/en/installation) | Required by current v16 docs |
+| Node.js | 24 | same | Required by current v16 docs |
+| MariaDB | 11.8 | same | Required by current v16 docs |
+| Redis | 7 in CI (Frappe minimum documented as 6+) | same | CI service candidate |
+
+The Frappe and ERPNext patch versions are deliberately recorded independently. Do not assume matching patch numbers are required. The exact pair must pass the install and transaction test suite.
+
+The EIL branch head is pinned by commit SHA rather than the moving `develop` branch. Its project metadata declares a broad Frappe range (`>=14,<17`); that metadata alone is not proof of compatibility. The selected commit is from 2026-11-30 and must be checked in CI.
+
+## 3. Automated installation proof
+
+Workflow: [P1 — ERPNext v16 compatibility proof](../.github/workflows/p1-erpnext-v16.yml)
+
+The workflow provisions disposable services (MariaDB 11.8 and Redis 7), installs Python 3.14 / Node 24 / Bench, then:
+
+- initializes Frappe at the exact tag;
+- fetches ERPNext at the exact tag;
+- fetches EIL at the exact commit SHA;
+- creates a disposable site;
+- installs ERPNext and EIL;
+- runs migrations and builds EIL assets;
+- checks app installation, Python import identity and required Coretax DocTypes;
+- uploads version and smoke-test evidence.
+
+No production credentials, production database, tax identity or customer data are used. The disposable admin password is only a CI test secret-like placeholder and must never be reused outside this workflow.
+
+## 4. Preliminary source audit findings
+
+### 4.1 EIL feature coverage claimed by its own project
+
+The EIL README describes:
+- Coretax XML export from Sales Invoices;
+- importing official VAT output data from DJP Excel into ERPNext;
+- Company / Branch NITKU fields;
+- Customer tax identity fields;
+- Item goods/services classification;
+- UOM reference mapping;
+- Coretax transaction code and related tax template metadata.
+
+These are project-documented capabilities, not yet validated against Lumivara's actual transaction cases or current DJP acceptance.
+
+### 4.2 EIL risks requiring explicit tests
+
+- EIL declares compatibility across Frappe 14–16; test the pinned v16 pair rather than trusting metadata.
+- Public issue history includes reports about XML discount handling and a Coretax importer that did not finish. Their present status and regression coverage must be reviewed before P1 exit.
+- The project README describes export and import handoff; it does not prove that Lumivara can submit directly to Coretax or receive live acceptance.
+- Tax templates and sample rates in project documentation are setup examples, not tax advice or a current tax configuration. Obtain practitioner validation during P5.
+- EIL is AGPL-3.0. Legal review of deployment, modification and distribution obligations is required before product distribution.
+
+## 5. Remaining P1 execution work
+
+| ID | Work | Evidence | Status |
+|---|---|---|---|
+| P1-01 | Install pinned Frappe + ERPNext + EIL in CI | Workflow run + artifact | Pending run |
+| P1-02 | Verify EIL app import and DocTypes | Smoke artifact | Pending run |
+| P1-03 | Verify baseline master/transaction DocTypes | Test output | Not implemented |
+| P1-04 | Execute procure-to-pay transaction | Purchase Receipt / Purchase Invoice / GL evidence | Not implemented |
+| P1-05 | Execute order-to-cash transaction | Sales Order / Delivery Note / Sales Invoice / GL evidence | Not implemented |
+| P1-06 | Verify batch/serial capture and traceability | Automated test output | Not implemented |
+| P1-07 | Verify EIL Coretax exporter/importer regression cases | Test matrix and results | Not implemented |
+| P1-08 | Review EIL issue history, license and security posture | Source audit notes | In progress |
+| P1-09 | Ratify or reject exact version pins | ADR + green CI | Blocked by P1-01 through P1-08 |
+
+## 6. Known blockers and honesty rules
+
+- The Lumivara repository initially contained documentation only: no custom Frappe app, no dependency lock, no CI workflow, no install scripts and no test suite.
+- No GitHub Actions runs existed before this P1 workflow was added.
+- The current workflow is the first automated compatibility harness. Its result is not known until GitHub Actions executes it.
+- If the hosted runner cannot install the stack, fix the harness or record the environmental blocker; do not mark P1 passed.
+- If a release pair fails, test the nearest compatible patch pair and update this document and ROADMAP before ratifying it.
+- Do not mark P1 complete based on a green install alone; transaction, inventory and accounting behavior remain mandatory.
+
+## 7. Source register
+
+- [Frappe v16 installation requirements](https://docs.frappe.io/framework/user/en/installation)
+- [Frappe v16.66.0 release](https://github.com/frappe/frappe/releases/tag/v16.66.0)
+- [ERPNext v16.63.0 release](https://github.com/frappe/erpnext/releases/tag/v16.63.0)
+- [Frappe supported versions](https://frappe.io/support-versions)
+- [EIL repository](https://github.com/agile-technica/erpnext-indonesia-localization)
+- [EIL pinned commit](https://github.com/agile-technica/erpnext-indonesia-localization/commit/4c5273d14370920f3517fa75780fa497a0787c02)
+- [EIL marketplace listing and supported major versions](https://cloud.frappe.io/marketplace/apps/erpnext_indonesia_localization)
+- [EIL open issues](https://github.com/agile-technica/erpnext-indonesia-localization/issues)

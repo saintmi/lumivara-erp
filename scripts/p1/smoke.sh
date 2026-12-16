@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BENCH_DIR="${1:?Usage: smoke.sh <bench-dir> <site-name>}"
+SITE_NAME="${2:?Usage: smoke.sh <bench-dir> <site-name>}"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+OUT="$ROOT_DIR/p1-evidence"
+mkdir -p "$OUT"
+
+cd "$BENCH_DIR"
+
+{
+  echo "=== Runtime versions ==="
+  python --version
+  node --version
+  yarn --version
+  bench --version
+  mariadb --version
+  redis-cli -h 127.0.0.1 ping
+  echo
+  echo "=== Installed app versions ==="
+  bench version
+  echo
+  echo "=== Installed apps on disposable site ==="
+  bench --site "$SITE_NAME" list-apps
+} | tee "$OUT/runtime-and-apps.txt"
+
+./env/bin/python - <<'PY' | tee "$OUT/python-imports.txt"
+import frappe
+import erpnext
+import erpnext_indonesia_localization
+from erpnext_indonesia_localization import hooks
+
+assert hooks.app_name == "erpnext_indonesia_localization", hooks.app_name
+print("frappe:", frappe.__version__)
+print("erpnext:", erpnext.__version__)
+print("erpnext_indonesia_localization:", erpnext_indonesia_localization.__file__)
+print("EIL hooks.app_name:", hooks.app_name)
+PY
+
+bench --site "$SITE_NAME" execute frappe.get_installed_apps | tee "$OUT/site-installed-apps.txt"
+grep -q "erpnext" "$OUT/site-installed-apps.txt"
+grep -q "erpnext_indonesia_localization" "$OUT/site-installed-apps.txt"
+
+for doctype in "Coretax XML Exporter" "CoreTax Importer" "CoreTax Transaction Code Ref" "CoreTax Barang Jasa Ref" "CoreTax Unit Ref"; do
+  result="$(bench --site "$SITE_NAME" execute frappe.db.exists --kwargs "{\"doctype\":\"DocType\",\"name\":\"$doctype\"}")"
+  printf '%s: %s\n' "$doctype" "$result" | tee -a "$OUT/eil-doctypes.txt"
+  echo "$result" | grep -q "True"
+done
+
+echo "P1 smoke assertions: PASS" | tee "$OUT/RESULT.txt"
