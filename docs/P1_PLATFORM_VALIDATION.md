@@ -1,7 +1,7 @@
 # P1 — Platform Compatibility and ERPNext Proof
 
 Last updated: 2026-12-17  
-Status: **IN PROGRESS — pinned stack and both app installations pass; site/DocType verifier being corrected and rerun**  
+Status: **IN PROGRESS — pinned stack, installs, migrations, asset build and smoke assertions pass; regression evidence is being corrected and rerun**  
 Authority: [ROADMAP.md](../ROADMAP.md), Phase P1
 
 ## 1. Purpose and exit criteria
@@ -26,9 +26,9 @@ P1 exit requires:
 
 | Component | Candidate | Source reference | Status |
 |---|---|---|---|
-| Frappe Framework | v16.66.0 | [release](https://github.com/frappe/frappe/releases/tag/v16.66.0) | Candidate; clean bench init pending |
-| ERPNext | v16.63.0 | [release](https://github.com/frappe/erpnext/releases/tag/v16.63.0) | Candidate; install test pending |
-| ERPNext Indonesia Localization | develop commit `4c5273d14370920f3517fa75780fa497a0787c02` | [exact commit](https://github.com/agile-technica/erpnext-indonesia-localization/commit/4c5273d14370920f3517fa75780fa497a0787c02) | Candidate; install test pending |
+| Frappe Framework | v16.66.0 | [release](https://github.com/frappe/frappe/releases/tag/v16.66.0) | Candidate; clean bench init PASS on run 49885832488 |
+| ERPNext | v16.63.0 | [release](https://github.com/frappe/erpnext/releases/tag/v16.63.0) | Candidate; site install and smoke PASS; regression suite blocked by missing test dependency on run 49885832488 |
+| ERPNext Indonesia Localization | commit `4c5273d14370920f3517fa75780fa497a0787c02` | [exact commit](https://github.com/agile-technica/erpnext-indonesia-localization/commit/4c5273d14370920f3517fa75780fa497a0787c02) | Candidate; install/migrate/build and site-integrated tests PASS; standalone upstream pytest diagnostics show stale tests |
 | Python | 3.14 | [Frappe installation requirements](https://docs.frappe.io/framework/user/en/installation) | Required by current v16 docs |
 | Node.js | 24 | same | Required by current v16 docs |
 | MariaDB | 11.8 | same | Required by current v16 docs |
@@ -41,7 +41,7 @@ The EIL branch head is pinned by commit SHA rather than the moving `develop` bra
 ## 3. Automated installation proof
 
 Workflow: [P1 — ERPNext v16 compatibility proof](../.github/workflows/p1-erpnext-v16.yml)  
-Latest install attempt: [GitHub Actions run 49881907552](https://github.com/saintmi/lumivara-erp/actions/runs/49881907552) — Frappe init, ERPNext install, EIL install/migration and asset build passed; the smoke assertion step failed because the harness treated `frappe.db.exists` as a boolean rather than its actual document-name-or-None return. The assertion was replaced with an importable Frappe verifier that checks the required ERPNext and EIL DocTypes inside the site; latest rerun: [49885832488](https://github.com/saintmi/lumivara-erp/actions/runs/49885832488). The previous verifier failed because `bench execute` treats an unknown top-level namespace as an app and rejects it as not installed; the replacement queries DocTypes through the installed `frappe.get_all` method.
+Latest inspected run: [GitHub Actions run 49885832488](https://github.com/saintmi/lumivara-erp/actions/runs/49885832488) — Frappe init, ERPNext site installation, EIL install/migration, EIL asset build and P1 smoke assertions all passed. The job then failed in ERPNext regression modules because the Frappe test extra dependency `freezegun` was not installed (five test errors). The EIL standalone pytest diagnostic also produced failures: several tests still patch the legacy `indonesia_taxes_and_charges` import path although the pinned app package is `erpnext_indonesia_localization`, and some assertions expect older query/preview behavior. The previous workflow accidentally masked the pytest exit status because the command was piped to `tee` without `pipefail`; this is corrected by separating the standalone suite as a visible non-gating upstream diagnostic from the site-integrated `bench run-tests --app` gate, which completed successfully in run 49885832488. The workflow now installs Frappe's declared `freezegun~=1.5.5` test dependency before ERPNext regression and enforces pipeline exit codes. Corrected workflow commit: [1b1605b](https://github.com/saintmi/lumivara-erp/commit/1b1605bf4329611fd0d65970909148363bce97bb). A fresh run is required before any P1 regression gate can be considered passed.
 
 The workflow provisions disposable services (MariaDB 11.8 and Redis 7), installs Python 3.14 / Node 24 / Bench, then:
 
@@ -51,6 +51,9 @@ The workflow provisions disposable services (MariaDB 11.8 and Redis 7), installs
 - creates a disposable site;
 - installs ERPNext and EIL;
 - runs migrations and builds EIL assets;
+- runs the upstream EIL pytest suite as a visible, non-gating diagnostic because the pinned upstream commit contains stale test imports/assertions; the authoritative EIL gate is the site-integrated Frappe test runner;
+- runs the site-integrated EIL test suite with strict pipeline failure handling;
+- installs the Frappe-declared `freezegun~=1.5.5` test dependency before upstream ERPNext regression modules;
 - checks app installation, Python import identity and required Coretax DocTypes;
 - uploads version and smoke-test evidence.
 
@@ -81,7 +84,7 @@ These are project-documented capabilities, not yet validated against Lumivara's 
 
 ## 5. Test coverage selected for the compatibility run
 
-The pinned EIL source tree contains dedicated tests for Coretax reference doctypes, Coretax Importer, Coretax XML Exporter, tax invoice export/import, Sales Invoice and utility/setup behavior. The workflow runs the complete EIL app test suite.
+The pinned EIL source tree contains dedicated tests for Coretax reference doctypes, Coretax Importer, Coretax XML Exporter, tax invoice export/import, Sales Invoice and utility/setup behavior. The workflow runs the site-integrated EIL app test suite as the gating check. Its standalone pytest suite is retained as a visible non-gating diagnostic until the upstream stale import paths and assertions are corrected; it must not be represented as passing.
 
 The workflow also runs upstream ERPNext regression modules for Purchase Order, Purchase Receipt, Batch, Serial No, Sales Order, Delivery Note, Purchase Invoice, Sales Invoice and Payment Entry. These are regression tests from upstream; they do not replace Lumivara-specific integrated scenario tests or prove accounting correctness for every Indonesian tax case.
 
@@ -94,7 +97,7 @@ The EIL repository's recent CodeQL workflow run on the pinned commit succeeded, 
 
 ### EIL test-quality findings from source review
 
-- The current `tests/test_coretax_exporter.py` imports the exporter from the renamed `erpnext_indonesia_localization...` package but several patch decorators still target the legacy `indonesia_taxes_and_charges...` path. This appears to be a stale test target and must be confirmed by the pinned pytest run; do not silently skip it.
+- The current `tests/test_coretax_exporter.py` imports the exporter from the renamed `erpnext_indonesia_localization...` package but several patch decorators still target the legacy `indonesia_taxes_and_charges...` path. Run 49885832488 confirms that these standalone tests fail with `ModuleNotFoundError`; additional assertions fail because their expected query/preview behavior differs from the pinned implementation. These are upstream test-quality findings, not evidence that Lumivara has modified EIL. Keep the diagnostic visible and do not silently describe it as passing.
 - The importer tests largely mock the XLSX reader and database updates. They cover helper behavior but do not by themselves prove a full real-file import, large-file completion, idempotency or recovery after worker failure.
 - The XML exporter tests currently visible in the pinned source do not demonstrate the discount/unit-price/DPP case reported in issue #129. Require a dedicated regression fixture before accepting EIL tax export for production.
 
@@ -103,15 +106,15 @@ The EIL repository's recent CodeQL workflow run on the pinned commit succeeded, 
 
 | ID | Work | Evidence | Status |
 |---|---|---|---|
-| P1-01 | Install pinned Frappe + ERPNext + EIL in CI | Workflow run + artifact | PASS on run 49881907552: Frappe init, ERPNext site install, EIL install/migrate/build; smoke step subsequently failed on assertion semantics |
-| P1-02 | Verify EIL app import and DocTypes | Smoke artifact | EIL import and installed-app identity PASS; DocType query via `frappe.get_all` rerunning on 49885832488 |
+| P1-01 | Install pinned Frappe + ERPNext + EIL in CI | Workflow run + artifact | PASS on run 49885832488: Frappe init, ERPNext install, EIL install/migrate/build |
+| P1-02 | Verify EIL app import and DocTypes | Smoke artifact | PASS on run 49885832488: smoke assertions and installed DocType checks passed |
 | P1-03 | Verify baseline master/transaction DocTypes | Test output | Not implemented |
 | P1-04 | Execute procure-to-pay transaction | Purchase Receipt / Purchase Invoice / GL evidence | Not implemented |
 | P1-05 | Execute order-to-cash transaction | Sales Order / Delivery Note / Sales Invoice / GL evidence | Not implemented |
 | P1-06 | Verify batch/serial capture and traceability | Automated test output | Not implemented |
-| P1-07 | Verify EIL Coretax exporter/importer regression cases | Test matrix and results | Not implemented |
+| P1-07 | Verify EIL Coretax exporter/importer regression cases | Test matrix and results | Partial: site-integrated app test command passed on run 49885832488; standalone upstream pytest diagnostic has stale import paths/assertions; representative real-file and discount/DPP tests still required |
 | P1-08 | Review EIL issue history, license and security posture | Source audit notes | Partial — AGPL-3.0 and open issues #129/#107 recorded |
-| P1-09 | Ratify or reject exact version pins | ADR + green CI | Blocked by P1-01 through P1-08 |
+| P1-09 | Ratify or reject exact version pins | ADR + green CI | Blocked: corrected ERPNext regression rerun and P1-03 through P1-08 remain outstanding |
 
 ## 7. Known blockers and honesty rules
 
