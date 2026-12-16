@@ -76,15 +76,9 @@ jobs:
           npm install --global yarn@1.22.22
           python -m pip install --upgrade pip uv
 
-      - name: Wait for database and Redis
+      - name: Verify database and Redis service health
         run: |
-          for i in $(seq 1 60); do
-            if mariadb-admin --connect-timeout=2 ping -h 127.0.0.1 -uroot -proot >/dev/null 2>&1; then
-              break
-            fi
-            sleep 2
-          done
-          mariadb-admin --connect-timeout=2 ping -h 127.0.0.1 -uroot -proot
+          mariadb-admin --connect-timeout=5 ping -h 127.0.0.1 -uroot -proot
           redis-cli -h 127.0.0.1 ping
 
       - name: Install Bench CLI
