@@ -1,4 +1,4 @@
-name: P1 — ERPNext v16 compatibility proof
+name: P1 — ERPNext v16 core compatibility proof
 
 on:
   push:
@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   install-and-smoke:
-    name: Install pinned Frappe + ERPNext + EIL
+    name: Install pinned Frappe + ERPNext core
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     services:
@@ -51,8 +51,6 @@ jobs:
     env:
       FRAPPE_REF: v16.66.0
       ERPNEXT_REF: v16.63.0
-      EIL_REF: 4c5273d14370920f3517fa75780fa497a0787c02
-      EIL_REPO: https://github.com/agile-technica/erpnext-indonesia-localization
       SITE_NAME: lumivara-p1.local
       BENCH_DIR: ${{ github.workspace }}/frappe-bench
     steps:
@@ -98,55 +96,22 @@ jobs:
           bench set-config -g redis_queue redis://127.0.0.1:6379
           bench set-config -g redis_socketio redis://127.0.0.1:6379
 
-      - name: Fetch pinned ERPNext and EIL
+      - name: Fetch pinned ERPNext
         run: |
           cd "$BENCH_DIR"
           bench get-app --branch "$ERPNEXT_REF" erpnext
-          # Git clone --branch accepts branch/tag names, not arbitrary commit SHAs.
-          bench get-app erpnext_indonesia_localization "$EIL_REPO"
-          git -C apps/erpnext_indonesia_localization fetch --depth 1 upstream "$EIL_REF"
-          git -C apps/erpnext_indonesia_localization checkout --detach "$EIL_REF"
           test "$(git -C apps/erpnext describe --tags --exact-match)" = "$ERPNEXT_REF"
-          test "$(git -C apps/erpnext_indonesia_localization rev-parse HEAD)" = "$EIL_REF"
           git -C apps/erpnext rev-parse HEAD | tee "$GITHUB_WORKSPACE/erpnext-sha.txt"
-          git -C apps/erpnext_indonesia_localization rev-parse HEAD | tee "$GITHUB_WORKSPACE/eil-sha.txt"
 
       - name: Create disposable site and install ERPNext
         run: |
           cd "$BENCH_DIR"
           bench new-site "$SITE_NAME" --db-root-username root --db-root-password root --admin-password 'P1-Disposable-Only-2026' --install-app erpnext --no-mariadb-socket
 
-      - name: Install Indonesia localization
-        run: |
-          cd "$BENCH_DIR"
-          bench --site "$SITE_NAME" install-app erpnext_indonesia_localization
-          bench --site "$SITE_NAME" migrate
-          bench build --app erpnext_indonesia_localization
-
       - name: Run P1 smoke assertions
         run: |
           chmod +x scripts/p1/smoke.sh
           scripts/p1/smoke.sh "$BENCH_DIR" "$SITE_NAME"
-
-      - name: Run EIL upstream pytest diagnostics (non-gating)
-        continue-on-error: true
-        run: |
-          cd "$BENCH_DIR"
-          mkdir -p "$GITHUB_WORKSPACE/p1-evidence"
-          ./env/bin/python -m pip install pytest
-          set -o pipefail
-          ./env/bin/python -m pytest -q apps/erpnext_indonesia_localization/erpnext_indonesia_localization/tests 2>&1 | tee "$GITHUB_WORKSPACE/p1-evidence/eil-pytest-diagnostic.txt"
-
-      - name: Run EIL isolated Frappe integration tests
-        run: |
-          cd "$BENCH_DIR"
-          set -o pipefail
-          # Do not use --app here: the upstream EIL tests/test_utils.py replaces
-          # sys.modules['frappe'] and sys.modules['frappe.utils'] with a MagicMock
-          # during discovery, poisoning Frappe's own import graph. Keep the
-          # standalone suite as a non-gating diagnostic and run this isolated
-          # site-integrated test module in a clean Frappe process instead.
-          bench --site "$SITE_NAME" run-tests --module erpnext_indonesia_localization.tests.test_coretax_after_install 2>&1 | tee "$GITHUB_WORKSPACE/p1-evidence/eil-frappe-tests.txt"
 
       - name: Install ERPNext regression test dependency
         run: |
@@ -179,7 +144,6 @@ jobs:
           path: |
             frappe-sha.txt
             erpnext-sha.txt
-            eil-sha.txt
             p1-evidence/
           if-no-files-found: warn
           retention-days: 30
