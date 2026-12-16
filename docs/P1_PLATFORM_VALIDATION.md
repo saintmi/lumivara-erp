@@ -1,7 +1,7 @@
 # P1 — Platform Compatibility and ERPNext Proof
 
 Last updated: 2026-12-17  
-Status: **IN PROGRESS — pinned stack and both app installations pass; smoke assertions being corrected and rerun**  
+Status: **IN PROGRESS — pinned stack and both app installations pass; full site/DocType verification rerunning**  
 Authority: [ROADMAP.md](../ROADMAP.md), Phase P1
 
 ## 1. Purpose and exit criteria
@@ -41,7 +41,7 @@ The EIL branch head is pinned by commit SHA rather than the moving `develop` bra
 ## 3. Automated installation proof
 
 Workflow: [P1 — ERPNext v16 compatibility proof](../.github/workflows/p1-erpnext-v16.yml)  
-Latest install attempt: [GitHub Actions run 49881907552](https://github.com/saintmi/lumivara-erp/actions/runs/49881907552) — Frappe init, ERPNext install, EIL install/migration and asset build passed; the smoke assertion step failed because the harness treated `frappe.db.exists` as a boolean rather than its actual document-name-or-None return. The assertion has been corrected; rerun: [49883397417](https://github.com/saintmi/lumivara-erp/actions/runs/49883397417).
+Latest install attempt: [GitHub Actions run 49881907552](https://github.com/saintmi/lumivara-erp/actions/runs/49881907552) — Frappe init, ERPNext install, EIL install/migration and asset build passed; the smoke assertion step failed because the harness treated `frappe.db.exists` as a boolean rather than its actual document-name-or-None return. The assertion was replaced with an importable Frappe verifier that checks the required ERPNext and EIL DocTypes inside the site; latest rerun: [49884678044](https://github.com/saintmi/lumivara-erp/actions/runs/49884678044).
 
 The workflow provisions disposable services (MariaDB 11.8 and Redis 7), installs Python 3.14 / Node 24 / Bench, then:
 
@@ -104,7 +104,7 @@ The EIL repository's recent CodeQL workflow run on the pinned commit succeeded, 
 | ID | Work | Evidence | Status |
 |---|---|---|---|
 | P1-01 | Install pinned Frappe + ERPNext + EIL in CI | Workflow run + artifact | PASS on run 49881907552: Frappe init, ERPNext site install, EIL install/migrate/build; smoke step subsequently failed on assertion semantics |
-| P1-02 | Verify EIL app import and DocTypes | Smoke artifact | EIL import and installed-app identity PASS; DocType assertions rerunning on 49883397417 |
+| P1-02 | Verify EIL app import and DocTypes | Smoke artifact | EIL import and installed-app identity PASS; full ERPNext/EIL DocType assertions running on 49884678044 |
 | P1-03 | Verify baseline master/transaction DocTypes | Test output | Not implemented |
 | P1-04 | Execute procure-to-pay transaction | Purchase Receipt / Purchase Invoice / GL evidence | Not implemented |
 | P1-05 | Execute order-to-cash transaction | Sales Order / Delivery Note / Sales Invoice / GL evidence | Not implemented |
