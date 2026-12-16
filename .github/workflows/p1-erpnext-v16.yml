@@ -72,7 +72,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config libmariadb-dev libmariadb-dev-compat libffi-dev libssl-dev libjpeg-dev zlib1g-dev liblcms2-dev libwebp-dev libpq-dev xvfb redis-tools
+          sudo apt-get install -y build-essential pkg-config mariadb-client libmariadb-dev libmariadb-dev-compat libffi-dev libssl-dev libjpeg-dev zlib1g-dev liblcms2-dev libwebp-dev libpq-dev xvfb redis-tools
           npm install --global yarn@1.22.22
           python -m pip install --upgrade pip uv
 
