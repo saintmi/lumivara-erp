@@ -6,8 +6,6 @@ on:
     paths:
       - ".github/workflows/p1-erpnext-v16.yml"
       - "scripts/p1/**"
-      - "docs/P1_PLATFORM_VALIDATION.md"
-      - "ROADMAP.md"
   pull_request:
     paths:
       - ".github/workflows/p1-erpnext-v16.yml"
