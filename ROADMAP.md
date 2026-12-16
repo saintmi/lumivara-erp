@@ -1,185 +1,338 @@
-# Lumivara ERP — Roadmap
+# Lumivara ERP — Master Roadmap
 
-Last updated: 2026-12-16
+Last updated: 2026-12-16  
+Status: **Authoritative project control document**  
+Repository: `saintmi/lumivara-erp`  
+Product: Self-hosted ERP for an Indonesian medical-equipment and medical-consumables distributor
 
-## Product objective
+> **Document authority:** This file is the single source of truth for product scope, delivery phases, priorities, architecture decisions, UX direction, dependencies, acceptance gates and project status. Supporting documents provide detailed specifications and evidence; if they conflict with this roadmap, this roadmap governs until an explicit decision is recorded here and the supporting documents are reconciled.
 
-Deliver a self-hosted, maintainable ERP for an Indonesian distributor of medical equipment and medical supplies, based on mature open-source ERP capabilities rather than rebuilding a general ERP from scratch.
+---
 
-## Non-negotiable architecture decisions
+## 1. Executive direction
 
-- Frappe / ERPNext is the leading platform candidate, subject to version, dependency, licensing and functional audit.
-- Keep upstream ERPNext core as close to upstream as possible.
-- Put distributor-specific functionality in a separate custom Frappe application.
-- Keep Indonesia tax localization isolated and pinned to a tested compatible release/commit.
-- Use explicit compatibility pins for Frappe, ERPNext, localization and custom apps.
-- No production deployment until CI, security, backup/restore, accounting and tax acceptance tests pass.
-- Do not treat generated tax XML as proof of successful Coretax submission or acceptance.
-- Do not claim CDAKB, AKL/AKD/NIE or other regulatory compliance without a documented requirements mapping and evidence.
+Build Lumivara on mature Frappe/ERPNext capabilities, extending them through separately versioned Lumivara applications. Do not build a general ERP from scratch and do not fork ERPNext unless a proven blocker makes it unavoidable.
 
-## Product domains
+The product must serve two related but distinct product lifecycles:
 
-### 1. Core distribution
+- **Medical equipment:** high-value, serialised assets sold to hospitals/clinics/labs, requiring supplier-to-customer traceability, installation, commissioning, acceptance, warranty, preventive maintenance, calibration and service history.
+- **Medical consumables:** batch/lot-managed stock with manufacturing/expiry dates, FEFO allocation, quarantine/release, returns and rapid recall traceability.
 
-- Customer and supplier master data
-- Principal / brand / product relationships
-- Quotations, sales orders and purchase orders
-- Purchase receipts and supplier invoices
-- Delivery notes, sales invoices and returns
-- Price lists, customer-specific pricing and discount approvals
-- Multi-warehouse inventory and stock transfers
-- Receivables, payables, payments and bank reconciliation
-- Accounting reports and management dashboards
-- User roles, approval workflows and audit trail
+Finance/accounting and Indonesian tax are core product workspaces, not later add-ons. UX and frontend are product architecture and must be designed and tested before broad module implementation.
 
-### 2. Medical equipment
+### Product success principles
 
-- Unique serial number and equipment identity
-- Supplier-to-customer serial traceability
-- Warranty start/end and warranty claims
-- Installation and commissioning records
-- Handover / acceptance documentation
-- Preventive maintenance schedules and service visits
-- Calibration schedule, certificates and due-date alerts
-- Service contracts / AMC, spare parts and service costing
-- Equipment lifecycle and service history
+1. A user can complete daily work without hunting through unrelated menus or duplicate data entry.
+2. Every stock movement preserves the identity and status of the relevant batch or serial.
+3. A recall can identify affected stock and customers from traceable records.
+4. Commercial documents, stock movements, tax documents and ledger postings reconcile.
+5. Operational and finance users see role-appropriate workspaces, actions and exceptions.
+6. The system remains upgradeable, testable, auditable and recoverable.
 
-### 3. Medical consumables
+## 2. Non-negotiable constraints
 
-- Batch / lot tracking
-- Manufacturing and expiry dates
-- FEFO picking and expiry alerts
-- Recall traceability from supplier receipt to customer delivery
-- Return, quarantine, damaged and expired stock workflows
-- Unit-of-measure conversions and packaging hierarchy
+- Keep upstream Frappe/ERPNext close to upstream; custom behavior belongs in Lumivara app(s).
+- Pin exact compatible versions before any reproducible build or production deployment; do not follow moving branches in production.
+- Treat all release/version claims as candidates until verified in an installable POC and CI.
+- Isolate Indonesian localization and tax integration; never duplicate tax XML generation without a documented gap and ADR.
+- Separate physical receipt, quality/administrative release and commercial availability where the risk profile requires it.
+- Never let expired, quarantined, recalled or otherwise blocked stock be picked by a normal workflow.
+- Every approval, override, stock movement, tax change and cancellation must be attributable and auditable.
+- No production deployment, production migration or destructive data action is authorized by this roadmap.
+- XML/file generation is not proof of Coretax submission or acceptance.
+- Do not claim CDAKB, AKL/AKD/NIE or other regulatory compliance without current official requirement mapping and evidence.
+- Do not copy Digikes proprietary code, branding or assets.
 
-### 4. Indonesian tax and compliance
+## 3. Business scope and module map
 
-- Tax identity data for company, branches and customers
-- NITKU / NPWP / NIK handling where applicable
-- Tax invoice output and input workflows
-- Coretax-compatible export/import, validation and reconciliation
-- Numbering, replacement, cancellation and return scenarios
-- PPN treatment by transaction and applicable tax rule
-- PPh withholding workflows where applicable
-- Reconciliation between ERP ledger, tax documents and payment records
-- CDAKB operational evidence and medical-device authorization/document tracking
+### 3.1 Shared master data
+- Company, branch, warehouse, bin/rack and stock status.
+- Customer institutions, sites, contacts, billing/shipping addresses and tax identities.
+- Suppliers, principals, manufacturers, brands and authorized product relationships.
+- Product/item master, category, UOM/packaging conversions, barcode/GS1 identifiers.
+- Customer qualification/licence evidence and supplier/product authorization evidence.
+- Price lists, customer-specific/contract pricing, payment terms and credit limits.
 
-Tax rules must be verified against current official Indonesian regulations and Coretax documentation. The ERP must not hard-code assumptions without effective dates and test cases.
+### 3.2 Distribution operations
+- CRM, leads, opportunities, quotations and tender/project pipeline.
+- Purchase requests, RFQs, supplier quotations, purchase orders.
+- Goods receipt, inspection, batch/serial capture, quarantine and release.
+- Supplier invoices, landed/other costs and supplier returns.
+- Sales orders / Surat Pesanan, allocation, picking, delivery / Surat Jalan.
+- Sales invoices, returns/credit notes, collections and customer statements.
+- Multi-warehouse stock, transfer, stock opname, adjustments and replenishment.
+- Consignment and loaner stock only after business rules are confirmed; do not silently assume ordinary warehouse stock is sufficient.
 
-## Delivery phases and gates
+### 3.3 Consumables controls
+- Batch/lot, manufacturing date, expiry date and supplier provenance.
+- FEFO allocation with explainable overrides and audit records.
+- Remaining-shelf-life rules by product/customer where required.
+- Quality hold, quarantine, release, damage, expiry and disposal.
+- Forward/backward traceability and recall cases with affected-customer acknowledgement.
 
-### P0 — Repository and supply-chain baseline
+### 3.4 Medical equipment lifecycle
+- Serial number and installed-base/equipment registry.
+- Supplier-to-customer serial traceability.
+- Installation, commissioning, handover and acceptance.
+- Warranty dates, claims and service entitlements.
+- Preventive maintenance schedules, service visits and service reports.
+- Calibration schedules, certificates, results and due alerts.
+- AMC/service contracts, SLA, spare parts, labor/travel cost and service profitability.
+- Complete equipment 360 history.
 
-- [x] Create project repository.
-- [x] Record product scope and architecture principles.
-- [ ] Decide repository visibility and branch protection.
-- [ ] Identify authoritative upstream repositories and supported release lines.
-- [ ] Inventory licenses and notices for every dependency.
-- [ ] Define version pinning and update policy.
-- **Exit gate:** reproducible dependency matrix, license register and architecture decision record.
+### 3.5 Finance and accounting
+- Chart of accounts, general ledger, dimensions, cost/profit centers and projects.
+- AR/AP, aging, collections, payment allocation and supplier payments.
+- Cash/bank, bank statement import and reconciliation.
+- Journal entries, period closing, fixed assets and depreciation.
+- Budget controls, financial statements and management reporting.
+- Reconciliation between sales/purchase documents, stock valuation, tax records and GL.
 
-### P1 — ERPNext / Frappe fit-gap audit
+### 3.6 Indonesia tax and compliance operations
+- NPWP/NIK and NITKU identity data where applicable.
+- PPN input/output, tax templates and effective-dated tax rules.
+- Coretax-compatible e-Faktur export/import/status reconciliation.
+- Replacement, cancellation, return and correction scenarios.
+- PPh withholding workflows and e-Bupot operational handling.
+- Tax register, tax period close and ledger-to-tax reconciliation.
+- CDAKB/authorization/document evidence tracking; evidence management is not a compliance certification.
 
-- [ ] Select candidate Frappe and ERPNext release pair based on supported compatibility.
-- [ ] Validate selling, buying, stock, accounting, CRM and multi-warehouse workflows.
-- [ ] Validate serial number, batch, expiry, warranty, maintenance and service features.
-- [ ] Identify gaps requiring custom app development.
-- [ ] Run a complete demo transaction from purchase through customer payment.
-- **Exit gate:** signed fit-gap matrix with evidence and no unresolved critical workflow gaps.
+### 3.7 Cross-cutting platform
+- Role-based access, data scoping and approval workflows.
+- Audit trail, document timeline, attachments and print formats.
+- Notifications and exception queues.
+- Indonesian-first UI, English-ready terminology.
+- Search, saved filters, dashboards, reports and exports.
+- Responsive desktop/tablet/mobile experience.
 
-### P2 — Indonesia localization and tax validation
+## 4. UX product direction — mandatory design constraint
 
-- [ ] Inspect Indonesia localization repository, maintainers, release history and open issues.
-- [ ] Confirm compatibility with the selected Frappe / ERPNext release.
-- [ ] Review source code, data model, permissions, migration paths and XML generation.
-- [ ] Test output and input tax documents, returns, replacements, cancellations and reconciliation.
-- [ ] Validate exported files against current official Coretax specifications and acceptance process where available.
-- [ ] Obtain Indonesian tax practitioner review for tax treatment and accounting mapping.
-- **Exit gate:** repeatable test evidence and documented limitations; XML generation alone is not a pass.
+### 4.1 Reference strategy
 
-### P3 — Custom medical distribution app
+**Digikes Supplier/PBF is the primary workflow benchmark**, with an approximate target of 90% similarity in workflow quality and usability for comparable distribution tasks. This is not pixel-perfect replication and is not a claim that the target has already been achieved.
 
-- [ ] Define DocTypes and workflows for medical-device master data and authorization documents.
-- [ ] Define equipment installation, commissioning, warranty and service processes.
-- [ ] Define calibration and certificate tracking.
-- [ ] Define consumable batch, FEFO, quarantine and recall processes.
-- [ ] Define tender / contract / project sales where required.
-- [ ] Add role permissions, approval controls and audit events.
-- **Exit gate:** automated tests for the agreed end-to-end scenarios.
+Seven screenshots supplied by the owner on 2026-12-16 show an Apotek THT account, not a verified Supplier/PBF account. They provide direct evidence for shared shell, navigation drawer, product list, cashier/sales console and purchase-invoice patterns only. The captured patterns and limitations are catalogued in [SCREEN_INVENTORY.md](docs/SCREEN_INVENTORY.md).
 
-### P4 — Production readiness
+### 4.2 Additional online UX research
 
-- [ ] Docker-based reproducible deployment.
-- [ ] Secret management and least-privilege configuration.
-- [ ] Security review and dependency scanning.
-- [ ] Backup and tested restore procedure.
-- [ ] Observability, logs and alerting.
-- [ ] Performance and concurrency tests.
-- [ ] User acceptance testing and migration rehearsal.
-- [ ] Tax/accounting sign-off before production.
-- **Exit gate:** CI green, restore test passed, critical security findings resolved and business acceptance recorded.
+Use these sources as design references, not as proof that Lumivara has implemented their features:
 
-## Required end-to-end acceptance scenarios
+- **Frappe Desk and Workspaces:** metadata-driven list/form/report views, persistent module navigation, workspace shortcuts, charts, number cards and quick lists. Prefer native capabilities where they meet the usability requirement. [Desk](https://docs.frappe.io/framework/user/en/desk), [Workspaces](https://docs.frappe.io/framework/user/en/desk/navigation/workspace), [Sidebar](https://docs.frappe.io/framework/user/en/desk/navigation/sidebar).
+- **Frappe v16 mobile/report direction:** recent release notes describe split-view document/file handling, report print preview and mobile improvements including bottom navigation/filter sheets and infinite scrolling. Verify availability on the exact pinned build before relying on any feature. [v16.60 release overview](https://frappe.io/blog/product-updates/announcing-framework-erpnext-and-frappe-hr-v1660).
+- **Odoo view patterns:** form, list, search, kanban, graph, pivot, calendar and other views illustrate choosing a visualization based on task rather than forcing every workflow into one table. [Odoo view records](https://www.odoo.com/documentation/18.0/id/developer/reference/user_interface/view_records.html).
+- **Medical distribution workflows:** industry references repeatedly emphasize preserving lot/serial identity from receiving through customer delivery, expiry/FEFO, quarantine/release, recall, scanning and consignment visibility. These are process-design signals to validate against Lumivara's actual operations, not features to copy uncritically. [GS1 Healthcare Reference Book](https://www.gs1uk.org/sites/default/files/gs1_hc_reference_book_22-23.pdf), [medical distribution workflow reference](https://mtcsys.sg/medical-distribution/), [medical device inventory workflow reference](https://www.intellilogic.ai/features/inventory).
 
-1. Purchase a serialized ultrasound unit from a principal, receive it, record its serial number and supplier provenance, sell it to a hospital, deliver it, record installation/commissioning and activate warranty.
-2. Schedule and record preventive maintenance and calibration, attach certificates, record service parts and cost, and preserve the complete equipment history.
-3. Receive consumables across multiple batches with different expiry dates; allocate and deliver using FEFO.
-4. Trace a delivered batch back to supplier receipts and identify all affected customers for a simulated recall.
-5. Process customer return, supplier return, credit/debit adjustments and stock quarantine with a complete audit trail.
-6. Complete quotation-to-cash and procure-to-pay workflows with correct accounting entries.
-7. Generate and reconcile Indonesian tax documents for applicable purchase and sales cases, including exceptional cases.
+### 4.3 UX principles and screen rules
 
-## Working conventions
+- Search-first navigation and master-data screens; grouped modules with role-aware visibility.
+- Role-based home workspaces: executive, sales, purchasing, warehouse, service, finance, tax and administrator.
+- Consistent persistent shell: global search, breadcrumbs, notifications, user context and quick-create actions.
+- List screens: useful default columns, visible search/filter/sort, saved views, safe bulk actions, export/print and clear empty/loading/error states.
+- Transaction screens: clear header fields, item-entry grid, separate totals/charges, stock/credit/tax status, validation before submit and visible linked documents.
+- Receiving screens capture batch/expiry/serial at the point of physical receipt; quarantine/release state must be visible.
+- Picking screens recommend FEFO lots, show why a lot is selected, block invalid stock and log authorized overrides.
+- Equipment screens prioritize serial identity, customer/site, warranty, service due and complete history.
+- Finance screens prioritize balances, aging, due dates, allocation, reconciliation differences and drill-through to source documents.
+- Tax screens show period, tax category, document lifecycle, export/import state, exceptions and reconciliation; never display “submitted/accepted” without verifiable status evidence.
+- Approvals use a focused queue with amount/risk/context, linked source documents and mandatory rejection/override reasons.
+- Use responsive adaptation intentionally: desktop dense tables; tablet split/stacked layouts; mobile task-oriented screens for scanning, field service and approvals. Do not blindly copy horizontal scrolling.
+- Every KPI must drill down to a filtered record list; no dead-end dashboard metrics.
+- Indonesian terminology first; maintain a controlled glossary for SP, PO, GRN/penerimaan, SJ, faktur, TTF, batch/lot, serial and tax terms.
+- Accessible contrast, keyboard support, visible focus, touch targets and clear status semantics are required.
+- Lumivara owns its design tokens and visual identity. Digikes is a workflow reference, not a color/branding template.
 
-- Use pull requests for reviewed changes once branch protection is configured.
-- Keep custom functionality outside upstream core wherever feasible.
-- Record architecture changes and compatibility changes in this roadmap.
-- Every claimed feature must have a test, reproducible demonstration or explicit documented limitation.
+### 4.4 Frontend architecture decision
+
+**Default direction: hybrid, Desk-first, provisional pending P2 prototype.**
+
+- Native Frappe Desk for standard records, forms, lists, reports, attachments, print, permissions and timelines wherever fit is adequate.
+- Lumivara custom Frappe workspaces/theme for role-based navigation and dashboards.
+- Purpose-built custom Frappe pages for high-frequency or domain-specific consoles (sales order entry, GRN/batch capture, FEFO pick, service execution, finance/tax exception queues).
+- No separate SPA by default. Reconsider a separate frontend only for a specific workflow where a working prototype proves the hybrid cannot meet agreed usability/performance/accessibility requirements; require an ADR and cost/maintenance analysis.
+- Do not treat “hybrid selected” as final implementation proof until P2 spike and prototype pass.
+
+## 5. Platform and architecture direction
+
+### 5.1 Platform
+Frappe Framework + ERPNext v16 line is the **preferred candidate**, not yet a production pin. The candidate versions recorded in ARCHITECTURE.md must be rechecked for current compatibility, supported Python/Node/database versions, app dependencies, migration behavior and CI before P1 exit.
+
+Indonesia localization candidate: Agile Technica ERPNext Indonesia Localization (EIL). Treat it as an independently audited dependency; verify source, release compatibility, tax coverage, permissions, migrations and test results. Do not assume the newest tag is automatically suitable.
+
+### 5.2 Repository boundaries
+- `saintmi/lumivara-erp`: project control plane, roadmap, architecture, fit-gap, UX references, ADRs, test plans and deployment/rehearsal configuration.
+- Separate custom Frappe app repository (planned): Lumivara DocTypes, hooks, workspaces, pages, reports and tests.
+- Upstream Frappe/ERPNext remain external pinned dependencies; do not copy full upstream source into this control-plane repository.
+- Indonesia localization remains separately pinned and tested.
+- Fork upstream only when a documented blocker cannot be solved via supported extension points.
+
+### 5.3 Architecture safeguards
+- ERPNext remains system of record for commercial, inventory and accounting transactions unless an ADR justifies otherwise.
+- Do not duplicate native DocTypes or GL logic without fit-gap evidence.
+- Custom app owns distributor domain logic and UX.
+- All critical validations execute server-side; client UI is not a security boundary.
+- Permissions must be tested by role and document ownership/branch scope.
+- Integrations need idempotency, retry/error queues, reconciliation and audit logs.
+- Data migration needs mapping, deduplication, opening-balance reconciliation and rollback rehearsal.
+
+## 6. Unified delivery phases
+
+The phase names below are authoritative. Supporting documents must use these phase IDs only. A feature may have dependencies in an earlier phase, but its acceptance owner is the phase shown here.
+
+### P0 — Governance and repository baseline
+- [x] Initialize repository, README and initial product scope.
+- [x] Create architecture, fit-gap and UX baseline documents.
+- [x] Capture owner-provided Digikes screenshots and inventory.
+- [ ] Configure branch protection, review policy and repository access.
+- [ ] Establish ADR register and decision owner.
+- [ ] Establish license/dependency register and secret-handling policy.
+- **Exit:** authoritative docs aligned; no contradictory phase/architecture claims; repo governance agreed.
+
+### P1 — Platform compatibility and ERPNext proof
+- [ ] Re-verify candidate Frappe/ERPNext/EIL versions from official repositories and compatibility metadata.
+- [ ] Build disposable development/staging bench using pinned candidate versions.
+- [ ] Install ERPNext and EIL; run migrations, smoke tests and CI.
+- [ ] Prove core flows: customer/supplier/item, PO, receipt, batch/serial capture, SO, delivery, invoice, payment, GL.
+- [ ] Verify serial/batch traceability and inspect FEFO behavior; record exact native gap.
+- [ ] Verify EIL tax fields, XML/export/import behavior and permissions.
+- [ ] Record licensing, upgrade and deployment compatibility.
+- **Exit:** reproducible install; compatibility matrix; core transaction PoC; test evidence; unresolved critical blockers listed with owner.
+
+### P2 — UX discovery, product specification and frontend prototype
+- [ ] Obtain Digikes Supplier/PBF access or adequate user-provided screen recordings for distributor-specific workflows.
+- [x] Capture shared-shell and selected transaction patterns from seven Apotek THT screenshots.
+- [ ] Map actors, tasks, entry points, fields, validations, status transitions, exceptions and outputs for core journeys.
+- [ ] Benchmark relevant Frappe Desk, Odoo and medical-distribution workflow patterns; distinguish observed, documented, inferred and unverified evidence.
+- [ ] Finalize navigation map, role workspaces, screen inventory, page templates, design tokens and responsive rules.
+- [ ] Prototype at minimum: purchase receipt/GRN, sales order, FEFO pick, finance receivable/collection, tax document queue, equipment 360.
+- [ ] Test the hybrid Desk-first architecture with representative users and realistic data.
+- [ ] Finalize ADR-001 only after prototype comparison; reconsider separate SPA only with measured evidence.
+- **Exit:** screen/workflow specifications approved; prototype passes task review; frontend architecture decision recorded; no PBF-critical unknown disguised as a requirement.
+
+### P3 — Core distribution and inventory
+- [ ] Configure master data, CRM, customer/supplier/principal, price lists and customer-specific pricing.
+- [ ] Configure procure-to-pay operational chain: request/RFQ/PO → receipt → inspection/hold/release → supplier invoice.
+- [ ] Configure quote/order-to-cash chain: quotation/SP → credit/qualification check → allocation → delivery → invoice → return.
+- [ ] Implement batch/lot and serial capture policy at receipt and every stock movement.
+- [ ] Implement custom FEFO allocator and audited override if P1 confirms native gap.
+- [ ] Implement expiry alerts, quarantine/release, damage/expiry disposal and recall case.
+- [ ] Implement multi-warehouse, transfers, opname, UOM conversions and barcode workflows.
+- [ ] Validate consignment/loaner requirements before implementation; scope only confirmed business cases.
+- **Exit:** tested end-to-end distribution flows; batch/serial traceability; FEFO/hold/recall controls; role permissions and audit trail.
+
+### P4 — Finance and accounting
+- [ ] Finalize Indonesian chart of accounts and accounting policy with finance owner/practitioner.
+- [ ] Configure AR/AP, payment terms, credit controls, allocation, cash/bank and bank reconciliation.
+- [ ] Configure GL, dimensions, cost centers, branches, projects, fixed assets and depreciation as applicable.
+- [ ] Configure stock valuation, landed costs and purchase/sales tax account mapping.
+- [ ] Build finance workspaces, aging/collection queues, reconciliation exceptions and management reports.
+- [ ] Test complete accounting postings for purchases, sales, returns, discounts, landed costs, stock adjustments, payments and period close.
+- **Exit:** signed accounting mapping; reconciled transaction-to-GL tests; finance users accept workflows and reports.
+
+### P5 — Indonesian tax and regulatory evidence
+- [ ] Validate EIL compatibility and tax data model against P1-installed stack.
+- [ ] Map NPWP/NIK/NITKU and branch/company tax profiles.
+- [ ] Validate PPN input/output cases, effective-dated rates and applicable tax templates with tax practitioner.
+- [ ] Test e-Faktur/Coretax file generation, manual submission handoff, import of DJP status/approval and reconciliation.
+- [ ] Validate returns, replacements, cancellations and correction scenarios.
+- [ ] Define PPh withholding categories, e-Bupot operational handoff/export and reconciliation.
+- [ ] Build tax operations queue, tax-period close and exception reporting.
+- [ ] Map CDAKB and authorization/document evidence requirements to records, owners, due dates and audit trail; obtain regulatory review.
+- **Exit:** practitioner-reviewed tax matrix; repeatable import/export tests; reconciled tax-to-GL evidence; limitations and manual steps documented. No unsupported API or compliance claim.
+
+### P6 — Medical equipment lifecycle
+- [ ] Define Equipment Registry linked to Serial No and customer/site.
+- [ ] Implement installation, commissioning, handover and acceptance.
+- [ ] Implement warranty registration, claims and service entitlement.
+- [ ] Implement PM schedules, maintenance visits and service execution UI.
+- [ ] Implement calibration records, certificates and due alerts.
+- [ ] Implement AMC/service contracts, SLA, spare-part consumption and service costing.
+- [ ] Build Equipment 360 history and customer/site installed-base reports.
+- **Exit:** complete serialized equipment lifecycle test from receipt to delivery, installation, warranty, service and calibration.
+
+### P7 — Integrated UAT, migration rehearsal and production readiness
+- [ ] Run integrated end-to-end scenarios across distribution, inventory, finance, tax and equipment.
+- [ ] Conduct role-based UAT and task-based UX acceptance against the approved screen inventory.
+- [ ] Target ≥90% of agreed comparable Digikes workflow checklist as Met, with no critical safety/accounting/tax gap; record evidence, not assertion.
+- [ ] Perform data migration rehearsal, opening stock/serial/batch and AR/AP/GL reconciliation.
+- [ ] Security review, least privilege, permission tests, dependency scanning and vulnerability remediation.
+- [ ] Backup/restore rehearsal, disaster recovery, monitoring, alerting and incident runbooks.
+- [ ] Load/performance/concurrency tests and operational support/training.
+- [ ] Obtain business, finance, tax and technical sign-off.
+- **Exit:** CI green; no unresolved critical/high security issue; restore proven; reconciliations pass; UAT signed; production go-live explicitly authorized by owner.
+
+### Post-MVP — Deferred enhancements
+- AI/OCR for Surat Pesanan and supplier invoices, only after deterministic workflows and field validation are stable.
+- Automated Coretax/API submission only if DJP publishes a supported interface and legal/technical validation is completed.
+- Advanced demand forecasting, AI reorder suggestions, route optimization, customer portal and mobile offline support.
+- Advanced consignment, loaner tray, cold-chain and GS1/UDI integrations where confirmed by actual business requirements.
+- Dark mode and cosmetic refinements beyond accessibility and usability requirements.
+
+## 7. Required end-to-end acceptance scenarios
+
+1. **Procure consumables:** approved supplier → PO → physical receipt → batch/expiry capture → quality hold/release → supplier invoice → AP/GL.
+2. **Sell consumables:** customer qualification and credit check → SP/SO → contract price → FEFO allocation → delivery with batch detail → sales invoice → tax → receipt/AR.
+3. **Recall:** select batch → trace receipt and all stock movements → identify all customers and quantities → quarantine remaining stock → issue customer notifications/acknowledgements → close with audit evidence.
+4. **Equipment lifecycle:** receive serialized device → record principal/supplier provenance → sell/deliver to hospital → install/commission → handover → warranty → PM/calibration → service claim and cost history.
+5. **Returns:** customer/supplier return with batch/serial identity, inspection, quarantine, credit/debit adjustment, stock and GL effects.
+6. **Finance close:** AR/AP aging, cash/bank reconciliation, stock valuation, journals, tax-to-GL reconciliation and period close.
+7. **Tax lifecycle:** input/output tax, XML export, manual Coretax submission handoff, status import, correction/return/replacement and reconciliation.
+8. **Permissions:** sales, warehouse, service, finance, tax, manager and administrator can only perform permitted actions; overrides require reason and audit event.
+
+## 8. UX acceptance measurement
+
+The 90% target is evaluated as workflow-quality similarity, not visual cloning:
+
+- Checklist rows for navigation, screen structure, transaction steps, defaults, validation, status, exception handling and drill-through are rated Met / Partial / Missing with evidence.
+- At least 90% of agreed comparable Digikes Supplier tasks should be rated Met before claiming target achieved.
+- Critical medical inventory controls, financial correctness, tax correctness, permissions and auditability are hard gates; a high UX score cannot compensate for failure.
+- Task completion time, first-pass error rate, support-free completion and user feedback are measured per role.
+- Test desktop, tablet and mobile for the workflows assigned to each device.
+- Record screen recordings/test results and unresolved friction in a UX acceptance report.
+
+## 9. Risk register and decision controls
+
+| Risk | Control / evidence required | Owner / gate |
+|---|---|---|
+| ERPNext version incompatibility | Installable pinned-stack POC and CI | P1 |
+| EIL tax gaps or upgrade risk | Source/release audit, tax matrix, practitioner review | P1/P5 |
+| FEFO not natively enforced | P1 behavior test; custom allocator and negative tests | P1/P3 |
+| Quarantined/expired stock picked | Server-side stock eligibility enforcement and bypass tests | P3 |
+| UX based on pharmacy-only screenshots | Obtain PBF/PBAK evidence; mark unknowns explicitly | P2 |
+| Hybrid frontend over-customization | Native-first rule; prototype and ADR escalation gate | P2 |
+| Inaccurate accounting postings | Transaction-to-GL test pack and finance sign-off | P4 |
+| False tax/regulatory compliance claims | Official rules, practitioner/regulatory review, evidence | P5 |
+| Incomplete recall traceability | Mock recall test from supplier lot to customer | P3 |
+| Production data loss | Backup restore and migration rehearsal | P7 |
+
+### ADR index (authoritative status)
+- ADR-000 Platform/version: **provisional candidate**; ratify only after P1.
+- ADR-001 Frontend: **hybrid Desk-first default, provisional**; ratify after P2 prototype.
+- ADR-002 Indonesia localization: **EIL candidate, pending P1/P5 verification**.
+- ADR-003 FEFO: custom allocator only if P1 proves native gap; validate at P1/P3.
+- ADR-004 Recall: use native traceability source data plus Lumivara Recall Case; validate at P3.
+- ADR-005 Coretax exchange: file-based baseline; no unsupported API automation.
+- ADR-006 Equipment lifecycle: native serial/maintenance capabilities plus Lumivara registry/service extensions; validate at P6.
+
+## 10. Supporting document register
+
+| Document | Purpose | Authority |
+|---|---|---|
+| [README.md](README.md) | Project introduction and repository boundaries | Summary only; this roadmap governs |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Detailed platform, app boundaries, data model, integrations and ADR rationale | Technical detail; must align with this roadmap |
+| [ERPNext_FIT_GAP.md](docs/ERPNext_FIT_GAP.md) | Requirement-by-requirement native/config/custom/integration/gap mapping | Evidence matrix; must align with phase IDs here |
+| [UX_FRONTEND_SPEC.md](docs/UX_FRONTEND_SPEC.md) | UX principles, shell, frontend architecture, design tokens, page templates and interaction rules | UX specification; must align with P2/P7 gates |
+| [SCREEN_INVENTORY.md](docs/SCREEN_INVENTORY.md) | Evidence-based reference screen inventory | UX evidence only |
+| [IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Detailed build tickets, role matrix and test execution plan | Execution detail; subordinate to this roadmap |
+| ADR files (planned) | Decision context and alternatives | A decision is active only when referenced/ratified here |
+
+**Document maintenance rule:** when scope, phase, version, frontend architecture, tax approach or acceptance criteria change, update this roadmap first or in the same reviewed change as the supporting document. Never leave contradictory phase labels or “selected” decisions in companion docs.
+
+## 11. Working conventions
+
+- Work in small, reviewable commits; avoid unnecessary branches and duplicate documentation.
+- No feature is “done” without a reproducible test/demo and documented limitation.
+- Keep roadmap status checkboxes current; do not mark a gate complete based only on a written proposal.
+- Record source URLs, version/tag, retrieval date and exact evidence for external claims.
+- Separate facts observed in product screens from vendor marketing claims and our design inference.
 - Keep secrets, customer data, tax identifiers and production exports out of Git.
-
-## UX and frontend product direction
-
-### Product decision — Digikes as the UX benchmark
-
-- [x] Set Digikes as the primary reference for user experience and operational flow.
-- [x] Set an approximate **90% UX similarity target** as a product direction, not a pixel-perfect or source-code replication requirement.
-- [ ] Do not claim the target is achieved until the reference application has been inspected and Lumivara passes documented user-acceptance comparisons.
-- [ ] Study the real Digikes Supplier workflows first, because Lumivara serves a medical-equipment and medical-consumables distributor; do not use pharmacy/POS screens as the only reference.
-- [x] Capture and inspect seven owner-provided mobile screenshots (home, navigation, product list, cashier and purchase invoice entry); evidence recorded in `docs/SCREEN_INVENTORY.md` and `docs/UX_FRONTEND_SPEC.md`.
-- [ ] Obtain official trial/demo access or recordings for Digikes Supplier/PBF. The supplied screenshots show an Apotek THT context and do not validate distributor-specific workflows. Never assume unseen screens or invent workflow details.
-- [ ] Record observed screens, navigation, field behavior, table interactions, statuses, validation, approvals and end-to-end task sequences in a UX reference inventory.
-
-### UX principles
-
-- UX is a core product architecture concern and must be designed before feature implementation, not postponed as visual polish.
-- Reproduce the useful interaction patterns and workflow clarity of the reference while designing Lumivara's own visual identity and domain model.
-- Optimize for fast daily work: clear navigation, low-friction forms, searchable/filterable tables, useful defaults, bulk actions where safe, visible status, actionable validation, contextual history and role-appropriate dashboards.
-- Provide responsive layouts for desktop, tablet and mobile; prioritize operational desktop workflows while ensuring mobile monitoring and field-service tasks remain practical.
-- Indonesian is the default interface language; keep labels and data structures ready for English where needed.
-- Maintain consistent design tokens and reusable frontend components for spacing, typography, color, forms, tables, dialogs, notifications, navigation and responsive behavior.
-- Do not copy proprietary source code, assets, branding or protected visual materials. Recreate interaction principles independently.
-
-### Frontend experience architecture
-
-1. **Experience shell:** application navigation, sidebar, global search, workspace switcher, breadcrumbs, notifications, user menu and responsive behavior.
-2. **Operational workspaces:** dashboard and task-oriented screens for sales, purchasing, inventory, customers, suppliers and principals.
-3. **Finance workspace:** cash/bank, accounts receivable/payable, payment allocation, bank reconciliation, general ledger and financial statements.
-4. **Tax workspace:** tax profiles, input/output tax documents, PPN/PPh workflows, corrections/returns/cancellations, Coretax exchange status and reconciliation.
-5. **Equipment service workspace:** installed-base register, serial history, installation, warranty, maintenance, calibration, service visits and contracts.
-6. **Shared interaction system:** consistent list/detail/form patterns, filters, saved views, approvals, audit history, attachments, exports and permission-aware actions.
-
-ERPNext/Frappe remains the transaction and accounting foundation candidate. The Lumivara frontend/experience layer and custom distributor workflows must be implemented without unnecessary modifications to upstream ERPNext core. Validate the best implementation approach during the fit-gap and technical spike; do not prematurely commit to a separate frontend stack if native Frappe capabilities can meet the UX requirements cleanly.
-
-### UX discovery and acceptance work
-
-- [ ] Obtain legitimate Digikes trial/demo access or sufficient official/user-provided screen recordings and screenshots.
-- [x] Inspect available user-provided screenshots: home, navigation drawer, product master, cashier/sales console and purchase invoice entry (mobile; Apotek THT context only).
-- [ ] Inspect/validate PBF/PBAK-specific screens: dashboard; customer/supplier; SP/order; purchasing and goods receipt; sales/invoice; batch/expiry inventory; stock transfer/opname; returns; AR/TTF; finance/tax reports; user/role controls; desktop and mobile screens.
-- [ ] Map each observed workflow as actor → entry point → steps → validation → status transitions → resulting records.
-- [ ] Separately design Lumivara finance and tax flows; do not assume the Digikes reference covers the required accounting depth or Indonesian tax cases.
-- [ ] Create screen inventory, navigation map, workflow diagrams and reusable component specification before broad frontend implementation.
-- [ ] Build a clickable or working frontend prototype for representative workflows and review it against the reference.
-- [ ] Conduct task-based acceptance testing with realistic distributor scenarios and representative users.
-- **UX exit gate:** reference evidence captured; key workflows documented; finance and tax journeys included; responsive and permission behavior tested; stakeholders accept the usability and workflow quality. The 90% target is evaluated qualitatively against agreed screens and tasks, not asserted as an unsupported numerical measurement.
-
+- Do not start broad implementation before P1 and P2 gates pass.
