@@ -91,6 +91,13 @@ The workflow also runs upstream ERPNext regression modules for Purchase Order, P
 
 The EIL repository's recent CodeQL workflow run on the pinned commit succeeded, but that is static analysis evidence only—not a substitute for the functional tests above.
 
+### EIL test-quality findings from source review
+
+- The current `tests/test_coretax_exporter.py` imports the exporter from the renamed `erpnext_indonesia_localization...` package but several patch decorators still target the legacy `indonesia_taxes_and_charges...` path. This appears to be a stale test target and must be confirmed by the pinned pytest run; do not silently skip it.
+- The importer tests largely mock the XLSX reader and database updates. They cover helper behavior but do not by themselves prove a full real-file import, large-file completion, idempotency or recovery after worker failure.
+- The XML exporter tests currently visible in the pinned source do not demonstrate the discount/unit-price/DPP case reported in issue #129. Require a dedicated regression fixture before accepting EIL tax export for production.
+
+
 ## 6. Remaining P1 execution work
 
 | ID | Work | Evidence | Status |
