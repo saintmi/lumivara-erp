@@ -132,7 +132,7 @@ Principles (encoded from the roadmap + Digikes findings):
 |---|---|---|---|
 | A. Pure Frappe Desk | Use Desk lists/forms/workspaces as-is with theme + custom fields | Fastest; zero duplication of auth/permissions/search; upgrade-safe | Generic UX; heavy flows (GRN, picking) not optimized; brand ceiling |
 | B. Separate SPA | frappe-ui/React app consuming REST/RPC | Total control, app-store-grade UX | Rebuilds auth/session/permissions/search/print; double maintenance; upgrade risk; violates "no premature separate frontend" roadmap rule |
-| C. **Hybrid (selected)** | Desk as backbone + Lumivara app providing: custom workspaces, branded theme (design tokens), purpose-built custom pages for high-frequency flows, frappe-ui widgets embedded | 80/20: native muscle where it is strong (lists, reports, audit), custom where Digikes-quality speed is needed; one deployment; progressive | Requires disciplined pattern library to avoid one-off pages |
+| C. **Hybrid (provisional default)** | Desk as backbone + Lumivara app providing: custom workspaces, branded theme (design tokens), purpose-built custom pages for high-frequency flows, frappe-ui widgets embedded | 80/20: native muscle where it is strong (lists, reports, audit), custom where Digikes-quality speed is needed; one deployment; progressive | Requires disciplined pattern library to avoid one-off pages |
 
 **Provisional default:** Option C, pending P2 prototype and ADR-001 ratification. **Escalation gate (P2 exit):** if the clickable prototype shows Desk cannot meet the §8 acceptance thresholds for >2 of the 5 core flows even after hybrid remediation, a scoped SPA for those flows only is reconsidered with a new ADR. This keeps the roadmap rule "do not prematurely commit to a separate stack".
 
