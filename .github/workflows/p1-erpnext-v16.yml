@@ -102,7 +102,10 @@ jobs:
         run: |
           cd "$BENCH_DIR"
           bench get-app --branch "$ERPNEXT_REF" erpnext
-          bench get-app --branch "$EIL_REF" erpnext_indonesia_localization "$EIL_REPO"
+          # Git clone --branch accepts branch/tag names, not arbitrary commit SHAs.
+          bench get-app erpnext_indonesia_localization "$EIL_REPO"
+          git -C apps/erpnext_indonesia_localization fetch --depth 1 origin "$EIL_REF"
+          git -C apps/erpnext_indonesia_localization checkout --detach "$EIL_REF"
           test "$(git -C apps/erpnext describe --tags --exact-match)" = "$ERPNEXT_REF"
           test "$(git -C apps/erpnext_indonesia_localization rev-parse HEAD)" = "$EIL_REF"
           git -C apps/erpnext rev-parse HEAD | tee "$GITHUB_WORKSPACE/erpnext-sha.txt"
