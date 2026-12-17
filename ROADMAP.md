@@ -219,10 +219,11 @@ The phase names below are authoritative. Supporting documents must use these pha
 - [x] Benchmark Frappe Desk native patterns and Odoo lot/serial/expiry/barcode workflows; distinguish documented references from Lumivara requirements in [P2_WORKFLOW_SPECIFICATION.md](docs/P2_WORKFLOW_SPECIFICATION.md).
 - [x] Finalize baseline navigation map, role workspaces, screen inventory, page templates, design tokens and responsive rules; PBF role details remain explicitly unverified.
 - [x] Create initial clickable six-workflow prototype: purchase receipt/GRN, sales order, FEFO pick, finance receivable/collection, tax document queue and equipment 360 ([prototype](prototypes/p2/index.html); synthetic data only).
+- [x] Pass automated Chromium interaction and responsive checks for all six prototype views ([P2 CI run #11](https://github.com/saintmi/lumivara-erp/actions/runs/49952388127)).
 - [ ] Validate each prototype with owner/process users; record task completion, errors, missing fields, exceptions, role restrictions and responsive/accessibility findings ([review pack](docs/P2_UX_DISCOVERY_AND_PROTOTYPE.md)).
 - [ ] Test the hybrid Desk-first architecture with representative users and realistic data.
 - [x] Record ADR-001: Hybrid Desk-first is the technical baseline; a separate SPA is not authorized without measured evidence ([ADR-001](docs/ADR-001-HYBRID-DESK-FIRST.md)).
-- **Exit:** screen/workflow specifications approved; prototype passes task review; frontend architecture decision recorded; no PBF-critical unknown disguised as a requirement.
+- **Technical baseline:** workflow specifications, prototype, browser QA and ADR-001 are complete. **P2 phase exit remains open only for owner/process-user task review and Supplier/PBF evidence**; automated synthetic-data tests do not substitute for either. **Exit:** screen/workflow specifications approved; prototype passes task review; frontend architecture decision recorded; no PBF-critical unknown disguised as a requirement.
 
 ### P3 — Core distribution and inventory
 - [ ] Configure master data, CRM, customer/supplier/principal, price lists and customer-specific pricing.
