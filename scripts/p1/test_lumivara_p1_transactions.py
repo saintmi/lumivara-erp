@@ -124,7 +124,9 @@ class TestLumivaraP1Transactions(ERPNextTestSuite):
         self.assertEqual(invoice.docstatus, 1)
         self.assert_balanced_gl("Sales Invoice", invoice.name)
 
-        payment = get_payment_entry(\n            "Sales Invoice", invoice.name, bank_account="_Test Bank - TCP1"\n        )
+        payment = get_payment_entry(
+            "Sales Invoice", invoice.name, bank_account="_Test Bank - TCP1"
+        )
         payment.reference_no = "LUMIVARA-P1-CI"
         payment.reference_date = frappe.utils.today()
         payment.insert()
