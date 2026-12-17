@@ -409,14 +409,14 @@ Coretax exchange is file-based, but Excel is not a universal upload format. Dete
 1. Close P1 evidence review for run #24 (49913521653): inspect the workflow artifact and regression test list; record exactly what passed and what remains untested.
 2. Audit ERPNext native Accounting and create a scenario-based finance fit-gap matrix.
 3. Audit EIL as optional source code only; identify reusable logic and core-invasive changes.
-4. Reconcile ARCHITECTURE.md, ERPNext_FIT_GAP.md and INDONESIA_TAX_FILE_WORKFLOW.md with this decision.
+4. Reconcile ARCHITECTURE.md, ERPNext_FIT_GAP.md, FINANCE_ACCOUNTING_FIT_GAP.md and INDONESIA_TAX_FILE_WORKFLOW.md with this decision. **Completed in commits 8b1eafb, d3e8d59, c0876cb, dc798b8 and 72efc2d.**
 5. Continue P1 core transaction proof, then enter P2/P3/P4 only according to the gates and dependencies in this roadmap.
 
 ### 13.6 Current verified progress
 - P1 clean-core workflow run #24 (49913521653) completed with conclusion **success**. Its single job completed pinned Frappe bench initialization, ERPNext installation, P1 smoke assertions, regression dependency installation, nine upstream regression modules and evidence upload. Log review confirms **1,132 tests passed** across Purchase Order (114), Purchase Receipt (246), Batch (38), Serial No (13), Sales Order (153), Delivery Note (165), Purchase Invoice (140), Sales Invoice (177) and Payment Entry (86).
 - This PASS validates the tested disposable CI environment and the nine listed upstream modules (1,132 tests) only. It does not ratify every candidate version, prove all Lumivara-specific business flows, prove EIL compatibility, prove Indonesian tax compliance, or authorize production.
 - EIL is intentionally absent from the clean-core regression path. Its independent diagnostic findings remain separate and must be retained as non-gating evidence until reviewed.
-- Next active work: detailed native accounting fit-gap and EIL source isolation audit; no Odoo installation or dual-ledger implementation.
+- Initial native accounting fit-gap and EIL source inspection are documented in supporting files. Active work now advances P1: add explicit Lumivara-owned transaction/GL assertions, finish batch/serial traceability and negative-state proof, review candidate version pins, and retain EIL as optional/non-blocking. No Odoo installation or dual-ledger implementation.
 
 
 ### 13.7 EIL source audit — initial evidence (2026-12-17)
@@ -467,3 +467,7 @@ Source: GitHub Actions job log for run 49913521653, job 153832930990. This test 
 ### 13.10 Supporting-document consistency correction
 
 The supporting documents now reflect the owner-confirmed single-ledger architecture and workflow-specific Coretax formats. The older §12 narrative is retained as historical decision context, but the operative format policy is clarified here and in the current tax workflow specification: Excel is not universal; XML and official workbook/converter paths are selected per documented DJP workflow.
+
+### 13.11 CI maintenance — Node 24 action runtime
+
+The P1 workflow previously used checkout@v4, setup-python@v5, setup-node@v4 and upload-artifact@v4. Run #24 logs warned that these actions still targeted Node 20 and were being forced to Node 24 by the runner. The workflow was updated to verified Node 24-native releases: checkout@v7.0.1, setup-python@v7.1.0, setup-node@v7.2.0 and upload-artifact@v7.0.2. Revalidation is running as P1 run #25 (49946091341); do not claim the action upgrade is validated until it completes.
