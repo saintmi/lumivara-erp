@@ -57,7 +57,7 @@ Permission implementation must be tested by role, company, branch, warehouse, do
 | P1-03 | Procure-to-pay transaction PoC | Create PO → Purchase Receipt → Purchase Invoice; assert stock and GL effects |
 | P1-04 | Order-to-cash transaction PoC | Create SO → Delivery Note → Sales Invoice → Payment Entry; assert stock, AR, revenue, tax-account and GL effects |
 | P1-05 | Batch/serial traceability PoC | Receipt-to-delivery lineage and forward/backward traceability evidence |
-| P1-06 | Negative stock-state tests | Expired/quarantined/blocked stock cannot be allocated through standard allowed paths; overrides require role/reason |
+| P1-06 | Native invalid-stock negative test | Expired-batch rejection and native expiry ordering are proven on the pinned ERPNext baseline. Custom quarantine/quality-hold/recalled-stock enforcement and authorized overrides are P3 deliverables, tested after the Lumivara app implements them |
 | P1-07 | Version/upgrade compatibility matrix | Exact Frappe/ERPNext/Python/Node/MariaDB/Redis pair and migration behavior recorded |
 | P1-08 | Optional EIL audit | Source/fixtures/hooks/DocTypes/license/permissions/tests reviewed separately; no core CI coupling |
 | P1-09 | P1 exit report | All pass/fail/open items listed; candidate pins ratified or rejected by ADR |
