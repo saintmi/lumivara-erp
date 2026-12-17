@@ -5,11 +5,15 @@ from frappe.utils import add_days, getdate
 
 from erpnext.tests.utils import ERPNextTestSuite
 from erpnext.stock.doctype.item.test_item import make_item
+from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
+from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt as make_receipt_from_po
 from erpnext.stock.doctype.purchase_receipt.test_purchase_receipt import make_purchase_receipt
 from erpnext.stock.doctype.purchase_receipt.purchase_receipt import make_purchase_invoice
 from erpnext.stock.doctype.stock_entry.test_stock_entry import make_stock_entry
 from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
 from erpnext.stock.doctype.delivery_note.delivery_note import make_sales_invoice
+from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note as make_delivery_note_from_so
 from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 from erpnext.stock.doctype.serial_and_batch_bundle.test_serial_and_batch_bundle import (
     get_batch_from_bundle,
@@ -26,7 +30,9 @@ COGS = "Cost of Goods Sold - TCP1"
 class TestLumivaraP1Transactions(ERPNextTestSuite):
     def setUp(self):
         super().setUp()
+        self.load_test_records("Purchase Order")
         self.load_test_records("Purchase Receipt")
+        self.load_test_records("Sales Order")
         self.load_test_records("Sales Invoice")
         self.load_test_records("Stock Entry")
 
@@ -44,16 +50,21 @@ class TestLumivaraP1Transactions(ERPNextTestSuite):
         return rows
 
     def test_lumivara_procure_to_pay_stock_and_gl(self):
-        receipt = make_purchase_receipt(
+        purchase_order = create_purchase_order(
             company=COMPANY,
             supplier="_Test Supplier",
             item_code="_Test Item",
             warehouse=WAREHOUSE,
-            supplier_warehouse="Work In Progress - TCP1",
             qty=2,
             rate=125,
         )
+        self.assertEqual(purchase_order.docstatus, 1)
+        receipt = make_receipt_from_po(purchase_order.name)
+        receipt.insert()
+        receipt.submit()
+        receipt.reload()
         self.assertEqual(receipt.docstatus, 1)
+        self.assertEqual(receipt.items[0].purchase_order, purchase_order.name)
         self.assert_balanced_gl("Purchase Receipt", receipt.name)
         sle = frappe.get_all(
             "Stock Ledger Entry",
@@ -87,20 +98,22 @@ class TestLumivaraP1Transactions(ERPNextTestSuite):
             basic_rate=80,
             company=COMPANY,
         )
-        delivery = create_delivery_note(
+        sales_order = make_sales_order(
             company=COMPANY,
             customer="_Test Customer",
             item_code="_Test Item",
             warehouse=WAREHOUSE,
-            cost_center=COST_CENTER,
-            expense_account=COGS,
             qty=1,
             rate=200,
-            do_not_save=True,
+            selling_price_list="_Test Price List",
         )
+        self.assertEqual(sales_order.docstatus, 1)
+        delivery = make_delivery_note_from_so(sales_order.name)
         delivery.insert()
         delivery.submit()
+        delivery.reload()
         self.assertEqual(delivery.docstatus, 1)
+        self.assertEqual(delivery.items[0].against_sales_order, sales_order.name)
         delivery_sle = frappe.get_all(
             "Stock Ledger Entry",
             filters={
