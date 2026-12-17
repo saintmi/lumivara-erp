@@ -102,9 +102,9 @@ The EIL repository's recent CodeQL workflow run on the pinned commit succeeded, 
 
 Test source: [scripts/p1/test_lumivara_p1_transactions.py](../scripts/p1/test_lumivara_p1_transactions.py). The CI workflow copies this Lumivara-owned test module into the disposable ERPNext test namespace at runtime, then executes it separately from upstream tests. No upstream ERPNext source is committed or forked.
 
-Four tests are defined: (1) procure-to-pay Purchase Receipt → Purchase Invoice with Stock Ledger quantity and balanced GL assertions; (2) order-to-cash stock issue → Delivery Note → Sales Invoice → Payment Entry, including balanced GL and zero invoice outstanding; (3) batch identity preserved from receipt to delivery and expired batch rejected; (4) serial identity preserved from receipt to delivery and warehouse state updated after dispatch.
+Four tests are defined: (1) procure-to-pay Purchase Order → Purchase Receipt → Purchase Invoice with source-document links, Stock Ledger quantity and balanced GL assertions; (2) order-to-cash stock issue → Sales Order → Delivery Note → Sales Invoice → Payment Entry, including source-document links, balanced GL and zero invoice outstanding; (3) batch identity preserved from receipt to delivery and expired batch rejected; (4) serial identity preserved from receipt to delivery and warehouse state updated after dispatch.
 
-Latest workflow attempt: [run #33 / 49948111623](https://github.com/saintmi/lumivara-erp/actions/runs/49948111623). The test source and workflow integration are committed, but no result is claimed until the test step completes and the artifact/log is reviewed.
+Latest workflow attempt: [run #34 / 49948440499](https://github.com/saintmi/lumivara-erp/actions/runs/49948440499). The test source and workflow integration are committed, but no result is claimed until the test step completes and the artifact/log is reviewed.
 
 ## 7. Remaining P1 execution work
 
