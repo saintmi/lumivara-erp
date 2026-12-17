@@ -11,7 +11,7 @@
 - **[U] Observed:** directly visible in the seven owner-provided Apotek THT screenshots; not evidence of Supplier/PBF semantics.
 - **[D] Documented:** supported by official platform/product documentation.
 - **[I] Inferred proposal:** proposed Lumivara interaction or field pending owner/process-user confirmation.
-- **[V] Unverified:** requires Digikes Supplier/PBF access, user-provided recording, policy decision or practitioner review.
+- **[V] Unverified:** requires a specific policy decision, practitioner review or additional evidence. It does not automatically require Supplier/PBF trial access; administrator first-hand knowledge may inform the design, while final Lumivara acceptance is deferred to application-ready trial.
 
 ## Workflow specification
 
@@ -99,9 +99,9 @@
 9. ERPNext↔Odoo sync must be idempotent and auditable; never infer success from a queued event, and reconcile source references to Odoo vouchers.
 8. No custom tax rate, legal interpretation or official template is inferred from demo values.
 
-## Business acceptance walkthrough
+## Final business acceptance — application-ready trial
 
-Use [P2 Business Acceptance Pack](P2_BUSINESS_ACCEPTANCE.md) to review the six workflows with process owners. The technical browser pass does not substitute for that review.
+Use [P2 Business Acceptance Pack](P2_BUSINESS_ACCEPTANCE.md) when the six workflows are implemented and usable in a safe trial environment. The administrator must execute real tasks in Lumivara; screenshots, design review and synthetic prototype tests are not final acceptance.
 
 ## Benchmark references
 
