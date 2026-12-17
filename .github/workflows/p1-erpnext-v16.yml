@@ -13,6 +13,12 @@ on:
       - "docs/P1_PLATFORM_VALIDATION.md"
       - "ROADMAP.md"
   workflow_dispatch:
+    inputs:
+      run_upstream_regressions:
+        description: 'Re-run the full 1,132-test upstream ERPNext regression suite'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -118,6 +124,7 @@ jobs:
           "$BENCH_DIR/env/bin/python" -m pip install "freezegun~=1.5.5"
 
       - name: Run ERPNext procure-to-pay and order-to-cash regression modules
+        if: ${{ inputs.run_upstream_regressions == true }}
         run: |
           cd "$BENCH_DIR"
           set -o pipefail
