@@ -211,7 +211,7 @@ The phase names below are authoritative. Supporting documents must use these pha
 
 ### P2 — UX discovery, product specification and frontend prototype
 
-**Live status (2026-12-17):** The first clickable six-workflow prototype is committed at [prototypes/p2/index.html](prototypes/p2/index.html), with the scope, synthetic-data boundary, unknowns and review checklist in [docs/P2_UX_DISCOVERY_AND_PROTOTYPE.md](docs/P2_UX_DISCOVERY_AND_PROTOTYPE.md). This is a design baseline only; it is not connected to ERPNext and has not been user-accepted. P2 remains open. The supplied Digikes screenshots are Apotek THT context, not verified Supplier/PBF evidence. P1 run #36 remains a separate active gate; prototype work does not affect its CI harness.
+**Live status (2026-12-17):** The first clickable six-workflow prototype is committed at [prototypes/p2/index.html](prototypes/p2/index.html), with the scope, synthetic-data boundary, unknowns and review checklist in [docs/P2_UX_DISCOVERY_AND_PROTOTYPE.md](docs/P2_UX_DISCOVERY_AND_PROTOTYPE.md). A Python/Node static validator and separate P2 GitHub Actions workflow are also committed (`scripts/p2/validate_prototype.py`, `.github/workflows/p2-prototype.yml`); the first CI result has not yet been verified. This is a design baseline only; it is not connected to ERPNext and has not been user-accepted. P2 remains open. The supplied Digikes screenshots are Apotek THT context, not verified Supplier/PBF evidence. P1 run #36 remains a separate active gate; prototype work does not affect its CI harness.
 
 - [ ] Obtain Digikes Supplier/PBF access or adequate user-provided screen recordings for distributor-specific workflows.
 - [x] Capture shared-shell and selected transaction patterns from seven Apotek THT screenshots.
