@@ -134,7 +134,7 @@ Principles (encoded from the roadmap + Digikes findings):
 | B. Separate SPA | frappe-ui/React app consuming REST/RPC | Total control, app-store-grade UX | Rebuilds auth/session/permissions/search/print; double maintenance; upgrade risk; violates "no premature separate frontend" roadmap rule |
 | C. **Hybrid (provisional default)** | Desk as backbone + Lumivara app providing: custom workspaces, branded theme (design tokens), purpose-built custom pages for high-frequency flows, frappe-ui widgets embedded | 80/20: native muscle where it is strong (lists, reports, audit), custom where Digikes-quality speed is needed; one deployment; progressive | Requires disciplined pattern library to avoid one-off pages |
 
-**Provisional default:** Option C, pending P2 prototype and ADR-001 ratification. **Escalation gate (P2 exit):** if the clickable prototype shows Desk cannot meet the §8 acceptance thresholds for >2 of the 5 core flows even after hybrid remediation, a scoped SPA for those flows only is reconsidered with a new ADR. This keeps the roadmap rule "do not prematurely commit to a separate stack".
+**Decision:** Option C is adopted as the technical baseline by [ADR-001](ADR-001-HYBRID-DESK-FIRST.md). It does not authorize a separate SPA. **Escalation gate:** if the clickable prototype shows Desk cannot meet the §8 acceptance thresholds for >2 of the 5 core flows even after hybrid remediation, a scoped SPA for those flows only is reconsidered with a new ADR. This keeps the roadmap rule "do not prematurely commit to a separate stack".
 
 Technical shape of Option C:
 
