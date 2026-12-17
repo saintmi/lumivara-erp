@@ -1,6 +1,6 @@
 # P2 — UX Discovery and Prototype Execution Pack
 
-Status: **STATIC + CHROMIUM INTERACTION VALIDATION PASS — owner/process-user validation pending**
+Status: **TECHNICAL BASELINE PASS — static and Chromium interaction validation passed; business acceptance remains an explicit external gate**
 Authority: [ROADMAP.md](../ROADMAP.md), Phase P2
 Prototype: [Open the six-workflow prototype](../prototypes/p2/index.html)
 Evidence baseline: [UX_FRONTEND_SPEC.md](UX_FRONTEND_SPEC.md), [SCREEN_INVENTORY.md](SCREEN_INVENTORY.md)
@@ -76,4 +76,4 @@ P1 remains an independent hard gate. P2 prototype work must not modify the P1 CI
 - [ ] Owner/process users review the six workflows and approve field names, states, role boundaries, exception handling and outputs.
 - [ ] Provide Digikes Supplier/PBF trial access or equivalent recordings for distributor-specific benchmark evidence.
 - [ ] Resolve every [V] item or explicitly defer it with an owner and target phase.
-- [ ] Confirm the hybrid Desk-first ADR-001 baseline.
+- [x] Confirm the hybrid Desk-first ADR-001 technical baseline; owner/process-user ratification remains pending.
