@@ -196,13 +196,13 @@ The phase names below are authoritative. Supporting documents must use these pha
 
 ### P1 — Platform compatibility and ERPNext proof
 
-**Live status (2026-12-17):** Clean-core P1 run #24 [49913521653](https://github.com/saintmi/lumivara-erp/actions/runs/49913521653) completed PASS. The artifact confirms Frappe 16.66.0 (SHA e3c5247fffaa20697c84d6acbda7e3d493c01d21), ERPNext 16.63.0 (SHA 316a03a7b660b672b40f23c75c920128a924669e), Python 3.14.10, Node 24.22.3, only frappe and erpnext installed, 12 baseline DocTypes, smoke PASS and 1,132 upstream regression tests PASS across nine modules. This is platform regression evidence, not P1 exit: explicit Lumivara-owned procure-to-pay/order-to-cash transaction and GL assertions and batch/serial negative-state traceability proof remain open. Earlier EIL-coupled run #22 exposed mandatory Branch.branchs_nitku and test-runner pollution; EIL is now optional reference only. P1 run #25 [49946091341](https://github.com/saintmi/lumivara-erp/actions/runs/49946091341) is revalidating the workflow after upgrading all GitHub Actions to Node 24-native releases; it was still in progress at the latest check. P1 remains open and version pins are not yet ratified.
+**Live status (2026-12-17):** Clean-core P1 run #24 [49913521653](https://github.com/saintmi/lumivara-erp/actions/runs/49913521653) completed PASS: pinned Frappe 16.66.0 / ERPNext 16.63.0, Python 3.14.10, Node 24.22.3, core-only installed apps, 12 baseline DocTypes and 1,132 upstream regression tests across nine modules. This is not P1 exit. A Lumivara-owned integration proof has now been added at `scripts/p1/test_lumivara_p1_transactions.py` and wired into the disposable CI workflow. It covers procure-to-pay stock/GL assertions, order-to-cash delivery/invoice/payment and outstanding-balance assertions, batch receipt-to-delivery lineage plus expired-batch rejection, and serial receipt-to-delivery lineage. The latest CI attempt is [run #28](https://github.com/saintmi/lumivara-erp/actions/runs/49947606933); it was queued at the latest check and has not produced test evidence yet. Runs #25–#27 are earlier revalidation attempts and are not proof for the final test harness. P1 remains open; exact version pins are not ratified. EIL remains optional reference only.
 
 - [x] Create reproducible disposable CI harness with pinned source references and test artifact collection.
 - [ ] Re-verify candidate Frappe/ERPNext versions from official repositories and compatibility metadata; run #24 exact tags/SHAs recorded, final pin ratification remains open.
 - [ ] Build disposable development/staging bench using pinned candidate versions.
-- [x] Install ERPNext core without EIL; run migrations, smoke tests and CI (run #24 PASS; run #25 revalidation in progress). EIL diagnostics remain a separate optional audit.
-- [ ] Prove core flows: customer/supplier/item, PO, receipt, batch/serial capture, SO, delivery, invoice, payment, GL.
+- [x] Install ERPNext core without EIL; run migrations, smoke tests and upstream regression CI (run #24 PASS). The Lumivara-owned integration proof is now part of the workflow; latest run #28 queued. EIL diagnostics remain a separate optional audit.
+- [x] Add Lumivara-owned disposable integration test harness for P2P/O2C, stock/GL balance, payment outstanding, batch lineage/expiry rejection and serial lineage; test execution is pending CI evidence.\n- [ ] Prove core flows: customer/supplier/item, PO, receipt, batch/serial capture, SO, delivery, invoice, payment, GL in a green CI run.
 - [ ] Verify serial/batch traceability and inspect FEFO behavior; record exact native gap.
 - [ ] Complete optional EIL source/license/permission/export/import audit separately; do not add EIL to core CI or make it a required runtime dependency.
 - [ ] Record licensing, upgrade and deployment compatibility.
@@ -475,3 +475,19 @@ The supporting documents now reflect the owner-confirmed single-ledger architect
 ### 13.11 CI maintenance — Node 24 action runtime
 
 The P1 workflow previously used checkout@v4, setup-python@v5, setup-node@v4 and upload-artifact@v4. Run #24 logs warned that these actions still targeted Node 20 and were being forced to Node 24 by the runner. The workflow was updated to verified Node 24-native releases: checkout@v7.0.1, setup-python@v7.1.0, setup-node@v7.2.0 and upload-artifact@v7.0.2. Revalidation is running as P1 run #25 (49946091341); do not claim the action upgrade is validated until it completes.
+
+
+### 13.12 Lumivara-owned P1 integration proof added (2026-12-17)
+
+The gap between upstream ERPNext regression coverage and Lumivara-specific evidence is now addressed in the test harness, not yet closed by a passing result.
+
+- Test source: [scripts/p1/test_lumivara_p1_transactions.py](scripts/p1/test_lumivara_p1_transactions.py).
+- Workflow: [P1 ERPNext v16 CI](.github/workflows/p1-erpnext-v16.yml), step “Run Lumivara-owned P1 transaction and traceability proof”.
+- The test file is copied into the disposable ERPNext checkout under the ERPNext test namespace at CI runtime only. It does not fork or commit changes to upstream ERPNext.
+- Four integration tests are defined:
+  1. Procure-to-pay: submitted Purchase Receipt, Stock Ledger quantity, balanced receipt GL, Purchase Invoice submission and balanced invoice GL.
+  2. Order-to-cash: stock issue, submitted Delivery Note, negative Stock Ledger quantity, Sales Invoice GL, Payment Entry GL and zero invoice outstanding.
+  3. Batch: receipt-to-delivery batch identity and rejection of expired batch.
+  4. Serial: receipt-to-delivery serial identity and warehouse state after dispatch.
+- Latest queued validation: [run #28 / 49947606933](https://github.com/saintmi/lumivara-erp/actions/runs/49947606933). A queued run is not a pass. Review test logs and uploaded artifact; fix failures and rerun until green.
+- P1 exit remains blocked until this harness passes on the pinned candidate pair, the test evidence is reviewed, and the version/upgrade matrix is ratified. No production deployment is authorized.
