@@ -410,8 +410,8 @@ Coretax exchange is file-based, but Excel is not a universal upload format. Dete
 5. Continue P1 core transaction proof, then enter P2/P3/P4 only according to the gates and dependencies in this roadmap.
 
 ### 13.6 Current verified progress
-- P1 clean-core workflow run #24 (49913521653) completed with conclusion **success**. Its single job completed all steps: pinned Frappe bench initialization, ERPNext installation, P1 smoke assertions, regression test dependency installation, procure-to-pay/order-to-cash regression modules, and evidence upload.
-- This PASS validates the tested disposable CI environment and listed regression modules only. It does not ratify every candidate version, prove every business flow, prove EIL compatibility, prove Indonesian tax compliance, or authorize production.
+- P1 clean-core workflow run #24 (49913521653) completed with conclusion **success**. Its single job completed pinned Frappe bench initialization, ERPNext installation, P1 smoke assertions, regression dependency installation, nine upstream regression modules and evidence upload. Log review confirms **1,132 tests passed** across Purchase Order (114), Purchase Receipt (246), Batch (38), Serial No (13), Sales Order (153), Delivery Note (165), Purchase Invoice (140), Sales Invoice (177) and Payment Entry (86).
+- This PASS validates the tested disposable CI environment and the nine listed upstream modules (1,132 tests) only. It does not ratify every candidate version, prove all Lumivara-specific business flows, prove EIL compatibility, prove Indonesian tax compliance, or authorize production.
 - EIL is intentionally absent from the clean-core regression path. Its independent diagnostic findings remain separate and must be retained as non-gating evidence until reviewed.
 - Next active work: detailed native accounting fit-gap and EIL source isolation audit; no Odoo installation or dual-ledger implementation.
 
@@ -443,3 +443,20 @@ Disposition:
 3. P2: continue workflow discovery and the six required UX prototypes after P1's exact platform boundary is recorded; no production deployment.
 4. P4/P5 preparation: use FINANCE_ACCOUNTING_FIT_GAP.md and INDONESIA_TAX_FILE_WORKFLOW.md as detailed test plans; do not implement tax calculations against guessed rules or file structures.
 5. Update ARCHITECTURE.md, ERPNext_FIT_GAP.md, README.md and ADR-007 as synchronized documents; complete supporting document audit and confirm no stale EIL-as-dependency or Excel-only language remains.
+
+### 13.9 P1 run #24 test coverage breakdown (log-verified)
+
+| ERPNext regression module | Tests | Result |
+|---|---:|---|
+| Purchase Order | 114 | PASS |
+| Purchase Receipt | 246 | PASS |
+| Batch | 38 | PASS |
+| Serial No | 13 | PASS |
+| Sales Order | 153 | PASS |
+| Delivery Note | 165 | PASS |
+| Purchase Invoice | 140 | PASS |
+| Sales Invoice | 177 | PASS |
+| Payment Entry | 86 | PASS |
+| **Total** | **1,132** | **PASS** |
+
+Source: GitHub Actions job log for run 49913521653, job 153832930990. This test pack gives meaningful upstream regression coverage for procurement, stock, sales, invoicing, payments and GL-producing transaction paths. It is not a Lumivara UAT pack and does not test the custom tax engine, current official Coretax files, full period close, every accounting policy, FEFO custom allocation or production deployment.
