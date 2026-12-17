@@ -136,6 +136,13 @@ jobs:
             bench --site "$SITE_NAME" run-tests --module "$module" 2>&1 | tee -a "$GITHUB_WORKSPACE/p1-evidence/erpnext-regressions.txt"
           done
 
+      - name: Run Lumivara-owned P1 transaction and traceability proof
+        run: |
+          cp scripts/p1/test_lumivara_p1_transactions.py "$BENCH_DIR/apps/erpnext/erpnext/tests/test_lumivara_p1_transactions.py"
+          cd "$BENCH_DIR"
+          set -o pipefail
+          bench --site "$SITE_NAME" run-tests --module erpnext.tests.test_lumivara_p1_transactions 2>&1 | tee "$GITHUB_WORKSPACE/p1-evidence/lumivara-transaction-proof.txt"
+
       - name: Upload P1 evidence
         if: always()
         uses: actions/upload-artifact@v7.0.2
