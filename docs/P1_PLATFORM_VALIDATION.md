@@ -202,3 +202,8 @@ Observed directly from GitHub Actions run [#36 / 49948774998](https://github.com
 - Therefore, neither the 1,132 upstream regression suite for this run nor the Lumivara-owned integration suite can be called PASS from run #36 at this observation point. Run #25 remains prior clean-core/Node 24 regression evidence only.
 
 The current Lumivara-owned test file contains **five** tests: P2P stock/GL, O2C stock/GL/payment, batch lineage plus expired-batch rejection, FEFO expiry ordering, and serial lineage. The earlier section describing four tests is historical and should not be used as the current count. Run #36 is the first recorded attempt for this five-test harness. Inspect each test result and artifact before P1 exit; fix and rerun any failure. Candidate pins remain unratified pending compatibility/upgrade review.
+
+
+### P1/P3 boundary clarification — stock eligibility
+
+P1 proves the pinned native ERPNext baseline, including expired-batch rejection and native expiry-based batch ordering where supported. P1 must not be blocked on a Lumivara quarantine/quality-hold/recall feature that has not yet been implemented. Server-side quarantine, recalled-stock exclusion, role-controlled release and override audit are P3 custom distribution/inventory acceptance tests. The current P1 harness tests expired-batch rejection and FEFO ordering; it does not claim to test Lumivara quarantine or recall controls.
