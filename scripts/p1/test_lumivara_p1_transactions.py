@@ -5,10 +5,7 @@ from frappe.utils import add_days, getdate
 
 from erpnext.tests.utils import ERPNextTestSuite
 from erpnext.stock.doctype.item.test_item import make_item
-from erpnext.stock.doctype.purchase_receipt.test_purchase_receipt import (
-    get_gl_entries,
-    make_purchase_receipt,
-)
+from erpnext.stock.doctype.purchase_receipt.test_purchase_receipt import make_purchase_receipt
 from erpnext.stock.doctype.purchase_receipt.purchase_receipt import make_purchase_invoice
 from erpnext.stock.doctype.stock_entry.test_stock_entry import make_stock_entry
 from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
@@ -57,6 +54,7 @@ class TestLumivaraP1Transactions(ERPNextTestSuite):
             rate=125,
         )
         self.assertEqual(receipt.docstatus, 1)
+        self.assert_balanced_gl("Purchase Receipt", receipt.name)
         sle = frappe.get_all(
             "Stock Ledger Entry",
             filters={
