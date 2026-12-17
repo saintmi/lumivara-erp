@@ -98,6 +98,10 @@
 7. No AI/OCR auto-submit; extracted values remain a human-reviewed draft.
 8. No custom tax rate, legal interpretation or official template is inferred from demo values.
 
+## Business acceptance walkthrough
+
+Use [P2 Business Acceptance Pack](P2_BUSINESS_ACCEPTANCE.md) to review the six workflows with process owners. The technical browser pass does not substitute for that review.
+
 ## Benchmark references
 
 - Frappe Desk documents native Workspace, Awesomebar, List/Form, Report Builder, filters, pagination and document timeline: https://docs.frappe.io/framework/user/en/desk
