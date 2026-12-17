@@ -1,6 +1,6 @@
 # Lumivara ERP — Master Roadmap
 
-Last updated: 2026-12-16  
+Last updated: 2026-12-17  
 Status: **Authoritative project control document**  
 Repository: `saintmi/lumivara-erp`  
 Product: Self-hosted ERP for an Indonesian medical-equipment and medical-consumables distributor
@@ -18,7 +18,7 @@ The product must serve two related but distinct product lifecycles:
 - **Medical equipment:** high-value, serialised assets sold to hospitals/clinics/labs, requiring supplier-to-customer traceability, installation, commissioning, acceptance, warranty, preventive maintenance, calibration and service history.
 - **Medical consumables:** batch/lot-managed stock with manufacturing/expiry dates, FEFO allocation, quarantine/release, returns and rapid recall traceability.
 
-Finance/accounting and Indonesian tax are core product workspaces, not later add-ons. UX and frontend are product architecture and must be designed and tested before broad module implementation.
+Finance/accounting and Indonesian tax are core product workspaces, not later add-ons. ERPNext native Accounting remains the single General Ledger and accounting system of record. Lumivara will own Indonesian finance-policy, tax, reporting, validation and Coretax file-workflow extensions. Odoo is not selected as a runtime dependency or second accounting ledger. UX and frontend are product architecture and must be designed and tested before broad module implementation.
 
 ### Product success principles
 
@@ -34,7 +34,8 @@ Finance/accounting and Indonesian tax are core product workspaces, not later add
 - Keep upstream Frappe/ERPNext close to upstream; custom behavior belongs in Lumivara app(s).
 - Pin exact compatible versions before any reproducible build or production deployment; do not follow moving branches in production.
 - Treat all release/version claims as candidates until verified in an installable POC and CI.
-- Isolate Indonesian tax logic from ERPNext core. Treat Indonesia localization apps as optional, independently audited adapters—not prerequisites for the ERP platform. The baseline Coretax workflow is file-based: generate/validate the applicable official Excel template, then a user uploads it manually in Coretax. Do not build or assume a DJP/Coretax API.
+- Keep ERPNext native accounting/GL as the single accounting engine. Build Lumivara-owned finance policy and Indonesian tax capabilities as independently tested Frappe extensions; do not introduce Odoo or another parallel ledger.
+- Isolate Indonesian tax rules and Coretax exchange from ERPNext core. Treat EIL as an optional, independently audited code reference/adapter—not a required dependency. Coretax exchange is workflow-specific and may require official XML, Excel workbooks, converter output or other DJP-prescribed files. Determine the exact format per document/report from current official specifications; never assume Excel is universal. Authorized users perform final manual import/upload and submission in Coretax. Do not build or assume a DJP/Coretax API.
 - Separate physical receipt, quality/administrative release and commercial availability where the risk profile requires it.
 - Never let expired, quarantined, recalled or otherwise blocked stock be picked by a normal workflow.
 - Every approval, override, stock movement, tax change and cancellation must be attributable and auditable.
@@ -81,20 +82,24 @@ Finance/accounting and Indonesian tax are core product workspaces, not later add
 - Complete equipment 360 history.
 
 ### 3.5 Finance and accounting
-- Chart of accounts, general ledger, dimensions, cost/profit centers and projects.
-- AR/AP, aging, collections, payment allocation and supplier payments.
-- Cash/bank, bank statement import and reconciliation.
-- Journal entries, period closing, fixed assets and depreciation.
-- Budget controls, financial statements and management reporting.
-- Reconciliation between sales/purchase documents, stock valuation, tax records and GL.
+- ERPNext native Accounting is the sole accounting engine and General Ledger system of record; do not create a second ledger or duplicate AR/AP subledgers.
+- Indonesian chart of accounts, accounting policies, fiscal periods, dimensions, branches, cost/profit centers and project accounting.
+- AR/AP, aging, collections, payment allocation, supplier payments and credit controls.
+- Cash/bank, bank statement import, matching and reconciliation.
+- Journal entries, accruals/deferrals where applicable, period close, fixed assets and depreciation.
+- Budget controls, financial statements, cash-flow and management reporting.
+- Stock valuation, landed cost, revenue/expense recognition and tax-account mapping.
+- Reconciliation between commercial documents, stock valuation, tax subledgers/registers and the General Ledger.
+- Lumivara Finance Policy layer: effective-dated posting rules, approval controls, exception queues and reproducible accounting decisions, implemented through supported ERPNext extension points.
 
 ### 3.6 Indonesia tax and compliance operations
-- NPWP/NIK and NITKU identity data where applicable.
-- PPN input/output, tax templates and effective-dated tax rules.
-- Coretax-compatible e-Faktur export/import/status reconciliation.
-- Replacement, cancellation, return and correction scenarios.
-- PPh withholding workflows and e-Bupot operational handling.
-- Tax register, tax period close and ledger-to-tax reconciliation.
+- Lumivara-owned tax subledger/register linked to ERPNext source documents and GL entries; tax calculations must not silently mutate accounting postings.
+- NPWP/NIK/NITKU identity data and company/branch tax profiles where applicable, without making tax-only fields mandatory on unrelated ERPNext workflows.
+- PPN input/output, effective-dated tax rules, DPP, discounts, tax bases, rounding and tax-account mapping.
+- e-Faktur lifecycle, including export/import, corrections, replacements, returns, cancellations and status evidence.
+- PPh withholding workflows, e-Bupot data preparation and applicable reporting files.
+- Workflow-specific Coretax exchange formats: XML for applicable bulk-import processes; official Excel templates/converters where DJP prescribes them; other official file formats only when documented. No universal-format assumption.
+- Tax register, tax-period close, tax-to-GL reconciliation and audit evidence.
 - CDAKB/authorization/document evidence tracking; evidence management is not a compliance certification.
 
 ### 3.7 Cross-cutting platform
@@ -153,20 +158,20 @@ Use these sources as design references, not as proof that Lumivara has implement
 
 ## 5. Platform and architecture direction
 
-### 5.1 Platform
-Frappe Framework + ERPNext v16 line is the **preferred candidate**, not yet a production pin. The candidate versions recorded in ARCHITECTURE.md must be rechecked for current compatibility, supported Python/Node/database versions, app dependencies, migration behavior and CI before P1 exit.
+### 5.1 Platform and finance architecture
+Frappe Framework + ERPNext v16 remains the selected platform candidate, subject to P1 evidence and exact version ratification. ERPNext native Accounting is retained as the sole accounting engine and General Ledger. Lumivara will extend it through a separately versioned, Lumivara-owned Frappe application and tested configuration; it will not run Odoo as a second accounting platform.
 
-Indonesia tax candidate strategy: do not make EIL a mandatory platform dependency. EIL may be retained only as an optional reference/adapter after independent review. Tax rules, mapping and Coretax spreadsheet generation must be isolated in a Lumivara-owned tax adapter so that ERPNext core remains installable and testable without EIL. The baseline Coretax process is export-to-official-Excel-template, human review, manual upload in Coretax, then manual/imported reconciliation of resulting status or reference data. No DJP/Coretax API is assumed or planned.
+Indonesia tax strategy: implement Lumivara-owned Finance Policy and Tax Engine capabilities using supported ERPNext/Frappe extension points. EIL is optional reference code only until an independent source, license, security, compatibility and behavior audit proves specific components safe to reuse. No EIL installation is required for core ERPNext compatibility CI. Coretax is file-based for Lumivara: each tax workflow must use the exact currently prescribed official format. Applicable bulk workflows may use XML; other workflows may use official Excel templates/converters. An authorized user reviews and manually imports/uploads in Coretax, completes any required validation/signature/submission steps, and records actual receipt/status evidence. No DJP/Coretax API or automated browser submission is assumed.
 
 ### 5.2 Repository boundaries
-- `saintmi/lumivara-erp`: project control plane, roadmap, architecture, fit-gap, UX references, ADRs, test plans and deployment/rehearsal configuration.
-- Separate custom Frappe app repository (planned): Lumivara DocTypes, hooks, workspaces, pages, reports and tests.
-- Upstream Frappe/ERPNext remain external pinned dependencies; do not copy full upstream source into this control-plane repository.
-- Indonesia localization remains separately pinned and tested.
+- saintmi/lumivara-erp: project control plane, roadmap, architecture, fit-gap, UX references, ADRs, test plans and deployment/rehearsal configuration.
+- Dedicated Lumivara Frappe app repository: owned DocTypes, hooks, workspaces, pages, reports, Finance Policy, Tax Engine, Coretax file adapters and tests. Repository creation and ownership are P0/P1 deliverables, not an implicit assumption.
+- Upstream Frappe/ERPNext remain pinned dependencies; do not copy full upstream source into the control-plane repository.
+- EIL is not a required dependency. Any reused code must be copied/adapted only after license and provenance review, with notices and obligations preserved.
 - Fork upstream only when a documented blocker cannot be solved via supported extension points.
 
 ### 5.3 Architecture safeguards
-- ERPNext remains system of record for commercial, inventory and accounting transactions unless an ADR justifies otherwise.
+- ERPNext remains system of record for commercial, inventory and accounting transactions. Its native General Ledger is the single accounting ledger; Lumivara tax registers/subledgers provide tax-specific classification and reconciliation without creating a parallel ledger.
 - Do not duplicate native DocTypes or GL logic without fit-gap evidence.
 - Custom app owns distributor domain logic and UX.
 - All critical validations execute server-side; client UI is not a security boundary.
@@ -224,6 +229,7 @@ The phase names below are authoritative. Supporting documents must use these pha
 - **Exit:** tested end-to-end distribution flows; batch/serial traceability; FEFO/hold/recall controls; role permissions and audit trail.
 
 ### P4 — Finance and accounting
+- [ ] Confirm ERPNext native Accounting fit-gap against Lumivara's real Indonesian distribution accounting scenarios; do not replace the native GL.
 - [ ] Finalize Indonesian chart of accounts and accounting policy with finance owner/practitioner.
 - [ ] Configure AR/AP, payment terms, credit controls, allocation, cash/bank and bank reconciliation.
 - [ ] Configure GL, dimensions, cost centers, branches, projects, fixed assets and depreciation as applicable.
@@ -233,11 +239,12 @@ The phase names below are authoritative. Supporting documents must use these pha
 - **Exit:** signed accounting mapping; reconciled transaction-to-GL tests; finance users accept workflows and reports.
 
 ### P5 — Indonesian tax and regulatory evidence
-- [ ] Define a Lumivara-owned, independently testable tax adapter; do not require EIL to install for ERPNext core operation.
+- [ ] Define Lumivara-owned Finance Policy and Tax Engine extensions; do not require EIL or Odoo for ERPNext core/accounting operation.
 - [ ] Map NPWP/NIK/NITKU and company/branch tax profiles without imposing unverified mandatory fields on unrelated ERPNext workflows.
 - [ ] Validate PPN input/output cases, effective-dated rates, DPP/discount/rounding rules and applicable tax categories with a qualified Indonesian tax practitioner.
-- [ ] Obtain the current official Coretax Excel templates and build versioned workbook import/export adapters; preserve sheet names, headers, data types, code lists, formulas and required validations exactly.
-- [ ] Implement pre-export validation, row-level error reports, preview/review, export evidence and reproducible XLSX generation; user manually uploads the workbook to Coretax.
+- [ ] Inventory each Coretax workflow and determine its current official exchange mechanism (XML, official Excel template/converter, or other documented file format); record official source, effective date and manual steps per workflow.
+- [ ] Obtain current official XML schemas/sample files and/or Excel templates as applicable; build versioned adapters preserving exact structure, headers, data types, code lists, formulas and required validations.
+- [ ] Implement server-side pre-export validation, actionable row/field error reports, preview/review, export evidence and reproducible file generation for each supported format; authorized user manually imports/uploads in Coretax.
 - [ ] Support manual recording/import of Coretax-generated references/statuses where available; never label a workbook as submitted or accepted without user-provided evidence.
 - [ ] Validate returns, replacements, cancellations and correction scenarios using the official manual workflow.
 - [ ] Define PPh withholding categories and the relevant official spreadsheet/template handoff and reconciliation.
@@ -313,10 +320,11 @@ The 90% target is evaluated as workflow-quality similarity, not visual cloning:
 ### ADR index (authoritative status)
 - ADR-000 Platform/version: **provisional candidate**; ratify only after P1.
 - ADR-001 Frontend: **hybrid Desk-first default, provisional**; ratify after P2 prototype.
-- ADR-002 Indonesia tax: **file-based manual Coretax workflow; EIL is optional and non-blocking, pending P5 fit-gap review**.
+- ADR-002 Indonesia tax: **Lumivara-owned tax adapter; EIL optional/non-blocking; file-based Coretax exchange by workflow-specific official format; manual final upload/import; no API**.
 - ADR-003 FEFO: custom allocator only if P1 proves native gap; validate at P1/P3.
 - ADR-004 Recall: use native traceability source data plus Lumivara Recall Case; validate at P3.
-- ADR-005 Coretax exchange: **official Excel template generation + manual Coretax upload; no API integration**.
+- ADR-005 Coretax exchange: **XML and/or official Excel/converter formats as prescribed per workflow; manual final Coretax operation; no API integration**.
+- ADR-007 Finance and accounting: **ERPNext native Accounting/GL is the sole accounting system of record; Lumivara extends it; Odoo is not a runtime dependency or parallel ledger**.
 - ADR-006 Equipment lifecycle: native serial/maintenance capabilities plus Lumivara registry/service extensions; validate at P6.
 
 ## 10. Supporting document register
@@ -350,11 +358,12 @@ The 90% target is evaluated as workflow-quality similarity, not visual cloning:
 **Owner-confirmed decision:** Coretax/DJP integration is file-based for Lumivara. The system will prepare data in the official Excel template format; an authorized user reviews and uploads the workbook manually in Coretax. Do not design, implement, test, or document a presumed DJP API. Do not display “submitted”, “accepted”, or “approved” merely because a workbook was generated.
 
 **Architecture consequences**
-- ERPNext remains the operational/accounting system of record.
-- Indonesia tax calculation and Coretax workbook mapping are isolated behind a Lumivara-owned tax adapter.
+- ERPNext remains the operational, financial and accounting system of record; native ERPNext GL remains the sole ledger.
+- Lumivara Finance Policy and Tax Engine extensions own Indonesian-specific accounting policy, tax classification, tax registers, file mapping, validation, reconciliation and audit evidence.
+- Odoo is not selected for runtime use; do not add Odoo as a second accounting engine or introduce cross-ERP reconciliation.
 - EIL is not a required dependency for platform installation, P1 CI, or core ERP workflows. Its code may be audited as a source of reusable ideas, but no EIL capability is accepted without independent evidence.
 - Use versioned official Excel templates as fixtures. A template revision change must be detectable and reviewed; do not silently map columns by approximate header matching. Detailed specification: [INDONESIA_TAX_FILE_WORKFLOW.md](docs/INDONESIA_TAX_FILE_WORKFLOW.md).
-- Export pipeline: select period and records → validate tax identity/classification/rates → calculate/reconcile DPP/PPN/PPh → render exact official workbook → produce row-level validation report → user review/download → manual upload in Coretax → record resulting receipt/reference/status manually or by importing an official result file if one is provided.
+- Export pipeline: select period and eligible records → validate identities/classification/effective-dated rules → calculate/reconcile DPP/PPN/PPh → render the exact official file format for that workflow (XML, Excel/converter output or another documented format) → row/record-level validation report → authorized user review → manual import/upload and completion of Coretax's required steps → record receipt/reference/status from actual evidence.
 - Preserve source-document links, template version/hash, generation timestamp, actor, validation output and exported file metadata in the audit trail.
 - No automatic browser upload, API calls, credential storage or claims of DJP acknowledgement.
 
@@ -362,3 +371,46 @@ The 90% target is evaluated as workflow-quality similarity, not visual cloning:
 - Frappe init, ERPNext install, EIL install/migration/build, P1 smoke assertions, isolated EIL integration test and the first six ERPNext regression modules passed.
 - The Purchase Invoice regression then failed because EIL made the Branch field branchs_nitku mandatory; the upstream ERPNext test fixture creates a Branch without that Indonesia-specific value. This demonstrates that the EIL app changes baseline ERPNext behavior and must not be a mandatory platform dependency.
 - Completed isolation changes: workflow commit [5fef239](https://github.com/saintmi/lumivara-erp/commit/5fef239635ee00812463974a28858dddd4372fcf), core-only smoke test commit [5cc2520](https://github.com/saintmi/lumivara-erp/commit/5cc25208f7263168797a46783c4197e801dd5eb3), and validation report commit [734c6e2](https://github.com/saintmi/lumivara-erp/commit/734c6e26da9bf10d150aae3fa3b39c9624ee7f37). Clean-core CI rerun [49913521653](https://github.com/saintmi/lumivara-erp/actions/runs/49913521653) is now in progress; evaluate tax adapters separately in P5.
+
+
+## 13. Architecture decision update — Lumivara-owned Finance & Tax (2026-12-17)
+
+**Owner-confirmed direction:** ERPNext remains the platform and native accounting engine. The owner considered separating accounting/tax into Odoo, then accepted the recommendation to retain ERPNext and build Lumivara-owned Finance & Tax capabilities on top of its mature native Accounting/GL. Odoo is not selected as a runtime dependency, accounting system, or second ledger. No parallel accounting database or duplicated GL is to be introduced.
+
+### 13.1 Why this decision
+- ERPNext already provides double-entry GL, AR/AP, payment allocation, bank reconciliation, fixed assets/depreciation, dimensions/cost centers, budgeting, period closing and financial statements. P4 must verify these capabilities against real Lumivara scenarios rather than reimplement them.
+- The unresolved local gap is Indonesian accounting policy, tax classification, statutory tax file workflows, reporting, reconciliation and UX—not the absence of a general accounting engine.
+- A second ERP would create duplicated master data, invoice lifecycle, payment state, ledger balances, period close and cross-system reconciliation, while increasing hosting, upgrade and operational complexity.
+- Odoo may remain a design/research reference only. No Odoo Community/Enterprise code or service is to be installed in production without a new owner-approved ADR.
+
+### 13.2 Ownership and boundaries
+- ERPNext owns the authoritative GL, AR/AP, accounting documents, payment entries, bank reconciliation, fixed assets, stock valuation and financial statements.
+- Lumivara-owned app(s) own Indonesian chart-of-accounts presets, posting policy configuration, branch/tax identity extension, tax registers/subledgers, effective-dated tax rules, validation, Coretax file adapters, tax-period workflow, reconciliation dashboards and audit evidence.
+- Tax-specific fields must not become mandatory on unrelated ERPNext core transactions. Use separate linked DocTypes/child records or optional fields and supported extension hooks.
+- Tax calculations must store rule/version, input basis, output, rounding method, source document and calculation timestamp. Recalculation must be reproducible.
+- Accounting posting and tax reporting are related but distinct projections of the same business event. Tax adjustments must not silently rewrite the GL; explicit adjustment journals/documents and approval are required.
+- No second AR/AP ledger. Any operational dashboard cache is read-only and reconciled to ERPNext.
+
+### 13.3 Coretax file-format policy
+Coretax exchange is file-based, but Excel is not a universal upload format. Determine the prescribed official mechanism separately for each workflow: XML where Coretax provides an XML import schema/template; Excel workbook and/or DJP converter-generated XML where the official procedure prescribes that route; other file types only when a current official DJP source explicitly documents them. For every format, retain official source URL, retrieval date, template/schema version, effective period, checksum, sanitized golden fixtures and exact manual user steps. Exported files are not evidence of submission or acceptance. No API, automatic browser upload or stored Coretax credentials.
+
+### 13.4 Implementation guardrails
+- First finish P1 clean-core ERPNext proof and document exact pinned versions/test coverage.
+- P4 must perform a native accounting fit-gap and golden posting scenarios before any custom accounting feature is approved.
+- P5 must build tax capabilities incrementally, beginning with the highest-value verified workflow; no tax rate or template structure may be guessed.
+- EIL remains optional reference material. Audit its source, dependencies, hooks, DocType changes, permission effects, XML behavior and license before any reuse. Core CI must pass with EIL absent.
+- All new finance/tax code must be owned in a Lumivara repository, independently tested, permission-checked, upgrade-tested and documented.
+- No production deployment or migration is authorized by this decision.
+
+### 13.5 Immediate execution order
+1. Close P1 evidence review for run #24 (49913521653): inspect the workflow artifact and regression test list; record exactly what passed and what remains untested.
+2. Audit ERPNext native Accounting and create a scenario-based finance fit-gap matrix.
+3. Audit EIL as optional source code only; identify reusable logic and core-invasive changes.
+4. Reconcile ARCHITECTURE.md, ERPNext_FIT_GAP.md and INDONESIA_TAX_FILE_WORKFLOW.md with this decision.
+5. Continue P1 core transaction proof, then enter P2/P3/P4 only according to the gates and dependencies in this roadmap.
+
+### 13.6 Current verified progress
+- P1 clean-core workflow run #24 (49913521653) completed with conclusion **success**. Its single job completed all steps: pinned Frappe bench initialization, ERPNext installation, P1 smoke assertions, regression test dependency installation, procure-to-pay/order-to-cash regression modules, and evidence upload.
+- This PASS validates the tested disposable CI environment and listed regression modules only. It does not ratify every candidate version, prove every business flow, prove EIL compatibility, prove Indonesian tax compliance, or authorize production.
+- EIL is intentionally absent from the clean-core regression path. Its independent diagnostic findings remain separate and must be retained as non-gating evidence until reviewed.
+- Next active work: detailed native accounting fit-gap and EIL source isolation audit; no Odoo installation or dual-ledger implementation.
