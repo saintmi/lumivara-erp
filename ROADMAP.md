@@ -217,6 +217,8 @@ The normal push gate runs install, smoke and five Lumivara integration tests. Th
 
 **Live status (2026-12-17): AUTOMATED TECHNICAL BASELINE PASS; BUSINESS ACCEPTANCE OPEN.** The six-workflow prototype is committed at [prototypes/p2/index.html](prototypes/p2/index.html). Static validation and Chromium interaction [run #11](https://github.com/saintmi/lumivara-erp/actions/runs/49952388127) both passed. Chromium exercised all six view destinations, FEFO ordering and blocked-lot visibility, AR aging filters, explicit Coretax non-submission feedback, action feedback, mobile width and zero browser page errors.
 
+The owner walkthrough and decision register are prepared in [P2 Business Acceptance Pack](docs/P2_BUSINESS_ACCEPTANCE.md). Complete it with process users; do not mark the business gate closed by inference.
+
 ADR-001 accepts **Hybrid Desk-first** as the technical architecture baseline: ERPNext/Frappe remains the system of record; native Desk is used for standard records and administration; custom Frappe pages are reserved for high-frequency/domain-specific consoles. A separate SPA is not authorized by current evidence.
 
 - [x] Six-workflow specification with [U]/[D]/[I]/[V] evidence labels.
