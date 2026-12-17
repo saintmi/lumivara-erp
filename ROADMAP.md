@@ -597,3 +597,12 @@ The earlier run #28 / `49947606933` failed during Python test discovery because 
 - ERPNext v16 Branch has no Company relation. Branch-level isolation is not implemented; do not infer a mapping. It remains a design/authorization gate requiring an authoritative company-to-branch relationship.
 - Post-merge main CI for PR #9 commit #50072652795 was still running at the time PR #8 merged. New main CI for `83b5aff216687a0dc492e742f8362459145f3362`, run #50073166839, is pending. No post-merge main PASS is claimed until the exact latest main head completes both jobs.
 - **P3 is still IN PROGRESS, not complete.** Remaining release gates: one integrated receiving → inspection/QC release → FEFO → dispatch workflow test; enforcement of QC release across native ERPNext outbound stock transactions (with a controlled legacy-batch backfill/quarantine plan before activation); cross-role/company permission and audit review; Odoo single-ledger/no-double-post proof; Coretax official-template/manual-upload test; equipment certificate privacy/access verification; and final administrator practical trial. Final admin validation remains deferred until the application is ready for real use. No production deployment is authorized.
+
+
+### 13.18 Native outbound QC enforcement implementation — 2026-12-17
+
+- Opened draft [PR #10](https://github.com/saintmi/lumivara/pull/10), branch `feature/p3-native-outbound-qc-guard`, current head `cb2a3a0f6ae53033f31354365ceeb57da7705b21`.
+- Adds an opt-in `before_submit` guard for ERPNext Delivery Note, stock-updating Sales Invoice and Stock Entry. Outward Serial and Batch Bundle entries (and legacy direct batch fields) require the latest QC record to be `Released`; missing QC records fail closed. Inward bundles are not blocked.
+- The guard is intentionally disabled by default. Enable only after the inventory owner has reviewed existing batches and assigned explicit Released / Quarantined / Recalled dispositions, using `lumivara_enforce_batch_quality_on_outbound = true` in site configuration. This avoids unexpectedly blocking legacy stock before an approved backfill.
+- Exact-head CI for the latest PR #10 commit is queued/running; earlier attempts failed only Ruff formatting and were corrected. No pass is claimed yet. Do not merge until exact-head package/static and clean-site install both pass.
+- This closes the implementation gap at code level only; actual ERPNext transaction-path regression and legacy inventory backfill remain activation gates. P3 remains in progress.
