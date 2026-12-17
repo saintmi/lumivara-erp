@@ -250,3 +250,17 @@ The public `odoo/odoo` repository was inspected directly at branch `19.0`:
 - A direct lookup of `addons/l10n_id_efaktur_coretax/__manifest__.py` in the public `odoo/odoo` branch `20.0` returned 404, although the Odoo 20.0 documentation lists the module. Treat the Odoo 20 documentation/source-package discrepancy as an explicit version verification item; do not assume the 19.0 source package is identical in 20.0.
 
 **Decision impact:** the e-Faktur Coretax XML capability has a verified LGPL-3 source implementation in Odoo 19.0 Community code. This is positive evidence for a no-license-cost export component, but it does not settle the user's full Odoo Community-vs-Enterprise accounting decision. The exact Odoo version/edition must be selected only after the required GL, AR/AP, bank reconciliation, statutory reports, multi-company needs and all required modules have been tested against a clean candidate installation and license-reviewed.
+
+
+### 10.5 Odoo 19 Coretax module — behavior and coverage audit
+
+A direct read of the Odoo 19.0 addon source and its test suite establishes additional scope limits:
+
+- `account_move.py` validates posted Indonesian customer invoices, PKP/customer identity, NPWP, buyer document fields, transaction codes, PPN/STLG tax groups and code-specific zero-rate/positive-rate conditions before XML generation.
+- `account_move_line.py` computes e-Faktur line values, including `TaxBase`, `OtherTaxBase`, discount, VAT and STLG. For some transaction/tax combinations it calculates `OtherTaxBase = DPP × 11/12` and applies a 12% VAT rate to that base. This is a source-code implementation detail, **not** an approved rule for every product, customer, tax period or transaction. Golden tests against current DJP instructions and practitioner review remain mandatory.
+- The reviewed `download_efaktur` eligibility method explicitly rejects any move whose type is not `out_invoice`. The `l10n_id_efaktur_coretax.document` model's XML-generation guard likewise rejects non-customer-invoice records. Although its relation domain mentions `out_refund`, the generation path does not accept credit notes. The inspected module test names cover invoice validation, transaction codes, XML generation, multiple lines/invoices, luxury/STLG and discounts; no refund/credit-note test is present in that suite.
+- Consequently, do not mark customer returns, credit notes, replacement/correction e-Faktur or incoming tax invoice processing as supported by this module. Map each to the applicable current official Coretax workflow and prove it separately.
+
+Relevant source: [account_move.py](https://github.com/odoo/odoo/blob/19.0/addons/l10n_id_efaktur_coretax/models/account_move.py), [account_move_line.py](https://github.com/odoo/odoo/blob/19.0/addons/l10n_id_efaktur_coretax/models/account_move_line.py), [efaktur_document.py](https://github.com/odoo/odoo/blob/19.0/addons/l10n_id_efaktur_coretax/models/efaktur_document.py), [Coretax tests](https://github.com/odoo/odoo/blob/19.0/addons/l10n_id_efaktur_coretax/tests/test_l10n_id_efaktur_coretax.py).
+
+**New explicit gap:** customer credit notes/returns, replacement/correction documents and input e-Faktur must remain P5 workflow gaps until a supported, current official route is mapped and tested. Do not work around this by modifying Odoo source or by exporting a customer invoice as a credit note.
