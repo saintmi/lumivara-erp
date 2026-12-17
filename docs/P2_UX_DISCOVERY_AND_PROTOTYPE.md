@@ -1,6 +1,6 @@
 # P2 — UX Discovery and Prototype Execution Pack
 
-Status: **STATIC PROTOTYPE VALIDATION PASS — owner/user validation pending**
+Status: **STATIC VALIDATION PASS — CHROMIUM INTERACTION GATE RUNNING — owner/user validation pending**
 Authority: [ROADMAP.md](../ROADMAP.md), Phase P2
 Prototype: [Open the six-workflow prototype](../prototypes/p2/index.html)
 Evidence baseline: [UX_FRONTEND_SPEC.md](UX_FRONTEND_SPEC.md), [SCREEN_INVENTORY.md](SCREEN_INVENTORY.md)
@@ -33,7 +33,8 @@ The prototype uses synthetic records and local browser interactions only. It is 
 - Tax queue validation states and a guarded “prepare export” demonstration that never claims Coretax submission.
 - Equipment lifecycle timeline and due-status presentation.
 - Responsive layouts for desktop/tablet/mobile widths.
-- A separate static validator and GitHub Actions workflow check six-view coverage, navigation mapping, unique IDs, synthetic-data notice, offline boundary and JavaScript syntax. [P2 CI run #1](https://github.com/saintmi/lumivara-erp/actions/runs/49950676900) completed PASS.
+- A static validator checks six-view coverage, navigation mapping, unique IDs, synthetic-data notice, offline boundary and JavaScript syntax; [P2 CI run #1](https://github.com/saintmi/lumivara-erp/actions/runs/49950676900) completed PASS.
+- A Chromium test now exercises navigation, FEFO ordering, AR filters, tax-export safety feedback, action feedback, mobile overflow and browser exceptions; [P2 CI run #5](https://github.com/saintmi/lumivara-erp/actions/runs/49951225652) is running.
 - Explicit prototype banner and synthetic-data notice.
 
 ## 4. What remains unverified
