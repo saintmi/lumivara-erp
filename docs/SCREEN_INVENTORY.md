@@ -34,10 +34,10 @@ Do not copy Digikes branding, illustrations, colors as a fixed brand specificati
 
 ## Next evidence required
 
-1. Walkthrough with the owner's direct-use administrator: confirm actual role, tasks, fields, statuses, exceptions and permissions they operate/administer.
-2. Targeted confirmation only where administrator knowledge/screens do not cover supplier/PBF purchase order → receipt → supplier invoice and batch/expiry handling.
-3. Targeted confirmation of distributor SP/customer qualification/credit, picking/delivery, FEFO, return/recall and AR/TTF only if these are required in Lumivara's scope and cannot be verified from the admin's first-hand knowledge.
-4. Desktop captures or live walkthrough for responsive/desktop behavior if that materially affects the chosen Lumivara UI; do not block review of already captured mobile patterns.
+1. Use the seven existing screenshots as direct evidence and administrator first-hand knowledge as a separate primary research input during design/build; do not require a preliminary admin walkthrough.
+2. Record any remaining PBF-specific uncertainty as a targeted requirement with owner, risk, safe interim behavior and resolution phase.
+3. Perform final administrator validation only after Lumivara is ready for practical end-to-end trial; test the corresponding real application screens and workflows, not the Digikes screenshots or synthetic prototype.
+4. Capture desktop/responsive defects during technical testing and the final administrator trial.
 
 
 ## Six-workflow prototype inventory — 2026-12-17
