@@ -81,8 +81,8 @@ Current P1 technical evidence (2026-12-17): run #25 passed 1,132/1,132 upstream 
 | ID | Deliverable | Acceptance evidence |
 |---|---|---|
 | P3-00 | Provision dedicated Lumivara app repository | **PASS (2026-12-17):** private `saintmi/lumivara`, default branch `main`; connected integration push/admin permissions verified. [Issue #1 closed](https://github.com/saintmi/lumivara-erp/issues/1). |
-| P3-00a | Bootstrap Frappe app package | Package, modules, authenticated health endpoint, tests and CI committed in [saintmi/lumivara](https://github.com/saintmi/lumivara); clean-site install/migrate/app-test CI still pending. Tracked by [Issue #4](https://github.com/saintmi/lumivara-erp/issues/4). |
-| P3-01 | Shared master data | Customer/supplier/principal/item/UOM/warehouse and duplicate controls |
+| P3-00a | Bootstrap Frappe app package | **PASS:** main CI #29 passed static checks, clean Frappe/ERPNext site creation, ERPNext install, Lumivara install, migration, app tests and installed-app boundary on pinned Frappe v16.66.0 / ERPNext v16.63.0. [CI evidence](https://github.com/saintmi/lumivara/actions/runs/50021343813); [Issue #4 closed](https://github.com/saintmi/lumivara-erp/issues/4). |
+| P3-01 | Shared master data | **IN PROGRESS:** draft [PR #1](https://github.com/saintmi/lumivara/pull/1) implements source-scoped external identifiers mapped only to existing Company, Customer, Item, Supplier, UOM or Warehouse records; exact case-sensitive SHA-256 identity key; server-side duplicate/reference validation; DB unique index; System Manager-only permissions. Actual PR-head clean-site CI pending. Broader master data, role/branch scopes and admin UAT remain open. |
 | P3-02 | Procure-to-pay operational workflow | MR/RFQ/PO/receipt/inspection/hold-release/supplier invoice |
 | P3-03 | Order-to-cash operational workflow | Qualification/credit/quotation/SO/allocation/delivery/invoice/return |
 | P3-04 | Batch and serial capture | Receipt and every stock movement preserve batch/serial provenance |
