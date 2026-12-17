@@ -16,7 +16,7 @@ Evidence classes used below:
 - **[D] Documented** — stated by Digikes' own product pages or published editorial site.
 - **[U] User-provided screen evidence** — visible directly in screenshots supplied by the Lumivara owner on 2026-12-16. These establish only what is visible in those captures, not unseen behavior.
 - **[I] Inferred** — UX pattern inferred from observed/documented evidence.
-- **[V] Requires validation** — must be confirmed with legitimate PBF/PBAK trial access or further user-provided evidence before build decisions.
+- **[V] Requires validation** — a specific policy, technical behavior or external requirement remains unverified. Use available screenshots and administrator first-hand knowledge as research inputs; final Lumivara acceptance occurs in the application-ready administrator trial.
 
 We have not independently logged into or explored the Digikes application. The seven owner-provided screenshots are direct in-app evidence from the **Apotek THT** account. The owner has clarified that their administrator is a direct Digikes user; their first-hand knowledge is an additional primary research source for workflows they actually use or administer. The account context limits claims about unobserved Supplier/PBF-only screens, but does not invalidate the screenshots or the administrator's relevant knowledge. No proprietary source code or assets were copied.
 
@@ -70,16 +70,11 @@ From the PBAK editorial article [D]: per-batch & expiry recording on every trans
 | 17 | Responsive behavior | Web works on PC/laptop/tablet/smartphone; offline claim for POS app | D |
 | 18 | Mobile experience | Mobile app for daily use & monitoring; field collection via TTF documentation | D |
 
-### 1.5 What trial access must confirm [V]
+### 1.5 Unverified details and evidence policy [V]
 
-Request exactly the following from Digikes (free trial offered on site) or from the owner's user-provided recordings:
+Do not make a new Digikes Supplier/PBF trial account a blanket prerequisite. Use the seven existing screenshots and the administrator's first-hand operational knowledge as primary research. For any remaining unverified detail, record exactly what is unknown, why it matters, the evidence/owner needed and the phase in which it must be resolved. Build only safe, explicit behavior around unresolved policy; do not invent customer licensing, credit, FEFO, recall, tax or approval rules.
 
-1. Trial account with **PBF/PBAK** profile and roles: owner/admin, sales (SP entry), collector, warehouse.
-2. Screens: dashboard; Surat Pesanan entry incl. AI flow; faktur pembelian entry (price analysis); stok per batch & ED views; stock opname per batch; faktur penjualan + e-faktur export; piutang & TTF collection screens; retur; laporan; user/role settings; mobile app top 5 screens.
-3. Interaction recordings: SP upload→verify→submit; license-expiry popup; credit-limit rejection; batch selection during delivery; opname flow.
-4. Printed/exported sample documents (faktur, surat jalan) for structure reference (not design copying).
-
-Until then, Lumivara designs from the documented feature semantics (§1.3) and Frappe-native patterns; no unseen screen is copied or asserted.
+Final acceptance of Lumivara is a separate event: after the application is ready for practical use, the administrator executes the task scenarios in the live trial environment and records outcomes, defects and retests.
 
 
 ### 1.6 Owner-provided in-app screenshots [U] — inspected 2026-12-16
@@ -269,7 +264,8 @@ Target: ≥ 90% of checklist rows rated Met and time/error thresholds met. Resul
 
 ## 9. Open items
 
-1. Walk through the seven existing Apotek THT screenshots with the owner's direct-use administrator and record which workflows they can substantiate. Treat unobserved Supplier/PBF-only screens and rules as targeted [V] items; do not make new PBF trial access a blanket prerequisite for validating the captured screens and shared patterns.
-2. Exact Indonesian terminology glossary sign-off (owner + tax practitioner) before P2 prototype.
-3. Decision on AI/OCR vendor for SP parsing (post-MVP scope) — evaluation criteria: on-prem vs cloud, cost, Indonesian handwriting accuracy.
-4. Dark mode: supported by token architecture but not an MVP acceptance criterion.
+1. Maintain an evidence-to-workflow matrix using the seven existing screenshots and administrator first-hand knowledge; no preliminary walkthrough is required as a gate.
+2. Resolve safety-critical and legally material unknowns before enabling the affected production workflow; defer only with explicit owner approval and guardrails.
+3. Conduct final task-based administrator UAT only after the application is ready for practical use; capture outcomes, defects and retests.
+4. Exact Indonesian terminology glossary sign-off (owner + tax practitioner) before relevant workflows.
+5. AI/OCR vendor selection for SP parsing is post-MVP; dark mode is not an MVP acceptance criterion.
