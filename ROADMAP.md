@@ -217,7 +217,7 @@ The normal push gate runs install, smoke and five Lumivara integration tests. Th
 
 **Live status (2026-12-17): AUTOMATED TECHNICAL BASELINE PASS; BUSINESS ACCEPTANCE OPEN.** The six-workflow prototype is committed at [prototypes/p2/index.html](prototypes/p2/index.html). Static validation and Chromium interaction [run #11](https://github.com/saintmi/lumivara-erp/actions/runs/49952388127) both passed. Chromium exercised all six view destinations, FEFO ordering and blocked-lot visibility, AR aging filters, explicit Coretax non-submission feedback, action feedback, mobile width and zero browser page errors.
 
-The business acceptance pack is a **post-readiness trial/UAT instrument**, not a prerequisite interview. Final validation occurs only after the application is usable end-to-end and the administrator can perform real trial tasks. Until then, record assumptions and technical evidence without claiming business acceptance.
+The business acceptance pack is a **post-readiness trial/UAT instrument**, not a prerequisite interview. Final validation occurs only after the application is usable end-to-end and the administrator can perform real trial tasks. The implementation-entry gate is the passing P2 technical/design baseline plus explicit evidence mapping and safe handling of unknowns; final business acceptance is a later release/UAT gate. See [P2 Evidence-to-Workflow Matrix](docs/P2_EVIDENCE_TO_WORKFLOW_MATRIX.md).
 
 ADR-001 accepts **Hybrid Desk-first** as the technical architecture baseline: ERPNext/Frappe remains the system of record; native Desk is used for standard records and administration; custom Frappe pages are reserved for high-frequency/domain-specific consoles. A separate SPA is not authorized by current evidence.
 
@@ -232,7 +232,7 @@ ADR-001 accepts **Hybrid Desk-first** as the technical architecture baseline: ER
 - [ ] Build and technically verify the real six-workflow application against this design baseline; keep unresolved policy assumptions explicit and configurable where safe.
 - [ ] Prepare a task-based administrator trial/UAT pack with realistic test data, expected outcomes, role checks and evidence capture.
 - [ ] After the application is ready for practical use, have the administrator perform the trial and record Accept / Accept with conditions / Reject for each workflow, defects and retest evidence.
-- **Technical prototype baseline: PASS. Final business acceptance: DEFERRED UNTIL APPLICATION-READY ADMINISTRATOR TRIAL.** No walkthrough of screenshots or synthetic prototype is a substitute for this final trial. No [I]/[V] proposal may be represented as approved business policy before the trial or an explicit owner decision.
+- **P2 technical/design baseline: PASS. Implementation may proceed into P3 against this baseline with evidence labels and guardrails. Final business acceptance: DEFERRED UNTIL APPLICATION-READY ADMINISTRATOR TRIAL.** No walkthrough of screenshots or synthetic prototype is a substitute for this final trial. No [I]/[V] proposal may be represented as approved business policy before the trial or an explicit owner decision. Safety-critical/legal unknowns remain blockers for enabling the affected workflow.
 
 ### P3 — Core distribution and inventory
 - [ ] Configure master data, CRM, customer/supplier/principal, price lists and customer-specific pricing.
@@ -327,7 +327,7 @@ The 90% target is evaluated as workflow-quality similarity, not visual cloning:
 | EIL tax gaps or upgrade risk | Source/release audit, tax matrix, practitioner review | P1/P5 |
 | FEFO not natively enforced | P1 behavior test; custom allocator and negative tests | P1/P3 |
 | Quarantined/expired stock picked | Server-side stock eligibility enforcement and bypass tests | P3 |
-| UX based on pharmacy-only screenshots | Obtain PBF/PBAK evidence; mark unknowns explicitly | P2 |
+| UX based on pharmacy-only screenshots | Use existing screenshots and administrator knowledge as primary research; map unobserved PBF/PBAK rules as targeted unknowns; validate Lumivara in application-ready admin trial | P2/UAT |
 | Hybrid frontend over-customization | Native-first rule; prototype and ADR escalation gate | P2 |
 | Inaccurate accounting postings | Transaction-to-GL test pack and finance sign-off | P4 |
 | False tax/regulatory compliance claims | Official rules, practitioner/regulatory review, evidence | P5 |
@@ -353,8 +353,9 @@ The 90% target is evaluated as workflow-quality similarity, not visual cloning:
 | [ERPNext_FIT_GAP.md](docs/ERPNext_FIT_GAP.md) | Requirement-by-requirement native/config/custom/integration/gap mapping | Evidence matrix; must align with phase IDs here |
 | [UX_FRONTEND_SPEC.md](docs/UX_FRONTEND_SPEC.md) | UX principles, shell, frontend architecture, design tokens, page templates and interaction rules | UX specification; must align with P2/P7 gates |
 | [P2_UX_DISCOVERY_AND_PROTOTYPE.md](docs/P2_UX_DISCOVERY_AND_PROTOTYPE.md) | Six-workflow discovery pack, prototype behavior, unknowns and review checklist | P2 prototype baseline; owner/user validation remains open |
-| [P2_WORKFLOW_SPECIFICATION.md](docs/P2_WORKFLOW_SPECIFICATION.md) | Six workflow actors, fields, validations, states, exceptions, outputs and evidence labels | Design baseline; [I]/[V] items require owner validation |
-| [ADR-001-HYBRID-DESK-FIRST.md](docs/ADR-001-HYBRID-DESK-FIRST.md) | Frontend architecture decision and mandatory boundaries | Hybrid Desk-first accepted as technical baseline; PBF/user acceptance remains open |
+| [P2_WORKFLOW_SPECIFICATION.md](docs/P2_WORKFLOW_SPECIFICATION.md) | Six workflow actors, fields, validations, states, exceptions, outputs and evidence labels | Design baseline; [I]/[V] items remain explicit until resolved or trial-validated |
+| [P2_EVIDENCE_TO_WORKFLOW_MATRIX.md](docs/P2_EVIDENCE_TO_WORKFLOW_MATRIX.md) | Maps Digikes screenshots and admin knowledge to six Lumivara workflows, unknowns, safe design and final trial cases | Build reference; final business acceptance after application-ready admin trial |
+| [ADR-001-HYBRID-DESK-FIRST.md](docs/ADR-001-HYBRID-DESK-FIRST.md) | Frontend architecture decision and mandatory boundaries | Hybrid Desk-first accepted as technical baseline; final admin acceptance is deferred to application-ready trial |
 | [SCREEN_INVENTORY.md](docs/SCREEN_INVENTORY.md) | Evidence-based reference screen inventory | UX evidence only |
 | [IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Detailed build tickets, role matrix and test execution plan | Execution detail; subordinate to this roadmap |
 | [INDONESIA_TAX_FILE_WORKFLOW.md](docs/INDONESIA_TAX_FILE_WORKFLOW.md) | Workflow-specific XML/Excel/converter registry, validation/export, manual Coretax handoff and audit workflow | P5 tax specification; requires official DJP schemas/templates and practitioner review |
@@ -375,7 +376,7 @@ The 90% target is evaluated as workflow-quality similarity, not visual cloning:
 - Record source URLs, version/tag, retrieval date and exact evidence for external claims.
 - Separate facts observed in product screens from vendor marketing claims and our design inference.
 - Keep secrets, customer data, tax identifiers and production exports out of Git.
-- Do not start broad implementation before P1 and P2 gates pass.
+- Do not start broad implementation before P1 technical acceptance and P2 technical/design readiness pass. Do not treat the later administrator business-trial sign-off as a prerequisite to building the application that must be trialed.
 
 
 ## 12. Decision update — Coretax file-based workflow (2026-12-17)
