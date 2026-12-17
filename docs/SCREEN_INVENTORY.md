@@ -40,3 +40,19 @@ Do not copy Digikes branding, illustrations, colors as a fixed brand specificati
 4. Batch stock, FEFO picking, stock opname, return and recall.
 5. AR/TTF collection, tax document status, finance reports and user permissions.
 6. Desktop captures for list, transaction console, detail, approval and finance/tax workspaces.
+
+
+## Six-workflow prototype inventory — 2026-12-17
+
+The initial six workflows are specified in [P2_WORKFLOW_SPECIFICATION.md](P2_WORKFLOW_SPECIFICATION.md) and demonstrated with synthetic data in [the P2 prototype](../prototypes/p2/index.html). These rows are design proposals, not observed Digikes Supplier/PBF screens:
+
+| Workflow | Proposed primary actor | Core interaction | Evidence class |
+|---|---|---|---|
+| GRN / receiving | Purchasing, warehouse, quality | PO-linked receipt, lot/expiry/serial capture, variance and hold/release | [I]/[V] |
+| Sales Order / SP | Sales, sales supervisor, finance approver | Customer qualification, credit/price checks, order approval | [I]/[V] |
+| FEFO picking | Warehouse, supervisor, QA | Eligible batch recommendation, expiry and hold explanation, traceable allocation | [I]/[V] |
+| AR / collection / TTF | AR accountant, collector, finance supervisor | Aging, follow-up, receipt allocation and TTF evidence | [I]/[V] |
+| Tax document queue | Tax preparer, reviewer, finance approver | Workflow-specific validation, review and XML/XLSX preparation | [I]/[V] |
+| Equipment 360 | Service coordinator, technician, sales | Serial lifecycle, installation, warranty, PM and calibration | [I]/[V] |
+
+The current clickable prototype is synthetic/offline. It does not establish persistence, role permissions, accounting postings, tax correctness or live workflow rules.
