@@ -64,7 +64,7 @@ Multi-repository layout (the control plane stays separate from code):
 | `agile-technica/erpnext-indonesia-localization` | Optional source/reference for audit only | Not installed in clean-core CI or required at runtime; reuse only after license, provenance, hook, DocType and behavior review |
 | `frappe/frappe_docker` | Deployment scaffolding | Pinned image tags; compose variants per environment |
 
-Licensing (verified against the source manifests and the pinned EIL LICENSE): Frappe Framework is MIT; ERPNext is GPL-3.0; EIL is AGPL-3.0. Do not describe the stack as having one uniform license. The Lumivara custom app's license and distribution model must be reviewed for compatibility with both ERPNext GPL-3.0 and EIL AGPL-3.0, including the AGPL network-use/source-offer implications where applicable. Preserve all notices and record exact dependency commits, license texts and obligations in the P0 license register. Obtain qualified legal review before external distribution or hosted commercial operation.
+Licensing (verified against the source manifests and the pinned EIL LICENSE): Frappe Framework is MIT; ERPNext is GPL-3.0; EIL is AGPL-3.0. Do not describe the stack as having one uniform license. The Lumivara custom app's license and distribution model must be reviewed for compatibility with ERPNext GPL-3.0. If any EIL-derived code is adapted or EIL is deployed, separately assess AGPL-3.0 obligations, including network-use/source-offer implications. Do not assume optional EIL use has no licensing consequences. Preserve all notices and record exact dependency commits, license texts and obligations in the P0 license register. Obtain qualified legal review before external distribution or hosted commercial operation.
 
 ## 4. System architecture
 
