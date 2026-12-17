@@ -507,17 +507,19 @@ The supporting documents now reflect the owner-confirmed single-ledger architect
 The P1 workflow previously used checkout@v4, setup-python@v5, setup-node@v4 and upload-artifact@v4. Run #24 logs warned that these actions still targeted Node 20 and were being forced to Node 24 by the runner. The workflow was updated to verified Node 24-native releases: checkout@v7.0.1, setup-python@v7.1.0, setup-node@v7.2.0 and upload-artifact@v7.0.2. Revalidation is running as P1 run #25 (49946091341); do not claim the action upgrade is validated until it completes.
 
 
-### 13.12 Lumivara-owned P1 integration proof added (2026-12-17)
+### 13.12 Lumivara-owned P1 integration proof — final result (2026-12-17)
 
-The gap between upstream ERPNext regression coverage and Lumivara-specific evidence is now addressed in the test harness, not yet closed by a passing result.
+The earlier run #28 / `49947606933` failed during Python test discovery because that commit contained literal escaped newline characters in a multiline import. This was a test-harness source defect, not an ERPNext transaction failure. The test source was corrected and the final normal P1 gate was rerun.
 
-- Test source: [scripts/p1/test_lumivara_p1_transactions.py](scripts/p1/test_lumivara_p1_transactions.py).
-- Workflow: [P1 ERPNext v16 CI](.github/workflows/p1-erpnext-v16.yml), step “Run Lumivara-owned P1 transaction and traceability proof”.
-- The test file is copied into the disposable ERPNext checkout under the ERPNext test namespace at CI runtime only. It does not fork or commit changes to upstream ERPNext.
-- Four integration tests are defined:
+- Test source: [`scripts/p1/test_lumivara_p1_transactions.py`](scripts/p1/test_lumivara_p1_transactions.py).
+- Workflow: [`.github/workflows/p1-erpnext-v16.yml`](.github/workflows/p1-erpnext-v16.yml), step “Run Lumivara-owned P1 transaction and traceability proof”.
+- Final run: [P1 run #38 / 49952234148](https://github.com/saintmi/lumivara-erp/actions/runs/49952234148) — **PASS**. Clean pinned install, P1 smoke assertions, and all five Lumivara-owned integration tests passed:
   1. Procure-to-pay: submitted Purchase Receipt, Stock Ledger quantity, balanced receipt GL, Purchase Invoice submission and balanced invoice GL.
   2. Order-to-cash: stock issue, submitted Delivery Note, negative Stock Ledger quantity, Sales Invoice GL, Payment Entry GL and zero invoice outstanding.
-  3. Batch: receipt-to-delivery batch identity and rejection of expired batch.
-  4. Serial: receipt-to-delivery serial identity and warehouse state after dispatch.
-- Latest queued validation: [run #28 / 49947606933](https://github.com/saintmi/lumivara-erp/actions/runs/49947606933). A queued run is not a pass. Review test logs and uploaded artifact; fix failures and rerun until green.
-- P1 exit remains blocked until this harness passes on the pinned candidate pair, the test evidence is reviewed, and the version/upgrade matrix is ratified. No production deployment is authorized.
+  3. Batch receipt-to-delivery identity and expired-batch rejection.
+  4. Expiry-based FEFO batch ordering.
+  5. Serial receipt-to-delivery identity and post-dispatch warehouse state.
+- Full upstream regression: [P1 run #25 / 49946091341](https://github.com/saintmi/lumivara-erp/actions/runs/49946091341) — **1,132/1,132 tests PASS** across nine upstream modules. Run #38 is the normal fast gate and did not rerun that optional 1,132-test suite.
+- Exact pinned source SHAs and installed-app boundary are recorded in the P1 exit section above. These results establish the P1 CI compatibility baseline only; they do not prove the P4 ERPNext↔Odoo posting boundary, Indonesian tax correctness, or production readiness.
+- **P1 technical exit: PASS.** Custom Lumivara quarantine/quality-hold/recall enforcement, role-controlled overrides and ERPNext↔Odoo integration remain later-phase work. No production deployment or migration is authorized.
+
