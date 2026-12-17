@@ -6,9 +6,9 @@ Authority: [ROADMAP.md](../ROADMAP.md) · [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## 1. Owner-confirmed operating decisions
 
-- ERPNext native Accounting/General Ledger is the sole accounting system of record.
-- Lumivara owns the Indonesia Finance Policy, Tax Engine, tax registers/subledgers, validations, reporting and Coretax file adapters.
-- Odoo is not a runtime dependency or second accounting ledger.
+- Odoo is the selected accounting and Indonesian tax platform and sole GL/AR/AP system of record.
+- ERPNext remains the operational source for commercial documents, stock, batch/serial and delivery events.
+- Lumivara owns ERPNext↔Odoo source mapping, idempotent integration, reconciliation, exception handling and audit evidence.
 - No DJP/Coretax API, automated browser upload, stored Coretax credentials or hidden submission mechanism is in scope.
 - Coretax exchange is file-based, but **there is no assumption that every tax workflow uses Excel**. The official file format must be established separately for each workflow and tax document type.
 
@@ -22,12 +22,12 @@ The authorized user completes final import/upload, validation, signing/authoriza
 
 ## 2. System boundaries and source of truth
 
-- ERPNext owns customers, suppliers, items, commercial documents, payments, stock, accounting documents and GL.
-- Lumivara Finance Policy owns configurable Indonesian posting policies and approved mapping rules, but uses ERPNext's native accounting posting engine.
-- Lumivara Tax Engine owns tax classification, effective-dated tax rules, tax calculations, tax registers/subledgers, statutory file mapping, validation, reconciliation and evidence.
+- ERPNext owns operational customers, suppliers, items, sales/purchase execution documents, stock, batches/serials and delivery events.
+- Odoo owns accounting documents, GL, AR/AP, payments, bank reconciliation, tax calculations/registers and statutory accounting/tax reporting.
+- Lumivara integration owns event mapping, external IDs, idempotency, retry/replay, correction/cancellation lineage, reconciliation and evidence. No transaction may be posted to both ledgers.
 - Tax calculations and reporting are separate projections of a business event; they must not silently create or rewrite GL postings.
 - Tax adjustments that affect accounting require explicit, approved accounting documents/journals.
-- No duplicate AR/AP or parallel ledger is permitted.
+- Odoo is the only live AR/AP and GL ledger; ERPNext accounting-posting behavior must be controlled so duplicate postings cannot occur.
 - EIL is optional reference code only and must not be installed as a prerequisite for clean-core platform CI. Any reuse requires source, license, dependency, hook, DocType, permission, migration/uninstall and behavior review.
 - All critical calculation and validation runs server-side. Client-side checks are usability aids only.
 
@@ -171,7 +171,7 @@ Golden scenarios should include:
 
 ## 9. Implementation sequence and gates
 
-1. Complete ERPNext native accounting fit-gap; do not build a second ledger.
+1. Complete Odoo accounting/localization fit-gap and define the single-ledger ERPNext↔Odoo posting boundary.
 2. Inventory current official Coretax workflows and file formats individually.
 3. Collect official current XML schemas/samples and/or Excel templates/converter specifications as applicable.
 4. Complete practitioner-reviewed tax rule matrix and source-to-format mapping.
@@ -188,6 +188,6 @@ Golden scenarios should include:
 - Automated login or browser upload to Coretax.
 - Claims that an export was submitted or accepted without evidence.
 - Automatic tax advice or unreviewed hard-coded rates.
-- Replacing ERPNext native accounting/GL with Odoo or another second accounting engine.
+- Running ERPNext and Odoo as parallel live accounting ledgers or duplicating AR/AP.
 - Making EIL a required dependency of ERPNext core.
 - Guessing official template/schema structures or tax rules.
