@@ -95,13 +95,13 @@ Walk through:
 3. Record follow-up, promise-to-pay, dispute or deduction with evidence.
 4. Record an incoming receipt and allocate it to one or more invoices.
 5. Test partial payment, over-allocation, duplicate bank/reference, unidentified transfer and short payment.
-6. Confirm native Payment Entry/Journal Entry and reconciliation evidence; keep TTF document status distinct from cash receipt status.
+6. Confirm the Odoo receivable/payment allocation and reconciliation reference; keep TTF document status distinct from cash receipt status. Verify the operational source document is traceable from Odoo.
 
 Acceptance questions:
 - What is the approved aging basis and escalation schedule?
 - What constitutes valid TTF proof, and who verifies it?
 - How are deductions, short payments, unidentified transfers and write-offs approved?
-- Which native ERPNext payment/reconciliation path is mandatory?
+- Which Odoo payment, bank matching and reconciliation path is mandatory, and what ERPNext source reference must be retained?
 
 **Must not assume:** a collector note or TTF attachment is equivalent to a reconciled receipt.
 
@@ -113,7 +113,7 @@ Walk through:
 1. Select source invoices and tax period.
 2. Review required counterparty/company identity and tax classification fields.
 3. Validate DPP, discount, tax code/rate, rounding, duplicate and correction/replacement handling.
-4. Identify the official template version and required XLSX/XML output for the exact tax workflow.
+4. Identify whether Odoo's selected localization supports the exact workflow; verify official template/schema version and required XML/XLSX/converter output.
 5. Review validation errors, maker-checker review and export evidence.
 6. Demonstrate manual Coretax upload as a separate human action; capture acceptance/rejection evidence only after the official portal provides it.
 
@@ -121,9 +121,9 @@ Acceptance questions:
 - Which Coretax workflow/template is in scope (e-Faktur, withholding, other)?
 - Who owns template revision control and tax interpretation?
 - What exact columns, data types, rounding and correction rules apply?
-- Who reviews the export and who performs manual upload/reconciliation?
+- Which Odoo role reviews/prepares the export, who performs manual Coretax upload, and how is portal status reconciled back to Odoo?
 
-**Must not assume:** API integration, automatic Coretax submission, legal tax correctness or portal acceptance. Current architecture explicitly assumes manual upload.
+**Must not assume:** Odoo localization automatically covers every Indonesian tax workflow, API integration, automatic Coretax submission, legal tax correctness or portal acceptance. Current operating assumption is manual portal action with evidence capture.
 
 ### F. Equipment 360
 
