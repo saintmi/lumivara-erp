@@ -210,12 +210,16 @@ The phase names below are authoritative. Supporting documents must use these pha
 - **Exit:** reproducible install; compatibility matrix; core transaction PoC; test evidence; unresolved critical blockers listed with owner.
 
 ### P2 — UX discovery, product specification and frontend prototype
+
+**Live status (2026-12-17):** The first clickable six-workflow prototype is committed at [prototypes/p2/index.html](prototypes/p2/index.html), with the scope, synthetic-data boundary, unknowns and review checklist in [docs/P2_UX_DISCOVERY_AND_PROTOTYPE.md](docs/P2_UX_DISCOVERY_AND_PROTOTYPE.md). This is a design baseline only; it is not connected to ERPNext and has not been user-accepted. P2 remains open. The supplied Digikes screenshots are Apotek THT context, not verified Supplier/PBF evidence. P1 run #36 remains a separate active gate; prototype work does not affect its CI harness.
+
 - [ ] Obtain Digikes Supplier/PBF access or adequate user-provided screen recordings for distributor-specific workflows.
 - [x] Capture shared-shell and selected transaction patterns from seven Apotek THT screenshots.
 - [ ] Map actors, tasks, entry points, fields, validations, status transitions, exceptions and outputs for core journeys.
 - [ ] Benchmark relevant Frappe Desk, Odoo and medical-distribution workflow patterns; distinguish observed, documented, inferred and unverified evidence.
 - [ ] Finalize navigation map, role workspaces, screen inventory, page templates, design tokens and responsive rules.
-- [ ] Prototype at minimum: purchase receipt/GRN, sales order, FEFO pick, finance receivable/collection, tax document queue, equipment 360.
+- [x] Create initial clickable six-workflow prototype: purchase receipt/GRN, sales order, FEFO pick, finance receivable/collection, tax document queue and equipment 360 ([prototype](prototypes/p2/index.html); synthetic data only).
+- [ ] Validate each prototype with owner/process users; record task completion, errors, missing fields, exceptions, role restrictions and responsive/accessibility findings ([review pack](docs/P2_UX_DISCOVERY_AND_PROTOTYPE.md)).
 - [ ] Test the hybrid Desk-first architecture with representative users and realistic data.
 - [ ] Finalize ADR-001 only after prototype comparison; reconsider separate SPA only with measured evidence.
 - **Exit:** screen/workflow specifications approved; prototype passes task review; frontend architecture decision recorded; no PBF-critical unknown disguised as a requirement.
@@ -338,6 +342,7 @@ The 90% target is evaluated as workflow-quality similarity, not visual cloning:
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Detailed platform, app boundaries, data model, integrations and ADR rationale | Technical detail; must align with this roadmap |
 | [ERPNext_FIT_GAP.md](docs/ERPNext_FIT_GAP.md) | Requirement-by-requirement native/config/custom/integration/gap mapping | Evidence matrix; must align with phase IDs here |
 | [UX_FRONTEND_SPEC.md](docs/UX_FRONTEND_SPEC.md) | UX principles, shell, frontend architecture, design tokens, page templates and interaction rules | UX specification; must align with P2/P7 gates |
+| [P2_UX_DISCOVERY_AND_PROTOTYPE.md](docs/P2_UX_DISCOVERY_AND_PROTOTYPE.md) | Six-workflow discovery pack, prototype behavior, unknowns and review checklist | P2 prototype baseline; owner/user validation remains open |
 | [SCREEN_INVENTORY.md](docs/SCREEN_INVENTORY.md) | Evidence-based reference screen inventory | UX evidence only |
 | [IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Detailed build tickets, role matrix and test execution plan | Execution detail; subordinate to this roadmap |
 | [INDONESIA_TAX_FILE_WORKFLOW.md](docs/INDONESIA_TAX_FILE_WORKFLOW.md) | Workflow-specific XML/Excel/converter registry, validation/export, manual Coretax handoff and audit workflow | P5 tax specification; requires official DJP schemas/templates and practitioner review |
