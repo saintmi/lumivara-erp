@@ -72,7 +72,7 @@ Current baseline evidence: P1 run #24 passed 1,132 upstream regression tests. Th
 | P2-02 | Supplier/PBF benchmark evidence | Legitimate PBF/PBAK trial or owner-provided recordings; unknowns marked |
 | P2-03 | Navigation and workspace map | Role-based menu, search, dashboard and action entry points |
 | P2-04 | Design system | Lumivara tokens, typography, status semantics, responsive and accessibility rules |
-| P2-05 | Six workflow prototypes | Initial synthetic clickable prototype committed at `prototypes/p2/index.html`; static validator/workflow added; CI result and user/task validation still pending |
+| P2-05 | Six workflow prototypes | Initial synthetic clickable prototype committed; static validator passed in P2 CI run #1 (`49950676900`); user/task validation remains pending |
 | P2-06 | Task-based usability evaluation | Completion time, first-pass errors, accessibility and friction documented; not yet run |
 | P2-07 | ADR-001 frontend ratification | Desk-first hybrid accepted or changed based on prototype evidence |
 
