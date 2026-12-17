@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-16
 
-Evidence source: seven mobile-browser screenshots of `app.digikes.com` supplied by the Lumivara owner on 2026-12-16. The visible organization context is **Apotek THT**. Treat these as direct evidence of the captured screens only; they are not a substitute for Digikes Supplier/PBF access.
+Evidence source: seven mobile-browser screenshots of `app.digikes.com` supplied by the Lumivara owner on 2026-12-16. The visible organization context is **Apotek THT**. The owner confirms their administrator is a direct Digikes user. Treat screenshots as direct evidence of captured screens and use the administrator's first-hand knowledge to validate actual workflows they operate/administer. This is valid primary research with an account-scope boundary; it is not evidence for unobserved Supplier/PBF-only screens.
 
 Evidence legend: **[U]** user-provided screenshot observation · **[I]** Lumivara design implication/inference · **[V]** requires further validation.
 
@@ -28,18 +28,16 @@ Evidence legend: **[U]** user-provided screenshot observation · **[I]** Lumivar
 
 ## Explicit non-assumptions
 
-The captures do **not** establish PBF/PBAK workflows, supplier/distributor-specific roles, SP entry, customer license validation, credit-limit enforcement, FEFO allocation, distributor TTF collections, recall handling, serial equipment traceability, service/calibration, desktop layouts, keyboard shortcuts, permissions, approval rules, exact validation, persistence or accounting postings.
+The captures do **not by themselves** establish PBF/PBAK-only workflows, supplier/distributor-specific roles, SP entry, customer license validation, credit-limit enforcement, distributor FEFO allocation, distributor TTF collections, recall handling, serial equipment traceability, service/calibration, desktop layouts, keyboard shortcuts, permissions, approval rules, exact validation, persistence or accounting postings. The direct-use administrator may substantiate some process details from first-hand knowledge; distinguish their personal operational knowledge from screens directly observed in the screenshots.
 
 Do not copy Digikes branding, illustrations, colors as a fixed brand specification, source code or proprietary assets. Reproduce useful interaction principles with Lumivara's own design system and domain model.
 
 ## Next evidence required
 
-1. Digikes Supplier/PBF dashboard and navigation under owner/admin, sales, warehouse and collector roles.
-2. Purchase order → receipt → supplier invoice sequence, including batch/expiry entry and tax handling.
-3. Sales order/SP → credit/customer qualification checks → picking/delivery → invoice.
-4. Batch stock, FEFO picking, stock opname, return and recall.
-5. AR/TTF collection, tax document status, finance reports and user permissions.
-6. Desktop captures for list, transaction console, detail, approval and finance/tax workspaces.
+1. Walkthrough with the owner's direct-use administrator: confirm actual role, tasks, fields, statuses, exceptions and permissions they operate/administer.
+2. Targeted confirmation only where administrator knowledge/screens do not cover supplier/PBF purchase order → receipt → supplier invoice and batch/expiry handling.
+3. Targeted confirmation of distributor SP/customer qualification/credit, picking/delivery, FEFO, return/recall and AR/TTF only if these are required in Lumivara's scope and cannot be verified from the admin's first-hand knowledge.
+4. Desktop captures or live walkthrough for responsive/desktop behavior if that materially affects the chosen Lumivara UI; do not block review of already captured mobile patterns.
 
 
 ## Six-workflow prototype inventory — 2026-12-17
