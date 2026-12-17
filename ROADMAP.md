@@ -189,7 +189,8 @@ The phase names below are authoritative. Supporting documents must use these pha
 - [x] Capture owner-provided Digikes screenshots and inventory.
 - [ ] Configure branch protection, review policy and repository access.
 - [x] Establish ADR register and decision owner (ADR-007 accepted; ADR index maintained in ROADMAP/ARCHITECTURE).
-- [ ] Establish license/dependency register and secret-handling policy.
+- [x] Establish initial license/dependency register ([LICENSE_DEPENDENCY_REGISTER.md](docs/LICENSE_DEPENDENCY_REGISTER.md)).
+- [ ] Complete transitive SBOM, legal review and secret-handling policy.
 - **Exit:** authoritative docs aligned; no contradictory phase/architecture claims; repo governance agreed.
 
 ### P1 — Platform compatibility and ERPNext proof
@@ -339,7 +340,7 @@ The 90% target is evaluated as workflow-quality similarity, not visual cloning:
 | [IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Detailed build tickets, role matrix and test execution plan | Execution detail; subordinate to this roadmap |
 | [INDONESIA_TAX_FILE_WORKFLOW.md](docs/INDONESIA_TAX_FILE_WORKFLOW.md) | Workflow-specific XML/Excel/converter registry, validation/export, manual Coretax handoff and audit workflow | P5 tax specification; requires official DJP schemas/templates and practitioner review |
 | [FINANCE_ACCOUNTING_FIT_GAP.md](docs/FINANCE_ACCOUNTING_FIT_GAP.md) | ERPNext native accounting ownership, Indonesian accounting policy gaps and 20 golden accounting scenarios | P4 verification plan; native GL remains system of record |
-| [P1_PLATFORM_VALIDATION.md](docs/P1_PLATFORM_VALIDATION.md) | P1 clean-core installation, exact pins, CI evidence and exit criteria | P1 validation evidence; this roadmap governs status |
+| [P1_PLATFORM_VALIDATION.md](docs/P1_PLATFORM_VALIDATION.md) | P1 clean-core installation, exact pins, CI evidence and exit criteria | P1 validation evidence; this roadmap governs status |\n| [LICENSE_DEPENDENCY_REGISTER.md](docs/LICENSE_DEPENDENCY_REGISTER.md) | Open-source licenses, runtime/build dependencies, optional integrations and source-ownership controls | Initial register; full SBOM and legal review remain P0 work |
 | [ADR-007](docs/adr/ADR-007-erpnext-accounting-lumivara-finance-tax.md) | Owner-confirmed decision: ERPNext native GL plus Lumivara-owned Finance & Tax; no Odoo runtime or second ledger | Accepted architecture decision |
 | ADR files (planned) | Decision context and alternatives | A decision is active only when referenced/ratified here |
 
