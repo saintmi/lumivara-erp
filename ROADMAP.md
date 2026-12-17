@@ -236,12 +236,13 @@ ADR-001 accepts **Hybrid Desk-first** as the technical architecture baseline: ER
 
 ### P3 — Core distribution and inventory
 
-**Implementation blocker identified (2026-12-17):** the architecture requires a dedicated custom-app repository `saintmi/lumivara`, but GitHub repository search for `user:saintmi` currently shows no such repository. The connected GitHub integration can write to `saintmi/lumivara-erp` but does not expose repository creation. Bootstrap is tracked in [Issue #1 — Provision dedicated app repository](https://github.com/saintmi/lumivara-erp/issues/1). Do not put custom Frappe app code in this control-plane repository to work around the missing repo.
+**P3 implementation status (2026-12-17):** dedicated application repository is provisioned and the bootstrap gate has passed on the pinned disposable stack.
 
 **P3 implementation entry sequence**
 - [x] Provision private `saintmi/lumivara` repository, verify main branch and connected integration write access (P3-00, completed 2026-12-17; [Issue #1 closed](https://github.com/saintmi/lumivara-erp/issues/1)).
-- [ ] Bootstrap Frappe app package `lumivara` against Frappe v16.66.0 / ERPNext v16.63.0; package, modules, authenticated health API, initial tests and CI workflow are committed. Clean-site install/migrate/test CI still awaiting PASS ([P3-00a Issue #4](https://github.com/saintmi/lumivara-erp/issues/4)).
-- [ ] Implement one vertical slice at a time with server-side validation, permission tests, audit trail and integration contracts; start with shared master data + procurement/GRN, then sales/FEFO, collection references, tax queue and Equipment 360.
+- [x] Bootstrap Frappe app package `lumivara` against Frappe v16.66.0 / ERPNext v16.63.0. Static checks, clean-site install, ERPNext install, Lumivara install, migrate, app tests and installed-app boundary all passed in [main CI #29](https://github.com/saintmi/lumivara/actions/runs/50021343813). [P3-00a Issue #4 closed](https://github.com/saintmi/lumivara-erp/issues/4).
+- [ ] P3-01 shared master data is in progress in [draft PR #1](https://github.com/saintmi/lumivara/pull/1): source-scoped external identifier mapping, exact case-sensitive identity key, existing-record validation, System Manager-only access and DB uniqueness. PR CI must validate the actual head branch before merge.
+- [ ] Implement one vertical slice at a time with server-side validation, permission tests, audit trail and integration contracts; after P3-01 continue with procurement/GRN, then sales/FEFO, collection references, tax queue and Equipment 360.
 - [ ] Keep unresolved safety-critical/legal policies blocked from activation; no invented credit, customer licensing, FEFO override or tax rules.
 
 - [ ] Configure master data, CRM, customer/supplier/principal, price lists and customer-specific pricing.
