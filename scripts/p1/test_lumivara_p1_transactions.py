@@ -19,6 +19,7 @@ from erpnext.stock.doctype.serial_and_batch_bundle.test_serial_and_batch_bundle 
     get_batch_from_bundle,
     get_serial_nos_from_bundle,
 )
+from erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle import get_auto_batch_nos
 
 
 COMPANY = "_Test Company with perpetual inventory"
@@ -200,6 +201,55 @@ class TestLumivaraP1Transactions(ERPNextTestSuite):
         )
         from erpnext.exceptions import BatchExpiredError
         self.assertRaises(BatchExpiredError, blocked_delivery.insert)
+
+
+    def test_lumivara_fefo_batch_ordering(self):
+        item = make_item(
+            properties={
+                "is_stock_item": 1,
+                "has_batch_no": 1,
+                "create_new_batch": 1,
+                "batch_number_series": "LUM-P1-FEFO-.#####",
+            }
+        )
+        early_receipt = make_purchase_receipt(
+            company=COMPANY,
+            item_code=item.name,
+            warehouse=WAREHOUSE,
+            supplier_warehouse="Work In Progress - TCP1",
+            qty=1,
+            rate=100,
+        )
+        late_receipt = make_purchase_receipt(
+            company=COMPANY,
+            item_code=item.name,
+            warehouse=WAREHOUSE,
+            supplier_warehouse="Work In Progress - TCP1",
+            qty=1,
+            rate=100,
+        )
+        early_batch = get_batch_from_bundle(early_receipt.items[0].serial_and_batch_bundle)
+        late_batch = get_batch_from_bundle(late_receipt.items[0].serial_and_batch_bundle)
+        self.assertNotEqual(early_batch, late_batch)
+        frappe.db.set_value("Batch", early_batch, "expiry_date", add_days(getdate(), 20))
+        frappe.db.set_value("Batch", late_batch, "expiry_date", add_days(getdate(), 60))
+
+        available = get_auto_batch_nos(
+            frappe._dict(
+                {
+                    "item_code": item.name,
+                    "warehouse": WAREHOUSE,
+                    "qty": 1,
+                    "based_on": "Expiry",
+                    "posting_date": frappe.utils.today(),
+                    "posting_time": frappe.utils.nowtime(),
+                    "ignore_reserved_stock": True,
+                }
+            )
+        )
+        self.assertGreaterEqual(len(available), 2)
+        self.assertEqual(available[0].batch_no, early_batch)
+        self.assertEqual(available[1].batch_no, late_batch)
 
     def test_lumivara_serial_traceability_receipt_to_delivery(self):
         item = make_item(
