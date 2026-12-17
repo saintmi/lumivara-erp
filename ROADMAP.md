@@ -445,7 +445,7 @@ Disposition:
 2. P1: finish core transaction proof for batch/serial receipt, delivery, payment and GL posting, and record remaining untested behavior. Do not mark P1 complete solely because run #24 is green.
 3. P2: continue workflow discovery and the six required UX prototypes after P1's exact platform boundary is recorded; no production deployment.
 4. P4/P5 preparation: use FINANCE_ACCOUNTING_FIT_GAP.md and INDONESIA_TAX_FILE_WORKFLOW.md as detailed test plans; do not implement tax calculations against guessed rules or file structures.
-5. Update ARCHITECTURE.md, ERPNext_FIT_GAP.md, README.md and ADR-007 as synchronized documents; complete supporting document audit and confirm no stale EIL-as-dependency or Excel-only language remains.
+5. [x] Reconcile ARCHITECTURE.md, ERPNext_FIT_GAP.md, README.md, FINANCE_ACCOUNTING_FIT_GAP.md, INDONESIA_TAX_FILE_WORKFLOW.md, P1_PLATFORM_VALIDATION.md and ADR-007; remove stale EIL-as-dependency and Excel-only assumptions. Added the detailed IMPLEMENTATION_PLAN.md.
 
 ### 13.9 P1 run #24 test coverage breakdown (log-verified)
 
