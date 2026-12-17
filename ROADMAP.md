@@ -235,6 +235,15 @@ ADR-001 accepts **Hybrid Desk-first** as the technical architecture baseline: ER
 - **P2 technical/design baseline: PASS. Implementation may proceed into P3 against this baseline with evidence labels and guardrails. Final business acceptance: DEFERRED UNTIL APPLICATION-READY ADMINISTRATOR TRIAL.** No walkthrough of screenshots or synthetic prototype is a substitute for this final trial. No [I]/[V] proposal may be represented as approved business policy before the trial or an explicit owner decision. Safety-critical/legal unknowns remain blockers for enabling the affected workflow.
 
 ### P3 — Core distribution and inventory
+
+**Implementation blocker identified (2026-12-17):** the architecture requires a dedicated custom-app repository `saintmi/lumivara`, but GitHub repository search for `user:saintmi` currently shows no such repository. The connected GitHub integration can write to `saintmi/lumivara-erp` but does not expose repository creation. Bootstrap is tracked in [Issue #1 — Provision dedicated app repository](https://github.com/saintmi/lumivara-erp/issues/1). Do not put custom Frappe app code in this control-plane repository to work around the missing repo.
+
+**P3 implementation entry sequence**
+- [ ] Provision private `saintmi/lumivara` repository and grant connected integration write access (P3-00).
+- [ ] Bootstrap Frappe app package `lumivara` against the ratified Frappe v16.66.0 / ERPNext v16.63.0 baseline; add clean-site install/migrate/test CI.
+- [ ] Implement one vertical slice at a time with server-side validation, permission tests, audit trail and integration contracts; start with shared master data + procurement/GRN, then sales/FEFO, collection references, tax queue and Equipment 360.
+- [ ] Keep unresolved safety-critical/legal policies blocked from activation; no invented credit, customer licensing, FEFO override or tax rules.
+
 - [ ] Configure master data, CRM, customer/supplier/principal, price lists and customer-specific pricing.
 - [ ] Configure procure-to-pay operational chain: request/RFQ/PO → receipt → inspection/hold/release → supplier invoice.
 - [ ] Configure quote/order-to-cash chain: quotation/SP → credit/qualification check → allocation → delivery → invoice → return.
