@@ -53,5 +53,6 @@ navs.forEach(n=>n.addEventListener('click',()=>{navs.forEach(x=>x.classList.togg
 let toastTimer;function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',2600)}
 function filterAging(v){document.querySelectorAll('#arTable tbody tr').forEach(r=>r.classList.toggle('hidden',v!=='all'&&r.dataset.aging!==(v==='current'?'current':'late')))}
 function allocate(id){toast('Alokasi pembayaran simulasi untuk '+id+' — tidak disimpan')}
-// Every visible prototype action gives explicit simulated feedback; no action persists data.\ndocument.querySelectorAll('button:not([onclick]):not([data-view])').forEach(button=>button.addEventListener('click',()=>toast(button.textContent.trim()+' — aksi simulasi, belum tersimpan')));
+// Every visible prototype action gives explicit simulated feedback; no action persists data.
+document.querySelectorAll('button:not([onclick]):not([data-view])').forEach(button=>button.addEventListener('click',()=>toast(button.textContent.trim()+' — aksi simulasi, belum tersimpan')));
 </script></body></html>
