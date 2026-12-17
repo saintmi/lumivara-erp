@@ -18,7 +18,7 @@ Evidence classes used below:
 - **[I] Inferred** — UX pattern inferred from observed/documented evidence.
 - **[V] Requires validation** — must be confirmed with legitimate PBF/PBAK trial access or further user-provided evidence before build decisions.
 
-We have not independently logged into or explored the Digikes application. The seven owner-provided screenshots do show in-app screens, but the visible account context is **Apotek THT** and includes pharmacy/clinic functionality. They are valid evidence for the shared application shell and selected transaction patterns, not proof of the Digikes Supplier/PBF experience. No proprietary source code or assets were copied.
+We have not independently logged into or explored the Digikes application. The seven owner-provided screenshots are direct in-app evidence from the **Apotek THT** account. The owner has clarified that their administrator is a direct Digikes user; their first-hand knowledge is an additional primary research source for workflows they actually use or administer. The account context limits claims about unobserved Supplier/PBF-only screens, but does not invalidate the screenshots or the administrator's relevant knowledge. No proprietary source code or assets were copied.
 
 ### 1.2 What Digikes is [O/D]
 
@@ -269,7 +269,7 @@ Target: ≥ 90% of checklist rows rated Met and time/error thresholds met. Resul
 
 ## 9. Open items
 
-1. PBF/PBAK trial access or recordings per §1.5 — owner action. The seven Apotek THT screenshots now provide [U] evidence for shared shell, navigation, product list, cashier and purchase-entry patterns, but do not close the PBF/PBAK workflow evidence gap.
+1. Walk through the seven existing Apotek THT screenshots with the owner's direct-use administrator and record which workflows they can substantiate. Treat unobserved Supplier/PBF-only screens and rules as targeted [V] items; do not make new PBF trial access a blanket prerequisite for validating the captured screens and shared patterns.
 2. Exact Indonesian terminology glossary sign-off (owner + tax practitioner) before P2 prototype.
 3. Decision on AI/OCR vendor for SP parsing (post-MVP scope) — evaluation criteria: on-prem vs cloud, cost, Indonesian handwriting accuracy.
 4. Dark mode: supported by token architecture but not an MVP acceptance criterion.
