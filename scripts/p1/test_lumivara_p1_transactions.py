@@ -14,7 +14,7 @@ from erpnext.stock.doctype.stock_entry.test_stock_entry import make_stock_entry
 from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
 from erpnext.stock.doctype.delivery_note.delivery_note import make_sales_invoice
 from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
-from erpnext.stock.serial_and_batch_bundle import get_batch_from_bundle, get_serial_nos_from_bundle
+from erpnext.stock.doctype.serial_and_batch_bundle.test_serial_and_batch_bundle import (\n    get_batch_from_bundle,\n    get_serial_nos_from_bundle,\n)
 
 
 COMPANY = "_Test Company with perpetual inventory"
@@ -150,6 +150,25 @@ class TestLumivaraP1Transactions(ERPNextTestSuite):
         )
         batch_no = get_batch_from_bundle(receipt.items[0].serial_and_batch_bundle)
         self.assertTrue(batch_no)
+        valid_delivery = create_delivery_note(
+            company=COMPANY,
+            customer="_Test Customer",
+            item_code=item.name,
+            warehouse=WAREHOUSE,
+            cost_center=COST_CENTER,
+            expense_account=COGS,
+            qty=1,
+            rate=150,
+            batch_no=batch_no,
+            do_not_save=True,
+        )
+        valid_delivery.insert()
+        valid_delivery.submit()
+        delivered_batch = get_batch_from_bundle(
+            valid_delivery.items[0].serial_and_batch_bundle
+        )
+        self.assertEqual(delivered_batch, batch_no)
+
         frappe.db.set_value("Batch", batch_no, "expiry_date", add_days(getdate(), -2))
         blocked_delivery = create_delivery_note(
             company=COMPANY,
