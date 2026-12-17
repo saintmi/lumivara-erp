@@ -190,7 +190,8 @@ The phase names below are authoritative. Supporting documents must use these pha
 - [ ] Configure branch protection, review policy and repository access.
 - [x] Establish ADR register and decision owner (ADR-007 accepted; ADR index maintained in ROADMAP/ARCHITECTURE).
 - [x] Establish initial license/dependency register ([LICENSE_DEPENDENCY_REGISTER.md](docs/LICENSE_DEPENDENCY_REGISTER.md)).
-- [ ] Complete transitive SBOM, legal review and secret-handling policy.
+- [ ] Complete transitive SBOM and qualified legal review.
+- [x] Establish baseline secret/data handling policy ([SECURITY_DATA_HANDLING.md](docs/SECURITY_DATA_HANDLING.md)); detailed threat model and retention schedule remain P7 work.
 - **Exit:** authoritative docs aligned; no contradictory phase/architecture claims; repo governance agreed.
 
 ### P1 — Platform compatibility and ERPNext proof
@@ -341,7 +342,7 @@ The 90% target is evaluated as workflow-quality similarity, not visual cloning:
 | [INDONESIA_TAX_FILE_WORKFLOW.md](docs/INDONESIA_TAX_FILE_WORKFLOW.md) | Workflow-specific XML/Excel/converter registry, validation/export, manual Coretax handoff and audit workflow | P5 tax specification; requires official DJP schemas/templates and practitioner review |
 | [FINANCE_ACCOUNTING_FIT_GAP.md](docs/FINANCE_ACCOUNTING_FIT_GAP.md) | ERPNext native accounting ownership, Indonesian accounting policy gaps and 20 golden accounting scenarios | P4 verification plan; native GL remains system of record |
 | [P1_PLATFORM_VALIDATION.md](docs/P1_PLATFORM_VALIDATION.md) | P1 clean-core installation, exact pins, CI evidence and exit criteria | P1 validation evidence; this roadmap governs status |
-| [LICENSE_DEPENDENCY_REGISTER.md](docs/LICENSE_DEPENDENCY_REGISTER.md) | Open-source licenses, runtime/build dependencies, optional integrations and source-ownership controls | Initial register; full SBOM and legal review remain P0 work |
+| [LICENSE_DEPENDENCY_REGISTER.md](docs/LICENSE_DEPENDENCY_REGISTER.md) | Open-source licenses, runtime/build dependencies, optional integrations and source-ownership controls | Initial register; full SBOM and legal review remain P0 work |\n| [SECURITY_DATA_HANDLING.md](docs/SECURITY_DATA_HANDLING.md) | Secrets, data classification, test data, access/audit, backup and incident handling baseline | Baseline policy; detailed threat model and retention schedule remain P7 work |
 | [ADR-007](docs/adr/ADR-007-erpnext-accounting-lumivara-finance-tax.md) | Owner-confirmed decision: ERPNext native GL plus Lumivara-owned Finance & Tax; no Odoo runtime or second ledger | Accepted architecture decision |
 | ADR files (planned) | Decision context and alternatives | A decision is active only when referenced/ratified here |
 
