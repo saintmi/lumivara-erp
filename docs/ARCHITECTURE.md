@@ -59,7 +59,7 @@ Multi-repository layout (the control plane stays separate from code):
 | Repository | Content | Rules |
 |---|---|---|
 | `saintmi/lumivara-erp` (this repo) | Project control plane: ROADMAP, docs/ (architecture, fit-gap, UX spec, screen inventory, implementation plan), ADRs, deployment configs (compose files, env templates), integration-test scenarios, migration/rehearsal scripts | No ERPNext source code committed. Docs are authoritative. |
-| `saintmi/lumivara` (to be created, P0) | Custom Frappe app `lumivara` — all Lumivara DocTypes, hooks, workspaces, themes, custom pages | Own repo, own versioning; depends on pinned frappe/erpnext/EIL |
+| `saintmi/lumivara` (to be created, P0) | Custom Frappe app `lumivara` — all Lumivara DocTypes, hooks, workspaces, themes, custom pages | Own repo, own versioning; depends on pinned Frappe/ERPNext only |
 | `frappe/frappe`, `frappe/erpnext` | Upstream, consumed as pinned dependencies | No forks. No source copies. If a fork ever becomes necessary, preserve remotes and license notices and record an ADR first. |
 | `agile-technica/erpnext-indonesia-localization` | Optional source/reference for audit only | Not installed in clean-core CI or required at runtime; reuse only after license, provenance, hook, DocType and behavior review |
 | `frappe/frappe_docker` | Deployment scaffolding | Pinned image tags; compose variants per environment |
@@ -89,7 +89,7 @@ flowchart LR
         FS[File storage / attachments]
     end
     subgraph External
-        CTX["Coretax DJP portal<br/>(manual XML upload / Excel import — no API claim)"]
+        CTX["Coretax DJP portal<br/>(workflow-specific file import and manual portal steps — no API)"]
         EBK["Bank (statement files MT940/CSV)"]
         EML[Email gateway]
         PRT[Thermal/label printers via browser]
@@ -103,8 +103,8 @@ flowchart LR
     Apps --> RC
     W --> RQ
     Apps --> FS
-    EIL -->|XML/Excel files| CTX
-    CTX -->|approval status files| EIL
+    TAX -->|workflow-specific XML / XLSX files| CTX
+    CTX -->|result/evidence files| TAX
     EBK -->|statement import| W
     W --> EML
     D --> PRT
@@ -112,9 +112,9 @@ flowchart LR
 
 Key properties:
 
-- Single bench, one site, multi-company capable (Company = legal entity; Branch = NITKU-linked business locations per EIL).
+- Single bench, one site, multi-company capable (Company = legal entity; Branch = operational location; tax identity/NITKU is maintained by Lumivara tax profile).
 - Default direction is hybrid Desk-first, provisional pending the P2 prototype and ADR-001 ratification. There is no separate frontend service in the baseline proposal.
-- Background workers handle stock reposting, scheduled alerts (expiry, calibration, license, reorder), EIL batch XML generation, and email.
+- Background workers handle stock reposting, scheduled alerts (expiry, calibration, license, reorder), Lumivara XML/XLSX file generation and validation, and email.
 - Attachments and generated tax XML live in site file storage, included in backups with the database.
 
 ## 5. Custom application structure (`lumivara`)
@@ -158,7 +158,7 @@ Ownership matrix — where each concern lives:
 | Effective-dated PPN/PPh rules, transaction codes and reference master data | Lumivara-owned configuration/data with official source/version registry | No rate or reference data accepted without current official evidence and practitioner review |
 | FEFO auto-picking, batch holds, recall cases, customer qualification, equipment registry/calibration/AMC, service costing, tax ops UX | `lumivara` custom app | New DocTypes + hooks |
 | e-Bupot and PPh file preparation | Lumivara-owned workflow, staged by P5 | Exact file format and manual Coretax steps verified per current official procedure |
-| Coretax portal submission | Manual upload by tax staff (P5 baseline) | API automation only after official API access is verifiable |
+| Coretax portal submission | Authorized human performs final import/upload and portal-side steps | No API or automated browser submission in scope |
 
 ## 6. Data model
 
@@ -252,6 +252,7 @@ Ownership matrix — where each concern lives:
 | ADR-003 | FEFO implemented as custom Pick List logic (native picking has no expiry-based strategy — see fit-gap) | Proposed → validate in P1 spike |
 | ADR-004 | Recall scope computed from ERPNext Serial & Batch Traceability report logic, wrapped in Recall Case DocType | Proposed |
 | ADR-005 | Workflow-specific official Coretax file formats (XML and/or Excel/converter), manual final Coretax operation; no API | Owner-confirmed direction; format validation pending official fixtures |
-| ADR-006 | Equipment lifecycle built on native Serial No + Maintenance/Support DocTypes, extended by Equipment Registry & service DocTypes | Proposed |\n| ADR-007 | ERPNext native Accounting/GL is the sole accounting system; Lumivara extends it; no Odoo runtime or second ledger | Owner-confirmed direction |
+| ADR-006 | Equipment lifecycle built on native Serial No + Maintenance/Support DocTypes, extended by Equipment Registry & service DocTypes | Proposed |
+| ADR-007 | ERPNext native Accounting/GL is the sole accounting system; Lumivara extends it; no Odoo runtime or second ledger | Owner-confirmed direction |
 
 Each ADR becomes a full record under `docs/adr/` when ratified (context, options, consequences, evidence links).
