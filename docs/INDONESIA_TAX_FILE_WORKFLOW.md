@@ -236,3 +236,17 @@ Sources: [DJP — Template XML dan Konverter Excel ke XML](https://www.pajak.go.
 6. Obtain tax-practitioner review before enabling any statutory workflow.
 
 Until these tasks pass, status remains **DOCUMENTED CAPABILITY / NOT YET VERIFIED IN LUMIVARA RUNTIME**.
+
+
+### 10.4 Odoo source-code and license inspection — Odoo 19.0
+
+The public `odoo/odoo` repository was inspected directly at branch `19.0`:
+
+- [`l10n_id_efaktur_coretax/__manifest__.py`](https://github.com/odoo/odoo/blob/19.0/addons/l10n_id_efaktur_coretax/__manifest__.py) identifies the module as “Indonesia E-faktur (Coretax)”, declares `license: LGPL-3`, `installable: True`, `auto_install: True`, and depends on `l10n_id`. The base [`l10n_id` manifest](https://github.com/odoo/odoo/blob/19.0/addons/l10n_id/__manifest__.py) is also LGPL-3.
+- The module includes its own tests ([Coretax validation tests](https://github.com/odoo/odoo/blob/19.0/addons/l10n_id_efaktur_coretax/tests/test_l10n_id_efaktur_coretax.py) and [download tests](https://github.com/odoo/odoo/blob/19.0/addons/l10n_id_efaktur_coretax/tests/test_l10n_id_efaktur_download.py)), a dedicated `l10n_id_efaktur_coretax.document` model, XML template generation and a user-authenticated attachment download route.
+- The inspected model associates the generated Coretax XML with posted customer invoices (`out_invoice`) and transaction codes. It is not a general PPh/e-Bupot or full annual SPT export engine.
+- The source contains an explicit `action_regenerate` path that can regenerate the XML attachment. This is more nuanced than the user documentation's statement that subsequent downloads return the original file. Lumivara must therefore treat regeneration as a privileged, audited correction action with preserved old-file hash/version and lineage, rather than assume the attachment is technically immutable.
+- The Odoo 19.0 public `account` module manifest is LGPL-3 but describes the app as “Invoicing”. The Enterprise-only `account_accountant` addon was not present in the public `odoo/odoo` repository lookup. This review therefore does **not** certify that every advanced accounting, bank reconciliation, reporting or localization capability required by Lumivara is available in Community Edition.
+- A direct lookup of `addons/l10n_id_efaktur_coretax/__manifest__.py` in the public `odoo/odoo` branch `20.0` returned 404, although the Odoo 20.0 documentation lists the module. Treat the Odoo 20 documentation/source-package discrepancy as an explicit version verification item; do not assume the 19.0 source package is identical in 20.0.
+
+**Decision impact:** the e-Faktur Coretax XML capability has a verified LGPL-3 source implementation in Odoo 19.0 Community code. This is positive evidence for a no-license-cost export component, but it does not settle the user's full Odoo Community-vs-Enterprise accounting decision. The exact Odoo version/edition must be selected only after the required GL, AR/AP, bank reconciliation, statutory reports, multi-company needs and all required modules have been tested against a clean candidate installation and license-reviewed.
