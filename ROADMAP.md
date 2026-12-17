@@ -204,7 +204,7 @@ The phase names below are authoritative. Supporting documents must use these pha
 - [x] Install ERPNext core without EIL; run migrations, smoke tests and upstream regression CI (run #24 PASS). The Lumivara-owned integration proof is now part of the workflow; latest run #36 in progress. EIL diagnostics remain a separate optional audit.
 - [x] Add Lumivara-owned disposable integration test harness for PO-to-PR-to-PI and SO-to-DN-to-SI-to-payment, stock/GL balance, payment outstanding, batch lineage/expiry rejection, FEFO ordering and serial lineage; test execution is pending CI evidence.
 - [ ] Prove core flows: customer/supplier/item, PO, receipt, batch/serial capture, SO, delivery, invoice, payment, GL in a green CI run.
-- [ ] Verify serial/batch traceability and inspect FEFO behavior; record exact native gap.
+- [ ] Verify serial/batch traceability, native expired-batch rejection and native expiry-based batch ordering; record exact native gap. Custom quarantine/quality-hold/recalled-stock enforcement belongs to P3 and must not be treated as an unimplemented P1 feature.
 - [ ] Complete optional EIL source/license/permission/export/import audit separately; do not add EIL to core CI or make it a required runtime dependency.
 - [ ] Record licensing, upgrade and deployment compatibility.
 - **Exit:** reproducible install; compatibility matrix; core transaction PoC; test evidence; unresolved critical blockers listed with owner.
