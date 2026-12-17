@@ -239,7 +239,7 @@ class TestLumivaraP1Transactions(ERPNextTestSuite):
                 {
                     "item_code": item.name,
                     "warehouse": WAREHOUSE,
-                    "qty": 1,
+                    "qty": 2,
                     "based_on": "Expiry",
                     "posting_date": frappe.utils.today(),
                     "posting_time": frappe.utils.nowtime(),
