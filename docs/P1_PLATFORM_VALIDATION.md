@@ -98,7 +98,15 @@ The EIL repository's recent CodeQL workflow run on the pinned commit succeeded, 
 - The XML exporter tests currently visible in the pinned source do not demonstrate the discount/unit-price/DPP case reported in issue #129. Require a dedicated regression fixture before accepting EIL tax export for production.
 
 
-## 6. Lumivara-owned integration proof added\n\nTest source: [scripts/p1/test_lumivara_p1_transactions.py](../scripts/p1/test_lumivara_p1_transactions.py). The CI workflow copies this Lumivara-owned test module into the disposable ERPNext test namespace at runtime, then executes it separately from upstream tests. No upstream ERPNext source is committed or forked.\n\nFour tests are defined: (1) procure-to-pay Purchase Receipt → Purchase Invoice with Stock Ledger quantity and balanced GL assertions; (2) order-to-cash stock issue → Delivery Note → Sales Invoice → Payment Entry, including balanced GL and zero invoice outstanding; (3) batch identity preserved from receipt to delivery and expired batch rejected; (4) serial identity preserved from receipt to delivery and warehouse state updated after dispatch.\n\nLatest workflow attempt: [run #29 / 49947665814](https://github.com/saintmi/lumivara-erp/actions/runs/49947665814). The test source and workflow integration are committed, but no result is claimed until the test step completes and the artifact/log is reviewed.\n\n## 7. Remaining P1 execution work
+## 6. Lumivara-owned integration proof added
+
+Test source: [scripts/p1/test_lumivara_p1_transactions.py](../scripts/p1/test_lumivara_p1_transactions.py). The CI workflow copies this Lumivara-owned test module into the disposable ERPNext test namespace at runtime, then executes it separately from upstream tests. No upstream ERPNext source is committed or forked.
+
+Four tests are defined: (1) procure-to-pay Purchase Receipt → Purchase Invoice with Stock Ledger quantity and balanced GL assertions; (2) order-to-cash stock issue → Delivery Note → Sales Invoice → Payment Entry, including balanced GL and zero invoice outstanding; (3) batch identity preserved from receipt to delivery and expired batch rejected; (4) serial identity preserved from receipt to delivery and warehouse state updated after dispatch.
+
+Latest workflow attempt: [run #29 / 49947665814](https://github.com/saintmi/lumivara-erp/actions/runs/49947665814). The test source and workflow integration are committed, but no result is claimed until the test step completes and the artifact/log is reviewed.
+
+## 7. Remaining P1 execution work
 
 | ID | Work | Evidence | Status |
 |---|---|---|---|
@@ -133,14 +141,14 @@ The EIL repository's recent CodeQL workflow run on the pinned commit succeeded, 
 - [EIL open issues](https://github.com/agile-technica/erpnext-indonesia-localization/issues)
 
 
-## 9. Coretax workflow decision and P1 isolation finding (2026-12-17)
+## 10. Coretax workflow decision and P1 isolation finding (2026-12-17)
 
 Owner-confirmed Coretax operating model: Lumivara generates and validates the exact current official file format prescribed for each workflow. Some workflows may use XML; others may use official Excel templates and/or DJP converters. An authorized user performs final manual import/upload and required portal-side steps. No DJP/Coretax API, automated browser upload, or automatic submission-status claim is in scope. Store schema/template revision/hash, source-document links, export timestamp, actor and validation report for audit. Record any Coretax receipt/reference/status only from evidence provided by the user or an official result file.
 
 Run 49909609443 exposed an EIL side effect: the app adds mandatory Branch field `branchs_nitku`, which caused upstream ERPNext Purchase Invoice test `test_offsetting_entries_for_accounting_dimensions` to fail because its fixture did not populate the Indonesia-specific field. Six preceding ERPNext regression modules passed (729 tests total); Purchase Invoice ran 140 tests with one error. The CI workflow and smoke test have now been changed to test ERPNext core without EIL. This is a deliberate separation of platform P1 from optional tax adapter P5, not a claim that EIL is unusable in every deployment.
 
 
-## 10. Run #24 evidence review (2026-12-17)
+## 11. Run #24 evidence review (2026-12-17)
 
 The artifact was downloaded and inspected, not merely inferred from the green badge.
 
@@ -164,7 +172,7 @@ The artifact was downloaded and inspected, not merely inferred from the green ba
 5. The previous Node 20 action-runtime warning was addressed by upgrading checkout to v7.0.1, setup-python to v7.1.0, setup-node to v7.2.0 and upload-artifact to v7.0.2; all four action manifests declare node24. Revalidation is P1 run #25 (49946091341), currently in progress at the time of this update.
 
 
-## 11. CI workflow maintenance
+## 12. CI workflow maintenance
 
 On 2026-12-17, the workflow action dependencies were upgraded after inspecting the official action manifests and confirming their runtime is Node 24:
 
