@@ -14,7 +14,10 @@ from erpnext.stock.doctype.stock_entry.test_stock_entry import make_stock_entry
 from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
 from erpnext.stock.doctype.delivery_note.delivery_note import make_sales_invoice
 from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
-from erpnext.stock.doctype.serial_and_batch_bundle.test_serial_and_batch_bundle import (\n    get_batch_from_bundle,\n    get_serial_nos_from_bundle,\n)
+from erpnext.stock.doctype.serial_and_batch_bundle.test_serial_and_batch_bundle import (
+    get_batch_from_bundle,
+    get_serial_nos_from_bundle,
+)
 
 
 COMPANY = "_Test Company with perpetual inventory"
