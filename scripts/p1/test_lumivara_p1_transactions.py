@@ -31,10 +31,9 @@ COGS = "Cost of Goods Sold - TCP1"
 class TestLumivaraP1Transactions(ERPNextTestSuite):
     def setUp(self):
         super().setUp()
-        self.load_test_records("Purchase Order")
+        # Only load doctypes with declared ERPNext test-record fixtures.
+        # Purchase Order, Sales Order and Sales Invoice helpers create their own records.
         self.load_test_records("Purchase Receipt")
-        self.load_test_records("Sales Order")
-        self.load_test_records("Sales Invoice")
         self.load_test_records("Stock Entry")
 
     def assert_balanced_gl(self, voucher_type, voucher_no):
