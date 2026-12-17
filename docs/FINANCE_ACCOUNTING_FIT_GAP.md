@@ -46,7 +46,7 @@ ERPNext provides candidate native capabilities for:
 - Stock valuation, landed cost and stock/accounting integration.
 - Financial statements and report templates.
 
-P1 run #24 verifies a clean ERPNext installation and selected transaction regression modules. It does **not** fully validate the accounting policy scenarios below. The detailed accounting acceptance gate belongs to P4.
+P1 run #24 (49913521653) verifies a clean ERPNext installation and nine upstream regression modules: Purchase Order 114, Purchase Receipt 246, Batch 38, Serial No 13, Sales Order 153, Delivery Note 165, Purchase Invoice 140, Sales Invoice 177 and Payment Entry 86 — **1,132 tests passed**. This is strong upstream regression evidence for common accounting-producing transaction paths, but it does **not** fully validate Lumivara's Indonesian accounting policy scenarios below. The detailed accounting acceptance gate belongs to P4.
 
 ## 4. Indonesian distribution accounting policy decisions
 
@@ -131,3 +131,8 @@ P4 cannot pass until:
 - Treating generic ERPNext tax withholding configuration as proof of Indonesian tax compliance.
 - Hard-coding tax rates or accounting policy without effective dates and authoritative review.
 - Production financial/tax sign-off based only on CI installation success.
+
+
+## 9. P1 evidence boundary
+
+The 1,132 passing upstream tests are platform regression evidence, not a substitute for Lumivara's own golden scenarios. In particular, run #24 does not prove the correctness of Lumivara's chart of accounts, branch accounting policy, tax mapping, official Coretax output, tax period close, all landed-cost allocation choices, all stock valuation methods, or production migration/restore. Keep these as explicit P4/P5/P7 gates.
