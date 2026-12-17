@@ -28,8 +28,8 @@ This repository is the project control plane: roadmap, architecture decisions, d
 
 - upstream mirror/fork for ERPNext, only if a maintained fork is actually needed;
 - separately pinned Frappe Framework dependency;
-- separately versioned Indonesia localization dependency;
-- a dedicated custom Frappe app for medical distribution.
+- separately versioned Lumivara-owned Indonesia Finance & Tax extensions; EIL remains optional audit/reference material only;
+- a dedicated custom Frappe app for medical distribution, Finance Policy and Tax Engine.
 
 Do not copy the entire ERPNext source into this repository as an unmanaged snapshot. Preserve upstream remotes and license notices if a fork is created.
 
@@ -40,4 +40,4 @@ Do not copy the entire ERPNext source into this repository as an unmanaged snaps
 - No ERPNext source code imported yet.
 - No production deployment or tax-compliance claim made.
 
-See [ROADMAP.md](ROADMAP.md) for the delivery plan and acceptance gates. See [Finance & Accounting Fit-Gap](docs/FINANCE_ACCOUNTING_FIT_GAP.md) and [Indonesia Tax File Workflow](docs/INDONESIA_TAX_FILE_WORKFLOW.md) for the detailed finance/tax specifications.
+See [ROADMAP.md](ROADMAP.md) for the delivery plan and acceptance gates. See [P1 Platform Validation](docs/P1_PLATFORM_VALIDATION.md), [Finance & Accounting Fit-Gap](docs/FINANCE_ACCOUNTING_FIT_GAP.md), [Indonesia Tax File Workflow](docs/INDONESIA_TAX_FILE_WORKFLOW.md) and [ADR-007](docs/adr/ADR-007-erpnext-accounting-lumivara-finance-tax.md) for the current implementation evidence and finance/tax decisions.
