@@ -161,23 +161,21 @@ Record each decision using this schema:
 | Status | Owner-confirmed / Policy decision needed / External evidence needed |
 | Follow-up owner and due date | Required for unresolved items |
 
-## 5. Digikes Supplier/PBF evidence gate
+## 5. Digikes evidence already available and how to use it
 
-The seven available screenshots are from an Apotek THT account. They support only the shared shell and selected list/purchase/sales patterns. They do not prove Supplier/PBF-specific workflows.
+The seven owner-provided screenshots from 2026-12-16 are direct in-app evidence from the Apotek THT account. The owner has also clarified that their administrator is a direct Digikes user. Treat the screenshots and that administrator's first-hand operational knowledge as valid primary research inputs; do not ask the owner to resend the screenshots or dismiss them because the account label is Apotek THT.
 
-To close the comparative evidence gap, obtain one of:
-- legitimate Digikes Supplier/PBF trial access reviewed by the owner; or
-- owner-provided, redacted screen recordings/screenshots from a Supplier/PBF account, with the workflow context stated.
+The screenshots directly establish the captured shared application shell, navigation, product list, cashier/sales console and purchase-invoice entry patterns, including supplier, PO reference, tax type, receiving warehouse, expiry/batch-related item fields, discounts, other charges, notes and invoice upload/read action. They are not evidence for screens or rules that were not captured.
 
-Minimum evidence set:
-1. Supplier/PBF role navigation and home/dashboard.
-2. PO → receipt → supplier invoice, including batch/expiry and tax.
-3. SP → customer qualification/credit → pick → delivery → invoice.
-4. FEFO, stock adjustment/opname, returns and recall.
-5. AR/TTF collection and finance reports.
-6. Tax workflow and user permissions.
+Use the administrator as the first process-user reviewer for the walkthrough. Ask them to distinguish: (a) workflows they personally use and can confirm; (b) workflows they know from their admin role but do not operate; and (c) Supplier/PBF-only workflows they cannot verify from the Apotek THT account. Record the source and confidence for each answer. The account type limits the scope of direct screen observation; it does not invalidate the evidence or prevent useful business validation.
 
-If access cannot be obtained, record the gap as **deferred with owner approval** and keep all Supplier/PBF-specific assumptions tagged [I]/[V]. Do not substitute unrelated Apotek THT screenshots.
+Still mark as **Needs external evidence** only the specific rules/screens that cannot be confirmed by the administrator or available captures, such as PBF-specific Surat Pesanan/customer qualification and credit controls, distributor FEFO/recall, distributor AR/TTF, and role-specific warehouse/collector flows. These are targeted evidence gaps, not a blanket prerequisite to reviewing all six Lumivara workflows.
+
+Minimum review method:
+1. Walk through the seven existing screenshots with the administrator and confirm which steps match actual daily use.
+2. Review the six Lumivara workflow prototypes against those confirmed patterns.
+3. For each non-observed PBF-only rule, record **Needs external evidence**, a named follow-up owner and a bounded disposition; do not invent the rule.
+4. Do not require a new Supplier/PBF account merely to accept the shared UX patterns or the Apotek-side workflows that the administrator can substantiate.
 
 ## 6. Sign-off record
 
@@ -192,10 +190,11 @@ Do not fill this section by inference. Complete it during the review.
 | Tax document queue | Pending | Pending | Pending | Pending |
 | Equipment 360 | Pending | Pending | Pending | Pending |
 
-Overall P2 business decision: **NOT YET REVIEWED**  
-Process owner: Pending  
+Overall P2 business decision: **PENDING ADMINISTRATOR / PROCESS-USER WALKTHROUGH**  
+Process-user source: Owner's existing Digikes administrator (direct user); confirm reviewer identity/role in the internal record.  
 Review date: Pending  
-Supplier/PBF evidence: **NOT PROVIDED — OPEN**  
+Existing Digikes evidence: **7 owner-provided Apotek THT in-app screenshots — AVAILABLE AND VALID WITH SCOPE LIMITS**  
+Supplier/PBF-only evidence: **TARGETED GAP — not a blanket P2 blocker; record specific unknowns and disposition**  
 Conditions / deferred items: Pending
 
 ## 7. P2 exit criteria
@@ -204,7 +203,7 @@ P2 business acceptance may be closed only when:
 - all six workflow outcomes are recorded;
 - every critical rule has an owner and evidence or is explicitly deferred with an accountable owner;
 - unresolved [I]/[V] rules are not silently treated as approved;
-- Supplier/PBF evidence is reviewed or the evidence gap is formally accepted as deferred;
+- Existing Apotek THT screenshots and administrator first-hand knowledge are reviewed and cited for the workflows they substantiate; any PBF-only evidence gap is specifically recorded and deferred/assigned with owner approval;
 - ADR-001 remains the accepted architecture direction, subject to any recorded owner decision;
 - no one represents the synthetic prototype as production-ready or ERPNext-integrated.
 
