@@ -1,27 +1,27 @@
 # P2 Business Acceptance Pack — Six Lumivara Workflows
 
 Date: 2026-12-17  
-Status: **READY FOR OWNER / PROCESS-USER WALKTHROUGH — NOT YET ACCEPTED**  
+Status: **FINAL ADMINISTRATOR TRIAL DEFERRED UNTIL APPLICATION-READY — NOT YET ACCEPTED**  
 Authority: [ROADMAP.md](../ROADMAP.md), P2; [P2_WORKFLOW_SPECIFICATION.md](P2_WORKFLOW_SPECIFICATION.md); [ADR-001](ADR-001-HYBRID-DESK-FIRST.md)
 
 ## 1. Purpose and decision boundary
 
-This pack turns the P2 business gate into a short, evidence-led walkthrough. It is not a request to build more features and it does not convert synthetic prototype behavior into approved policy.
+This pack is the acceptance instrument for the administrator's practical trial once the application is ready for real use. It is not a preliminary interview requirement and does not convert screenshots, administrator recollection or synthetic prototype behavior into final approval.
 
 P2 has two distinct outcomes:
 - **Technical baseline: PASS** — static validation and Chromium interaction run #11 passed.
-- **Business acceptance: OPEN** — the process owner and representative users must validate the proposed fields, roles, exceptions, statuses, outputs and workflow order.
+- **Business acceptance: DEFERRED** — final validation will be performed by the owner's administrator after the application is ready for practical end-to-end trial. Until then, the team records assumptions, technical verification and open decisions without marking workflows accepted.
 
 A reviewer may mark each scenario **Accept**, **Accept with conditions**, or **Reject**. Every non-accepted item must have an owner and disposition. Do not mark a scenario accepted solely because the prototype button works.
 
-## 2. Walkthrough rules
+## 2. Administrator trial rules
 
-1. Use a 45–60 minute review with the relevant process owners. If a role is not represented, record it as not reviewed.
-2. Use the synthetic prototype only to discuss screen order, information hierarchy and interaction. It does not persist to ERPNext and does not post stock, GL, payment or tax data.
-3. For each workflow, validate: actor/permission, entry trigger, required fields, validation/blocking, state transitions, exception handling, native ERPNext document, audit evidence and output.
-4. Label every confirmed rule as **Owner-confirmed**, **Needs policy decision**, or **Needs external evidence**.
+1. Run this review only after the application is usable end-to-end in a safe trial environment with realistic test data.
+2. The administrator must execute tasks in the application, not merely inspect screenshots or a synthetic prototype.
+3. For each workflow, test actor/permission, entry trigger, required fields, validations/blocking, state transitions, exceptions, linked records, audit evidence and outputs.
+4. Record each outcome as **Accept**, **Accept with conditions**, or **Reject**, with reproducible steps and evidence.
 5. No legal/tax rule, customer qualification rule, credit policy, quarantine release, expiry override or financial approval threshold is accepted without the authorized owner/practitioner.
-6. Capture a redacted screenshot or meeting note for each accepted scenario. Never include patient, customer, supplier, tax-ID, bank or credential secrets in public repository evidence.
+6. Capture redacted evidence; never include patient, customer, supplier, tax-ID, bank or credential secrets in public repository evidence.
 
 ## 3. Scenario acceptance sheets
 
@@ -167,15 +167,15 @@ The seven owner-provided screenshots from 2026-12-16 are direct in-app evidence 
 
 The screenshots directly establish the captured shared application shell, navigation, product list, cashier/sales console and purchase-invoice entry patterns, including supplier, PO reference, tax type, receiving warehouse, expiry/batch-related item fields, discounts, other charges, notes and invoice upload/read action. They are not evidence for screens or rules that were not captured.
 
-Use the administrator as the first process-user reviewer for the walkthrough. Ask them to distinguish: (a) workflows they personally use and can confirm; (b) workflows they know from their admin role but do not operate; and (c) Supplier/PBF-only workflows they cannot verify from the Apotek THT account. Record the source and confidence for each answer. The account type limits the scope of direct screen observation; it does not invalidate the evidence or prevent useful business validation.
+The administrator's direct-use knowledge remains a primary research input for implementation decisions. It is not recorded as final Lumivara acceptance until they execute the corresponding workflow in the ready application. During the later trial, distinguish workflows they personally operate from those they administer or know indirectly; record evidence and confidence separately.
 
 Still mark as **Needs external evidence** only the specific rules/screens that cannot be confirmed by the administrator or available captures, such as PBF-specific Surat Pesanan/customer qualification and credit controls, distributor FEFO/recall, distributor AR/TTF, and role-specific warehouse/collector flows. These are targeted evidence gaps, not a blanket prerequisite to reviewing all six Lumivara workflows.
 
-Minimum review method:
-1. Walk through the seven existing screenshots with the administrator and confirm which steps match actual daily use.
-2. Review the six Lumivara workflow prototypes against those confirmed patterns.
-3. For each non-observed PBF-only rule, record **Needs external evidence**, a named follow-up owner and a bounded disposition; do not invent the rule.
-4. Do not require a new Supplier/PBF account merely to accept the shared UX patterns or the Apotek-side workflows that the administrator can substantiate.
+Implementation evidence method:
+1. Use the seven existing screenshots and administrator's existing first-hand knowledge now; do not request the screenshots again.
+2. Map each observation or known workflow to the six Lumivara workflows, keeping observed, administrator-informed, inferred and unverified evidence distinct.
+3. For non-observed PBF-specific rules, record **Needs policy decision / external evidence** with owner and bounded disposition; do not invent the rule.
+4. Do not require a new Supplier/PBF account as a blanket prerequisite. Revisit only a specific unresolved detail if it materially blocks a safe implementation.
 
 ## 6. Sign-off record
 
@@ -190,21 +190,22 @@ Do not fill this section by inference. Complete it during the review.
 | Tax document queue | Pending | Pending | Pending | Pending |
 | Equipment 360 | Pending | Pending | Pending | Pending |
 
-Overall P2 business decision: **PENDING ADMINISTRATOR / PROCESS-USER WALKTHROUGH**  
-Process-user source: Owner's existing Digikes administrator (direct user); confirm reviewer identity/role in the internal record.  
-Review date: Pending  
+Overall P2 business decision: **DEFERRED — APPLICATION-READY ADMINISTRATOR TRIAL REQUIRED**  
+Final reviewer: Owner's administrator (direct Digikes user); record role and trial identity at execution.  
+Trial date: Not scheduled; begins only after application-readiness gate passes.  
 Existing Digikes evidence: **7 owner-provided Apotek THT in-app screenshots — AVAILABLE AND VALID WITH SCOPE LIMITS**  
 Supplier/PBF-only evidence: **TARGETED GAP — not a blanket P2 blocker; record specific unknowns and disposition**  
 Conditions / deferred items: Pending
 
 ## 7. P2 exit criteria
 
-P2 business acceptance may be closed only when:
-- all six workflow outcomes are recorded;
-- every critical rule has an owner and evidence or is explicitly deferred with an accountable owner;
+P2 business acceptance may be closed only after the application-readiness gate and administrator trial:
+- all six workflow outcomes are recorded from tasks executed in the application;
+- every critical rule has an owner and evidence or is explicitly deferred with accountable owner approval;
 - unresolved [I]/[V] rules are not silently treated as approved;
-- Existing Apotek THT screenshots and administrator first-hand knowledge are reviewed and cited for the workflows they substantiate; any PBF-only evidence gap is specifically recorded and deferred/assigned with owner approval;
-- ADR-001 remains the accepted architecture direction, subject to any recorded owner decision;
-- no one represents the synthetic prototype as production-ready or ERPNext-integrated.
+- trial defects have fixes and successful retest evidence, or an explicit bounded deferral is approved;
+- existing Apotek THT screenshots and administrator first-hand knowledge are retained as research inputs, not misrepresented as Lumivara UAT;
+- ADR-001 remains the accepted architecture direction unless a new owner decision is recorded;
+- synthetic prototype results are not represented as production-ready or integrated behavior.
 
 P2 closure does not authorize P3 implementation to invent policy. P3 may proceed only against approved rules; unresolved rules must remain explicit blockers or bounded implementation assumptions with owner approval.
