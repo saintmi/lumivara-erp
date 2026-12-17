@@ -26,3 +26,9 @@ jobs:
           node-version: "24"
       - name: Validate prototype structure and offline boundary
         run: python scripts/p2/validate_prototype.py
+      - name: Install browser test dependency
+        run: npm install --no-save --no-package-lock playwright@1.58.2
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Exercise six workflows in Chromium
+        run: node scripts/p2/e2e.mjs
