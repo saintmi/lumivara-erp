@@ -65,3 +65,15 @@ Keep the hybrid Desk-first approach as the default hypothesis. Use native Desk f
 ## 7. P1/P2 parallel execution boundary
 
 P1 remains an independent hard gate. P2 prototype work must not modify the P1 CI workflow, test harness or pinned dependencies while the current P1 run is active. No P2 prototype result can be used to declare P1 complete, and no P1 CI result alone can ratify the frontend architecture.
+
+
+## 8.1 Automated browser acceptance evidence
+
+[P2 CI run #11](https://github.com/saintmi/lumivara-erp/actions/runs/49952388127) completed PASS. Chromium exercised all six navigation destinations, FEFO row ordering and blocked-lot visibility, AR aging filters, the explicit non-submission Coretax export message, simulated action feedback, mobile viewport width and browser page errors. This is technical prototype QA on synthetic data. It does not constitute task-based approval by Lumivara process users or verify Digikes Supplier/PBF behavior.
+
+## 8.2 Remaining owner acceptance gate
+
+- [ ] Owner/process users review the six workflows and approve field names, states, role boundaries, exception handling and outputs.
+- [ ] Provide Digikes Supplier/PBF trial access or equivalent recordings for distributor-specific benchmark evidence.
+- [ ] Resolve every [V] item or explicitly defer it with an owner and target phase.
+- [ ] Confirm the hybrid Desk-first ADR-001 baseline.
