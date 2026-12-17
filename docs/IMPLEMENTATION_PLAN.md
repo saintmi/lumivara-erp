@@ -95,6 +95,7 @@ Current P1 technical evidence (2026-12-17): run #25 passed 1,132/1,132 upstream 
 
 | ID | Deliverable | Acceptance evidence |
 |---|---|---|
+| P4-00 | ERPNext↔Odoo posting boundary proof ([spec](P4_ERPNext_ODOO_POSTING_BOUNDARY.md)) | Tested no-duplicate-GL operational configuration, 24 integration scenarios, idempotent event contract and reconciled stock valuation/GRNI/COGS/AR/AP/tax |
 | P4-01 | Indonesian COA and accounting policy | Finance owner/practitioner-reviewed mapping |
 | P4-02 | Native ERPNext accounting fit-gap | Native/config/custom decisions; no duplicate GL |
 | P4-03 | AR/AP and payment workflows | Aging, allocation, advance, collection and payable scenarios |
@@ -109,6 +110,7 @@ Current P1 technical evidence (2026-12-17): run #25 passed 1,132/1,132 upstream 
 
 | ID | Deliverable | Acceptance evidence |
 |---|---|---|
+| P5-00 | Odoo edition/version/module/license verification | Clean candidate install; exact addon manifest/source and license inventory; required GL, AR/AP, bank, reports and tax workflows proven |
 | P5-01 | Official workflow/format registry | Each tax workflow has source, retrieval date, format, version, hash and manual steps |
 | P5-02 | Tax identity profile | Company/branch/customer identity fields; no unrelated core DocType mandatory regressions |
 | P5-03 | Tax rules and calculation snapshots | Effective-dated, versioned and reproducible; practitioner-reviewed golden cases |
