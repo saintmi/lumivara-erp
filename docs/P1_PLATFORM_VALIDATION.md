@@ -189,3 +189,16 @@ The update triggered [P1 run #25](https://github.com/saintmi/lumivara-erp/action
 ### 12.1 CI concurrency correction
 
 The workflow previously used a run-specific concurrency group, so every push launched a separate full ERPNext install and regression run. This caused redundant concurrent validation while the P1 harness was being refined. The group now keys on the Git ref, so a newer run on the same ref supersedes an older run. Runs already started under the former group remain separate and may finish independently. The latest workflow revision is run #33; its result is pending.
+
+
+## 13. Live status check — 2026-12-17 09:24 +08
+
+Observed directly from GitHub Actions run [#36 / 49948774998](https://github.com/saintmi/lumivara-erp/actions/runs/49948774998), job 153955201271:
+
+- Job status: **in_progress**; no conclusion is available yet.
+- Completed successfully: job setup, containers, repository checkout, Python 3.14, Node 24, system dependencies, MariaDB/Redis health, Bench CLI, pinned Frappe bench initialization, pinned ERPNext fetch, disposable-site creation and ERPNext installation, P1 smoke assertions, and installation of the ERPNext regression-test dependency.
+- Active step: the nine selected upstream ERPNext regression modules.
+- Not yet started: Lumivara-owned transaction/traceability tests and evidence artifact upload.
+- Therefore, neither the 1,132 upstream regression suite for this run nor the Lumivara-owned integration suite can be called PASS from run #36 at this observation point. Run #25 remains prior clean-core/Node 24 regression evidence only.
+
+The current Lumivara-owned test file contains **five** tests: P2P stock/GL, O2C stock/GL/payment, batch lineage plus expired-batch rejection, FEFO expiry ordering, and serial lineage. The earlier section describing four tests is historical and should not be used as the current count. Run #36 is the first recorded attempt for this five-test harness. Inspect each test result and artifact before P1 exit; fix and rerun any failure. Candidate pins remain unratified pending compatibility/upgrade review.
