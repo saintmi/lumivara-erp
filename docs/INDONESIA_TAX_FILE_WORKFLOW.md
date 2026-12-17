@@ -264,3 +264,40 @@ A direct read of the Odoo 19.0 addon source and its test suite establishes addit
 Relevant source: [account_move.py](https://github.com/odoo/odoo/blob/19.0/addons/l10n_id_efaktur_coretax/models/account_move.py), [account_move_line.py](https://github.com/odoo/odoo/blob/19.0/addons/l10n_id_efaktur_coretax/models/account_move_line.py), [efaktur_document.py](https://github.com/odoo/odoo/blob/19.0/addons/l10n_id_efaktur_coretax/models/efaktur_document.py), [Coretax tests](https://github.com/odoo/odoo/blob/19.0/addons/l10n_id_efaktur_coretax/tests/test_l10n_id_efaktur_coretax.py).
 
 **New explicit gap:** customer credit notes/returns, replacement/correction documents and input e-Faktur must remain P5 workflow gaps until a supported, current official route is mapped and tested. Do not work around this by modifying Odoo source or by exporting a customer invoice as a credit note.
+
+
+### 10.6 Odoo Community vs Enterprise — accounting feature and OCA alternative audit
+
+The official Odoo edition comparison and Odoo 19 documentation make an important distinction:
+
+- Odoo Community is the open-source core; Odoo Enterprise is the licensed edition.
+- The official edition comparison places **Comprehensive Accounting** — including General Ledger, bank statement reconciliation, analytic accounting, vendor-bill OCR, budgets, check writing, consolidation, localizations and reports — under Enterprise. The same comparison lists Invoicing separately.
+- Odoo 19's [Accounting and Invoicing documentation](https://www.odoo.com/documentation/19.0/applications/finance/accounting.html) explicitly distinguishes the standalone Invoicing app (invoices, payments and vendor bills) from the comprehensive Accounting app with reports, bank reconciliation, budgets, asset management and more.
+- Odoo's [bank synchronization documentation](https://www.odoo.com/documentation/19.0/applications/finance/accounting/bank/bank_synchronization.html) states that direct bank synchronization requires a valid Odoo Enterprise subscription. Manual statement import is a separate capability and can be evaluated with OCA modules.
+
+Official source: [Odoo Editions Comparison](https://www.odoo.com/page/editions).
+
+#### OCA Community candidate — source manifests inspected on branch 19.0
+
+A no-Odoo-license-cost candidate may be assembled from Odoo Community plus selected OCA modules. The following public source manifests were inspected directly:
+
+| Module | Version inspected | Manifest license | Role / boundary |
+|---|---:|---|---|
+| `account_reconcile_oca` | 19.0.1.2.3 | AGPL-3 | Community reconciliation workspace; depends on `account_statement_base` |
+| `account_financial_report` | 19.0.0.0.27 | AGPL-3 | General ledger, trial balance, aged partner, journal and VAT reports; depends on `account`, `date_range`, `report_xlsx` |
+| `account_statement_import_file` | 19.0.1.0.1 | LGPL-3 | Manual statement file import; manifest labels development status “Mature” |
+| `account_statement_import_sheet_file_xlsx` | 19.0.2.0.0 | AGPL-3 | XLSX statement import |
+| `account_asset_management` | 19.0.1.0.5 | AGPL-3 | Community asset-management alternative; depends on `account` and `report_xlsx_helper` |
+
+Source manifests: [OCA/account-reconcile](https://github.com/OCA/account-reconcile/tree/19.0), [OCA/account-financial-reporting](https://github.com/OCA/account-financial-reporting/tree/19.0), [OCA/bank-statement-import](https://github.com/OCA/bank-statement-import/tree/19.0), [OCA/account-financial-tools](https://github.com/OCA/account-financial-tools/tree/19.0).
+
+**Assessment:** this is a credible open-source candidate worth a disposable installation and fit-gap before paying for Enterprise. It is not yet a verified drop-in replacement for Odoo Enterprise Accounting. OCA modules have their own licenses (including AGPL-3); review each module's manifest and obligations, dependency chain, maintenance, security, install/migration behavior and upgrade compatibility. Confirm that the exact combination supplies all required ledgers, reports, bank import/reconciliation, assets, period locks, analytic dimensions, multi-company and Indonesia localization without conflicting overrides.
+
+#### P5 implementation choice
+
+1. If no-license-cost operation is a hard constraint, test **Odoo Community 19.0 + a curated OCA 19.0 accounting stack** first in a disposable environment. Record every addon/version/manifest license and run the Lumivara accounting golden test pack.
+2. In parallel, retain Odoo Enterprise as the commercial reference baseline so the capability gap and actual subscription value are measurable.
+3. Select only after comparing functional completeness, legal/license obligations, maintenance/security burden, Indonesian localization, upgrade risk and total operating cost.
+4. Do not label Community + OCA “full accounting ready” until all required P4/P5 tests and practitioner review pass.
+
+This finding materially changes the Odoo cost/edition fit-gap and is tracked in [P5 Issue #3](https://github.com/saintmi/lumivara-erp/issues/3).
