@@ -62,7 +62,7 @@ Permission implementation must be tested by role, company, branch, warehouse, do
 | P1-08 | Optional EIL audit | Source/fixtures/hooks/DocTypes/license/permissions/tests reviewed separately; no core CI coupling |
 | P1-09 | P1 exit report | All pass/fail/open items listed; candidate pins ratified or rejected by ADR |
 
-Current baseline evidence: P1 run #24 passed 1,132 upstream regression tests. This does not close P1-03 through P1-06 without explicit Lumivara-owned PoC assertions.
+Current P1 technical evidence (2026-12-17): run #25 passed 1,132/1,132 upstream regression tests across nine modules; run #38 passed clean install, smoke assertions and all five Lumivara-owned P2P/O2C, stock/GL, batch/expiry/FEFO and serial traceability tests. See the authoritative [P1 exit record in ROADMAP.md](../ROADMAP.md). These tests establish the pinned CI baseline, not the ERPNext↔Odoo posting boundary or P4/P5 accounting and tax acceptance.
 
 ### P2 — UX discovery and frontend prototype
 
