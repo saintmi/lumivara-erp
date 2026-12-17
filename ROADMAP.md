@@ -217,7 +217,7 @@ The normal push gate runs install, smoke and five Lumivara integration tests. Th
 
 **Live status (2026-12-17): AUTOMATED TECHNICAL BASELINE PASS; BUSINESS ACCEPTANCE OPEN.** The six-workflow prototype is committed at [prototypes/p2/index.html](prototypes/p2/index.html). Static validation and Chromium interaction [run #11](https://github.com/saintmi/lumivara-erp/actions/runs/49952388127) both passed. Chromium exercised all six view destinations, FEFO ordering and blocked-lot visibility, AR aging filters, explicit Coretax non-submission feedback, action feedback, mobile width and zero browser page errors.
 
-The owner walkthrough and decision register are prepared in [P2 Business Acceptance Pack](docs/P2_BUSINESS_ACCEPTANCE.md). Complete it with process users; do not mark the business gate closed by inference.
+The business acceptance pack is a **post-readiness trial/UAT instrument**, not a prerequisite interview. Final validation occurs only after the application is usable end-to-end and the administrator can perform real trial tasks. Until then, record assumptions and technical evidence without claiming business acceptance.
 
 ADR-001 accepts **Hybrid Desk-first** as the technical architecture baseline: ERPNext/Frappe remains the system of record; native Desk is used for standard records and administration; custom Frappe pages are reserved for high-frequency/domain-specific consoles. A separate SPA is not authorized by current evidence.
 
@@ -227,11 +227,12 @@ ADR-001 accepts **Hybrid Desk-first** as the technical architecture baseline: ER
 - [x] Static validator and Chromium interaction checks.
 - [x] Fix and verify action feedback, toast feedback and mobile overflow defects.
 - [x] Record ADR-001 Hybrid Desk-first technical baseline.
-- [ ] Owner/process users review fields, states, roles, exceptions, outputs and six workflow prototypes.
-- [ ] Walk through the seven existing Digikes screenshots with the owner's direct-use administrator; record confirmed workflows, role knowledge and evidence references.
-- [ ] Review the six Lumivara workflow prototypes with the administrator/process owner; record decisions, corrections and unresolved rules.
-- [ ] Keep only genuinely unobserved Supplier/PBF-specific rules as targeted [I]/[V] gaps with owner and phase disposition; do not require new Supplier/PBF access to validate shared UX and captured Apotek-side patterns.
-- **Technical baseline: PASS. Business phase exit: OPEN pending administrator/process-user walkthrough and recorded owner decisions.** Synthetic-data CI does not assert live ERPNext integration or business correctness. No P3 implementation may silently convert [I]/[V] design proposals into approved business rules.
+- [x] Record seven existing Digikes screenshots as primary in-app evidence with an explicit Apotek THT scope boundary; retain administrator first-hand knowledge as a second primary research source.
+- [x] Separate directly observed UI patterns from inferred Lumivara proposals and genuinely unobserved Supplier/PBF-specific details.
+- [ ] Build and technically verify the real six-workflow application against this design baseline; keep unresolved policy assumptions explicit and configurable where safe.
+- [ ] Prepare a task-based administrator trial/UAT pack with realistic test data, expected outcomes, role checks and evidence capture.
+- [ ] After the application is ready for practical use, have the administrator perform the trial and record Accept / Accept with conditions / Reject for each workflow, defects and retest evidence.
+- **Technical prototype baseline: PASS. Final business acceptance: DEFERRED UNTIL APPLICATION-READY ADMINISTRATOR TRIAL.** No walkthrough of screenshots or synthetic prototype is a substitute for this final trial. No [I]/[V] proposal may be represented as approved business policy before the trial or an explicit owner decision.
 
 ### P3 — Core distribution and inventory
 - [ ] Configure master data, CRM, customer/supplier/principal, price lists and customer-specific pricing.
