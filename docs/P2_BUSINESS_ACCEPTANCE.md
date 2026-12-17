@@ -163,6 +163,8 @@ Record each decision using this schema:
 
 ## 5. Digikes evidence already available and how to use it
 
+The implementation evidence mapping is maintained in [P2 Evidence-to-Workflow Matrix](P2_EVIDENCE_TO_WORKFLOW_MATRIX.md). Use it to keep screenshot observations, administrator-informed knowledge, Lumivara proposals and unverified requirements distinct.
+
 The seven owner-provided screenshots from 2026-12-16 are direct in-app evidence from the Apotek THT account. The owner has also clarified that their administrator is a direct Digikes user. Treat the screenshots and that administrator's first-hand operational knowledge as valid primary research inputs; do not ask the owner to resend the screenshots or dismiss them because the account label is Apotek THT.
 
 The screenshots directly establish the captured shared application shell, navigation, product list, cashier/sales console and purchase-invoice entry patterns, including supplier, PO reference, tax type, receiving warehouse, expiry/batch-related item fields, discounts, other charges, notes and invoice upload/read action. They are not evidence for screens or rules that were not captured.
@@ -208,4 +210,4 @@ P2 business acceptance may be closed only after the application-readiness gate a
 - ADR-001 remains the accepted architecture direction unless a new owner decision is recorded;
 - synthetic prototype results are not represented as production-ready or integrated behavior.
 
-P2 closure does not authorize P3 implementation to invent policy. P3 may proceed only against approved rules; unresolved rules must remain explicit blockers or bounded implementation assumptions with owner approval.
+P3 implementation may proceed after the P2 technical/design baseline passes; it must not invent policy. Unresolved rules must remain explicit blockers for the affected behavior or bounded, non-safety-critical implementation assumptions with owner approval. Final P2 business acceptance is recorded only after the application-ready administrator trial.
