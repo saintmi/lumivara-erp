@@ -337,7 +337,7 @@ The 90% target is evaluated as workflow-quality similarity, not visual cloning:
 | [UX_FRONTEND_SPEC.md](docs/UX_FRONTEND_SPEC.md) | UX principles, shell, frontend architecture, design tokens, page templates and interaction rules | UX specification; must align with P2/P7 gates |
 | [SCREEN_INVENTORY.md](docs/SCREEN_INVENTORY.md) | Evidence-based reference screen inventory | UX evidence only |
 | [IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Detailed build tickets, role matrix and test execution plan | Execution detail; subordinate to this roadmap |
-| [INDONESIA_TAX_FILE_WORKFLOW.md](docs/INDONESIA_TAX_FILE_WORKFLOW.md) | Official-template registry, Excel validation/export, manual Coretax handoff and audit workflow | P5 tax specification; requires official template fixtures and practitioner review |
+| [INDONESIA_TAX_FILE_WORKFLOW.md](docs/INDONESIA_TAX_FILE_WORKFLOW.md) | Workflow-specific XML/Excel/converter registry, validation/export, manual Coretax handoff and audit workflow | P5 tax specification; requires official DJP schemas/templates and practitioner review |\n| [FINANCE_ACCOUNTING_FIT_GAP.md](docs/FINANCE_ACCOUNTING_FIT_GAP.md) | ERPNext native accounting ownership, Indonesian accounting policy gaps and 20 golden accounting scenarios | P4 verification plan; native GL remains system of record |\n| [ADR-007](docs/adr/ADR-007-erpnext-accounting-lumivara-finance-tax.md) | Owner-confirmed decision: ERPNext native GL plus Lumivara-owned Finance & Tax; no Odoo runtime or second ledger | Accepted architecture decision |
 | ADR files (planned) | Decision context and alternatives | A decision is active only when referenced/ratified here |
 
 **Document maintenance rule:** when scope, phase, version, frontend architecture, tax approach or acceptance criteria change, update this roadmap first or in the same reviewed change as the supporting document. Never leave contradictory phase labels or “selected” decisions in companion docs.
@@ -414,3 +414,32 @@ Coretax exchange is file-based, but Excel is not a universal upload format. Dete
 - This PASS validates the tested disposable CI environment and listed regression modules only. It does not ratify every candidate version, prove every business flow, prove EIL compatibility, prove Indonesian tax compliance, or authorize production.
 - EIL is intentionally absent from the clean-core regression path. Its independent diagnostic findings remain separate and must be retained as non-gating evidence until reviewed.
 - Next active work: detailed native accounting fit-gap and EIL source isolation audit; no Odoo installation or dual-ledger implementation.
+
+
+### 13.7 EIL source audit — initial evidence (2026-12-17)
+
+Repository and exact inspected commit: agile-technica/erpnext-indonesia-localization @ 4c5273d14370920f3517fa75780fa497a0787c02. This is an initial source review, not a full audit.
+
+Verified findings:
+- The app manifest/hooks declares AGPL-3.0.
+- The fixture erpnext_indonesia_localization/fixtures/custom_field.json defines Custom Field Branch.branchs_nitku with reqd=1. This is consistent with the CI regression failure when standard ERPNext Branch fixtures omit the tax-only NITKU value.
+- hooks.py registers Sales Invoice before_cancel, before_save and validate handlers; client scripts are attached to Sales Invoice, Customer, Item and Company; after_install invokes EIL setup.
+- The Coretax XML Exporter selects submitted Sales Invoices and maps company/customer identity, transaction code, item/UOM references, tax bases, VAT and luxury tax into XML.
+- The Coretax Importer reads an XLSX result file and writes invoice tax date, tax number and status to Sales Invoice.
+- The importer performs per-row processing and only then rolls back if any row errors are collected; this requires transaction-safety and partial-write tests. It also updates core Sales Invoice fields directly, so permissions, audit and duplicate/idempotency behavior require review.
+- The exporter sets XML-generated/exporter references on source Sales Invoices during mapping; cancellation/unlink behavior and retry/re-generation semantics require review.
+- The app's setup, fixtures and hooks modify multiple standard DocTypes, so install/uninstall and upgrade effects must be audited before any reuse.
+
+Disposition:
+- EIL remains optional reference code only; it is not a runtime requirement and must remain absent from clean-core CI.
+- Do not copy EIL wholesale. Reimplement only requirements supported by current official DJP documentation and Lumivara-owned golden fixtures.
+- Preserve AGPL obligations if any EIL-derived code is ever adapted; do not assume it can be relicensed as proprietary.
+- The earlier EIL test-runner module-pollution issue remains a separate test-isolation blocker for the upstream EIL suite; do not let it contaminate ERPNext core regression discovery.
+
+### 13.8 Next execution focus
+
+1. P1: inspect and document the exact test module coverage in the run #24 evidence artifact; add missing native accounting smoke/regression cases if the current suite does not cover them.
+2. P1: finish core transaction proof for batch/serial receipt, delivery, payment and GL posting, and record remaining untested behavior. Do not mark P1 complete solely because run #24 is green.
+3. P2: continue workflow discovery and the six required UX prototypes after P1's exact platform boundary is recorded; no production deployment.
+4. P4/P5 preparation: use FINANCE_ACCOUNTING_FIT_GAP.md and INDONESIA_TAX_FILE_WORKFLOW.md as detailed test plans; do not implement tax calculations against guessed rules or file structures.
+5. Update ARCHITECTURE.md, ERPNext_FIT_GAP.md, README.md and ADR-007 as synchronized documents; complete supporting document audit and confirm no stale EIL-as-dependency or Excel-only language remains.
