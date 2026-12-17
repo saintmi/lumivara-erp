@@ -8,7 +8,7 @@ Related: [ARCHITECTURE.md](ARCHITECTURE.md) · [ERPNext_FIT_GAP.md](ERPNext_FIT_
 ## 1. Execution rules
 
 1. Follow the authoritative phase sequence P0–P7 in ROADMAP.md. This document decomposes work; it cannot change scope or phase gates.
-2. Keep ERPNext native Accounting/GL as the single ledger. No Odoo runtime or parallel AR/AP.
+2. Keep ERPNext as the operational ERP and Odoo as the sole accounting/tax ledger. No parallel GL/AR/AP; implement the ERPNext↔Odoo integration only after the posting boundary is proven.
 3. Implement Lumivara behavior in a separately versioned Lumivara Frappe app. Keep upstream Frappe/ERPNext close to upstream.
 4. EIL is optional audit/reference material, never a platform dependency. Reuse only after source/license/security/behavior review.
 5. Coretax exchange is file-based and workflow-specific (XML, official Excel/converter or other documented format); no DJP API or automated browser upload.
