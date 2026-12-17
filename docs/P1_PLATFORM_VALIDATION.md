@@ -17,7 +17,7 @@ P1 exit requires:
 3. ERPNext installs and migrates without optional localization apps.
 4. Baseline ERPNext master/transaction DocTypes exist.
 5. Representative procure-to-pay and order-to-cash transactions are created and submitted with stock and GL effects verified.
-6. Batch and serial behavior is demonstrated, including negative tests for invalid stock states.
+6. Batch and serial behavior is demonstrated, including native expired-batch rejection. Custom quarantine/quality-hold/recalled-stock enforcement is a P3 deliverable, not a P1 prerequisite.
 7. Compatibility, open risks and all failed tests are recorded.
 
 ## 2. Current candidate pin set (not yet ratified)
@@ -102,9 +102,9 @@ The EIL repository's recent CodeQL workflow run on the pinned commit succeeded, 
 
 Test source: [scripts/p1/test_lumivara_p1_transactions.py](../scripts/p1/test_lumivara_p1_transactions.py). The CI workflow copies this Lumivara-owned test module into the disposable ERPNext test namespace at runtime, then executes it separately from upstream tests. No upstream ERPNext source is committed or forked.
 
-Four tests are defined: (1) procure-to-pay Purchase Order → Purchase Receipt → Purchase Invoice with source-document links, Stock Ledger quantity and balanced GL assertions; (2) order-to-cash stock issue → Sales Order → Delivery Note → Sales Invoice → Payment Entry, including source-document links, balanced GL and zero invoice outstanding; (3) batch identity preserved from receipt to delivery, expired batch rejected, and expiry-based batch ordering checked; (4) serial identity preserved from receipt to delivery and warehouse state updated after dispatch.
+Five tests are defined: (1) procure-to-pay Purchase Order → Purchase Receipt → Purchase Invoice with source-document links, Stock Ledger quantity and balanced GL assertions; (2) order-to-cash stock issue → Sales Order → Delivery Note → Sales Invoice → Payment Entry, including source-document links, balanced GL and zero invoice outstanding; (3) batch identity preserved from receipt to delivery and expired batch rejected; (4) expiry-based FEFO batch ordering; (5) serial identity preserved from receipt to delivery and warehouse state updated after dispatch.
 
-Latest workflow attempt: [run #36 / 49948774998](https://github.com/saintmi/lumivara-erp/actions/runs/49948774998). The test source and workflow integration are committed, but no result is claimed until the test step completes and the artifact/log is reviewed.
+Latest workflow attempt: [run #36 / 49948774998](https://github.com/saintmi/lumivara-erp/actions/runs/49948774998) is spending excessive time repeating the nine upstream modules already proven in run #25. The workflow is being adjusted so push CI runs the Lumivara-owned five-test integration proof while the full upstream suite remains manually selectable through workflow_dispatch. This preserves the verified run #25 baseline and avoids repeatedly paying the full regression runtime.
 
 ## 7. Remaining P1 execution work
 
@@ -166,7 +166,7 @@ The artifact was downloaded and inspected, not merely inferred from the green ba
 ### Remaining P1 work — do not overstate the result
 
 1. Add explicit Lumivara-owned disposable-site scenario scripts that create representative procurement and sales documents and assert resulting GL Entry balances, stock ledger/value effects and document links. Upstream regression tests are broad but are not a substitute for this PoC.
-2. Add batch/serial end-to-end traceability and negative tests proving expired/quarantined/blocked stock cannot be allocated through normal workflows. FEFO auto-allocation itself is a P3 feature unless P1 is only validating the native baseline.
+2. Add batch/serial end-to-end traceability, native expired-batch rejection and native expiry-based FEFO ordering. Custom quarantine/quality-hold/recalled-stock enforcement and role-controlled overrides are P3 deliverables.
 3. Record exact candidate tags/SHAs and compatibility matrix; test migrations on a clean disposable site and assess patch upgrade behavior before pin ratification.
 4. Keep P1 green with EIL absent. EIL's optional adapter review remains separate and must never reintroduce its mandatory Branch NITKU behavior into core flows.
 5. The previous Node 20 action-runtime warning was addressed by upgrading checkout to v7.0.1, setup-python to v7.1.0, setup-node to v7.2.0 and upload-artifact to v7.0.2; all four action manifests declare node24. Revalidation is P1 run #25 (49946091341), currently in progress at the time of this update.
