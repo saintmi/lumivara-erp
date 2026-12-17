@@ -7,12 +7,12 @@ Related: [ERPNext Fit-Gap](ERPNext_FIT_GAP.md) · [Indonesia Tax File Workflow](
 
 ## 1. Decision and scope
 
-ERPNext native Accounting is the single accounting engine and General Ledger system of record. Lumivara will not deploy Odoo as a second ERP/accounting platform and will not create a parallel AR/AP or GL.
+Odoo is the selected sole accounting engine and General Ledger/AR/AP system of record. ERPNext remains the operational ERP and source of commercial/inventory events. No parallel live GL or AR/AP ledger is permitted.
 
 The purpose of this document is to distinguish:
-- Capabilities already present in ERPNext and to be configured.
-- Indonesian accounting policies that require setup and practitioner approval.
-- Lumivara-specific workflow, controls, reports and UX that require custom extensions.
+- Odoo accounting capabilities and Indonesian localization that must be verified and configured.
+- Operational source documents/events in ERPNext that must map to Odoo accounting records.
+- Lumivara-specific integration, controls, reports, reconciliation and UX that require custom extensions.
 - Unverified accounting/tax scenarios that must remain blocked from production until tested.
 
 This is a fit-gap and test plan, not an assertion that every Indonesian statutory accounting or tax requirement is already satisfied by ERPNext.
@@ -23,28 +23,26 @@ This is a fit-gap and test plan, not an assertion that every Indonesian statutor
 |---|---|---|
 | Customer/supplier/item and commercial source documents | ERPNext | Configure master data, optional tax profiles and validation |
 | Sales/purchase invoices and credit/debit notes | ERPNext | Configure workflow, account/tax templates and audit controls |
-| General Ledger and journal entries | ERPNext native Accounts | Preserve native posting engine; add policy configuration and reports only |
-| AR/AP and payment allocation | ERPNext native Accounts | Aging, collection/payable queues, controls and reconciliation |
-| Bank/cash and bank reconciliation | ERPNext native Accounts | Bank-specific import mappings and exception UX |
-| Stock valuation and landed cost | ERPNext Stock/Accounts | Validate accounting integration and close reconciliation |
-| Fixed assets/depreciation | ERPNext Assets/Accounts | Asset categories, useful-life/depreciation policy and reports |
-| Indonesian tax calculation/register | Lumivara Finance & Tax extension | Effective-dated rules, tax snapshots, tax registers, validation and reconciliation |
-| Coretax exchange | Lumivara file adapters + authorized human operator | Format registry, XML/XLSX validation, export evidence, result import and manual handoff |
+| General Ledger and journal entries | Odoo Accounting | Sole GL; posting rules, journals, periods and audit controls |
+| AR/AP and payment allocation | Odoo Accounting | Sole party ledgers, aging, collections/payables and allocation |
+| Bank/cash and bank reconciliation | Odoo Accounting | Bank import, matching, exceptions and reconciliation |
+| Operational stock quantity/batch/serial | ERPNext Stock | Operational stock source; accounting valuation feed to Odoo must be defined and reconciled |
+| Stock valuation and landed cost accounting | Odoo Accounting, fed by ERPNext operational events | One valuation/posting policy; no duplicate ERPNext live GL |
+| Fixed assets/depreciation | Odoo Accounting | Asset categories, useful-life/depreciation policy and reports |
+| Indonesian tax calculation/register | Odoo Accounting + verified Indonesian localization | Tax rules, tax records, statutory reporting and reconciliation; verify actual coverage |
+| Coretax exchange | Odoo-supported workflow or controlled Lumivara adapter + authorized human operator | Exact workflow format, validation, export evidence and manual portal handoff |
 
-No second ledger is permitted. Any cached dashboard values must be read-only, traceable to ERPNext and reconciled.
+Odoo is the only live ledger. ERPNext operational documents and stock events feed Odoo through idempotent integration; all cross-system balances and posting batches must reconcile. ERPNext GL must not be used as a second production ledger.
 
 ## 3. Native capability baseline to verify
 
-ERPNext provides candidate native capabilities for:
-- Chart of Accounts, double-entry GL and GL Entry.
-- Sales Invoice, Purchase Invoice and tax/charge templates.
-- AR/AP, party ledgers, aging and payment allocation.
-- Payment Entry, advances, bank accounts and bank reconciliation.
-- Journal Entry and Period Closing Voucher.
-- Fixed Asset, depreciation schedule and asset repair.
-- Cost Center, Accounting Dimension, Project and Budget.
-- Stock valuation, landed cost and stock/accounting integration.
-- Financial statements and report templates.
+Odoo provides candidate accounting capabilities to verify for:
+- Chart of Accounts, double-entry GL, journals and period controls.
+- Customer/vendor invoices, credit notes, payment matching and party ledgers.
+- AR/AP aging, advances, bank accounts and reconciliation.
+- Fixed assets, depreciation, analytic dimensions and budgets.
+- Financial statements, tax reports and statutory outputs supported by selected localization.
+- Stock valuation/landed-cost accounting only if fed from ERPNext through an explicitly reconciled integration design.
 
 P1 run #24 (49913521653) verifies a clean ERPNext installation and nine upstream regression modules: Purchase Order 114, Purchase Receipt 246, Batch 38, Serial No 13, Sales Order 153, Delivery Note 165, Purchase Invoice 140, Sales Invoice 177 and Payment Entry 86 — **1,132 tests passed**. This is strong upstream regression evidence for common accounting-producing transaction paths, but it does **not** fully validate Lumivara's Indonesian accounting policy scenarios below. The detailed accounting acceptance gate belongs to P4.
 
@@ -112,13 +110,15 @@ Do not replace native ERPNext Account, GL Entry, Sales Invoice, Purchase Invoice
 ## 7. Acceptance gates
 
 P4 cannot pass until:
+- Odoo edition/version and required accounting/localization modules are selected with license/security review.
 - Chart of Accounts and accounting policy are reviewed by the finance owner/practitioner.
+- ERPNext operational invoice/stock events map to Odoo without duplicate GL postings; retries, corrections, cancellations and replay are idempotent.
 - Golden scenarios ACC-001 through ACC-020 have automated or reproducible test evidence.
 - Every GL voucher balances and source documents trace through to GL entries.
 - AR/AP aging reconciles to party ledgers and control accounts.
 - Stock valuation reconciles to inventory GL accounts.
 - Bank reconciliation handles matched, unmatched, duplicate and reversal cases.
-- Tax registers reconcile to GL accounts with differences explained.
+- Odoo tax registers reconcile to Odoo GL accounts with differences explained.
 - Branch, cost center and project dimensions are consistent.
 - Permissions, cancellation/amendment and period-close controls pass.
 - Financial statements and management reports are reviewed against expected examples.
@@ -126,7 +126,7 @@ P4 cannot pass until:
 ## 8. Explicit non-goals
 
 - Building a new double-entry accounting engine.
-- Deploying Odoo or another ERP as a parallel ledger.
+- Running ERPNext and Odoo as parallel live ledgers.
 - Duplicating AR/AP subledgers.
 - Treating generic ERPNext tax withholding configuration as proof of Indonesian tax compliance.
 - Hard-coding tax rates or accounting policy without effective dates and authoritative review.
@@ -135,4 +135,4 @@ P4 cannot pass until:
 
 ## 9. P1 evidence boundary
 
-The 1,132 passing upstream tests are platform regression evidence, not a substitute for Lumivara's own golden scenarios. In particular, run #24 does not prove the correctness of Lumivara's chart of accounts, branch accounting policy, tax mapping, official Coretax output, tax period close, all landed-cost allocation choices, all stock valuation methods, or production migration/restore. Keep these as explicit P4/P5/P7 gates.
+The 1,132 passing upstream ERPNext tests are operational-platform regression evidence, not accounting acceptance for the Odoo design. They do not prove ERPNext-to-Odoo integration, Odoo localization, chart of accounts, tax mapping, official Coretax output, stock valuation transfer, tax-period close or production migration/restore. Keep these as explicit P4/P5/P7 gates.
