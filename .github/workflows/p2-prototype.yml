@@ -1,0 +1,28 @@
+name: P2 — UX prototype validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - "prototypes/p2/**"
+      - "scripts/p2/**"
+      - ".github/workflows/p2-prototype.yml"
+  pull_request:
+    paths:
+      - "prototypes/p2/**"
+      - "scripts/p2/**"
+      - ".github/workflows/p2-prototype.yml"
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "24"
+      - name: Validate prototype structure and offline boundary
+        run: python scripts/p2/validate_prototype.py
