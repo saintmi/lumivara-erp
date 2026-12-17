@@ -1,6 +1,6 @@
 # Lumivara ERP — Architecture
 
-Last updated: 2026-12-16 · Status: Architecture proposal; platform ratification at P1 and frontend ratification at P2 · Maintainer: solution architecture
+Last updated: 2026-12-17 · Status: Architecture proposal; platform ratification at P1 and frontend ratification at P2 · Maintainer: solution architecture
 
 Companion documents: [ROADMAP.md](../ROADMAP.md) (authoritative project control) · [ERPNext_FIT_GAP.md](ERPNext_FIT_GAP.md) · [UX_FRONTEND_SPEC.md](UX_FRONTEND_SPEC.md) · [SCREEN_INVENTORY.md](SCREEN_INVENTORY.md) · [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 
@@ -14,34 +14,43 @@ Lumivara ERP is the ERP for an Indonesian distributor of medical equipment (seri
 
 1. keep Frappe/ERPNext core as close to upstream as possible (no forks unless a blocker exists);
 2. put all Lumivara-specific behavior in a separate custom Frappe app;
-3. treat Indonesian tax localization as a separately versioned, pinned dependency;
+3. keep ERPNext native Accounting/GL as the sole accounting engine and build Indonesian finance/tax extensions in Lumivara-owned code; EIL is optional reference material, never a mandatory dependency;
 4. be maintainable and upgradeable (pinned versions, CI against pinned tags, documented extension points only);
 5. make tax and accounting behavior explicit, testable and auditable (no unsupported compliance claims).
 
 Full requirement-by-capability mapping with evidence is in the fit-gap document; this document states the architecture that the fit-gap implies.
 
-## 2. Platform decision and version pinning (ADR-000)
+## 2. Platform, accounting and tax decisions
 
-**Preferred candidate (not yet ratified):** Frappe Framework + ERPNext, version-16 line, with the ERPNext Indonesia Localization (EIL) app by Agile Technica as the leading Indonesian tax-localization candidate. P1 must prove installability, compatibility and core workflows; P5 must prove tax behavior. ROADMAP.md governs phase and decision status.
+**Platform:** Frappe Framework + ERPNext v16 line remains the selected candidate, subject to the P1 compatibility evidence and exact version ratification. Do not claim production readiness from a successful CI run alone.
 
-Pin policy: exact tags, recorded here and in `sites/apps.txt` / `pyproject` constraints at the P0 exit gate; bumps only through a reviewed compatibility change.
+**Accounting decision (owner-confirmed 2026-12-17):** ERPNext native Accounting is the sole accounting engine and General Ledger system of record. Lumivara will not introduce Odoo as a runtime dependency, second ERP, second GL, or parallel AR/AP ledger. Odoo may be used as a UX/process research reference only. Any future reconsideration requires a new owner-approved ADR supported by a quantified fit-gap.
 
-| Component | Repository | Candidate version (re-verify at P1) | Evidence |
+ERPNext native capabilities to configure and expose before custom development: double-entry GL, AR/AP, Payment Entry, bank reconciliation, fixed assets/depreciation, accounting dimensions/cost centers, budgets, period closing, stock valuation and financial statements. P4 must validate these with Lumivara-specific golden scenarios; do not reimplement capabilities that pass.
+
+**Indonesia Finance & Tax:** a Lumivara-owned Frappe app will provide Indonesian accounting-policy configuration, tax identities, effective-dated tax rules, tax registers/subledgers, validation, Coretax file adapters, tax-period operations, tax-to-GL reconciliation and audit evidence. Tax-specific metadata must not impose new mandatory fields on unrelated ERPNext core workflows. Tax calculations and tax reporting are distinct projections of business events; tax adjustments must not silently rewrite GL postings.
+
+**EIL policy:** ERPNext Indonesia Localization (EIL) is optional source/reference material only. It is not a platform dependency and must not be installed in clean-core CI. Before reusing any code, audit repository provenance, exact tag/commit, license obligations, Python dependencies, hooks, DocType/custom-field changes, permission behavior, migration/uninstall behavior, XML mapping, import behavior and tests. The observed Branch field requirement (branchs_nitku) that broke a standard Purchase Invoice regression is evidence of core workflow coupling and must be isolated or redesigned before any reuse.
+
+**Coretax exchange:** file-based, with a workflow-specific official format. XML is used where the current DJP/Coretax process defines an XML import schema; Excel workbooks and/or DJP converter-generated XML are used where the official procedure prescribes them. Do not treat Excel as a universal upload format. For each supported workflow, record official source, retrieval date, effective period, schema/template version, checksum, fixtures and exact manual steps. An authorized user performs final import/upload, validation, signing and submission as required in Coretax. Lumivara records only evidence-backed status. No DJP/Coretax API, automated browser upload or credential storage is in scope.
+
+**Version policy:** exact tags/commits and runtime versions must be re-verified from official upstream sources and locked in CI/deployment manifests. Candidate version claims below are not ratified merely by this architecture document. Pin changes only through a reviewed compatibility change and regression evidence.
+
+| Component | Repository | Policy | Evidence gate |
 |---|---|---|---|
-| Frappe Framework | `frappe/frappe` | **v16.66.0** (2026-12-15), `version-16` branch | Latest v16 release; actively patched weekly |
-| ERPNext | `frappe/erpnext` | **v16.63.0** (2026-12-09), `version-16` branch | Latest release; v16 is the current stable major line |
-| Indonesia localization | `agile-technica/erpnext-indonesia-localization` | **v1.4.1** (2026-06-19) | `pyproject.toml` declares `frappe = ">=14.0.0,<17.0.0"`; release v1.3.0 (2026-02-06) states "Updated to be compatible with Frappe v16" |
-| Deployment base | `frappe/frappe_docker` | version-16-compatible compose/pwd images, tag pinned at adoption | Reproducible environment |
-| Runtime | Python | ≥ 3.10 (EIL requirement) | EIL `pyproject.toml` |
-| Database / cache | MariaDB + Redis | Versions per `frappe_docker` defaults for v16, pinned in compose file | Deployment baseline |
+| Frappe Framework | frappe/frappe | Exact v16-compatible tag/commit | P1 install, migration and test |
+| ERPNext | frappe/erpnext | Exact v16-compatible tag/commit | P1 install and regression |
+| Lumivara app | Lumivara-owned repository | Independently versioned | Unit, integration, permission and upgrade tests |
+| EIL | agile-technica/erpnext-indonesia-localization | Optional audit/reference only | No dependency until full source/license/behavior review |
+| Deployment base | frappe/frappe_docker | Exact compatible image tags | Reproducible staging build |
+| Runtime/database/cache | Python, Node, MariaDB, Redis | Exact versions from pinned Frappe stack | CI and restore rehearsal |
 
 Rationale:
+- ERPNext already provides a mature accounting engine. The unresolved work is Indonesia-specific policy, tax workflows, file exchange, reconciliation and user experience.
+- A second ERP/ledger would duplicate transaction lifecycles and require cross-system reconciliation for invoices, payments, balances, closing and tax.
+- Keeping a single platform reduces operational dependency, hosting complexity and upgrade surfaces while preserving an upgradeable upstream boundary.
 
-- v16 is the current stable major line and is receiving weekly patch releases (v16.63 → v16.66 within one week of Dec 2026). Frappe supports the two most recent majors, so v16 gives the longest security runway. v15 remains a fallback if a P1 spike finds a hard incompatibility, but nothing in the evidence requires it.
-- v16 adds features Lumivara depends on or benefits from: **Serial and Batch Traceability report** (backward/forward tracing — recall support), **Financial Report Templates** (Indonesian-format statements without core changes), **Purchase Expense Booking**, automatic closing stock posting, consolidated trial balance.
-- EIL is the only actively maintained ERPNext Indonesia tax localization observed: it ships Coretax XML export (e-Faktur from Sales Invoice), VAT-output import back into ERPNext (approval numbers/verification status), NITKU/NPWP/NIK fields, Coretax reference master data (transaction codes, barang/jasa, unit, facility stamp, country), temporary-rate handling for the 12% PPN regime, and purchase-invoice tax fields (added v1.4.0, June 2026).
-
-**Not selected / not assumed:** direct DJP Coretax API integration. EIL's documented mechanism is XML file generation + manual upload to Coretax, and Excel import back (see §9). No Coretax submission-success claim is made anywhere in Lumivara documentation or code.
+---
 
 ## 3. Repository and supply-chain layout
 
@@ -52,7 +61,7 @@ Multi-repository layout (the control plane stays separate from code):
 | `saintmi/lumivara-erp` (this repo) | Project control plane: ROADMAP, docs/ (architecture, fit-gap, UX spec, screen inventory, implementation plan), ADRs, deployment configs (compose files, env templates), integration-test scenarios, migration/rehearsal scripts | No ERPNext source code committed. Docs are authoritative. |
 | `saintmi/lumivara` (to be created, P0) | Custom Frappe app `lumivara` — all Lumivara DocTypes, hooks, workspaces, themes, custom pages | Own repo, own versioning; depends on pinned frappe/erpnext/EIL |
 | `frappe/frappe`, `frappe/erpnext` | Upstream, consumed as pinned dependencies | No forks. No source copies. If a fork ever becomes necessary, preserve remotes and license notices and record an ADR first. |
-| `agile-technica/erpnext-indonesia-localization` | Pinned dependency (tag v1.4.1 or later tested release) | Changes here stay upstream; local patches prohibited; bugs reported upstream |
+| `agile-technica/erpnext-indonesia-localization` | Optional source/reference for audit only | Not installed in clean-core CI or required at runtime; reuse only after license, provenance, hook, DocType and behavior review |
 | `frappe/frappe_docker` | Deployment scaffolding | Pinned image tags; compose variants per environment |
 
 Licensing (verified against the source manifests and the pinned EIL LICENSE): Frappe Framework is MIT; ERPNext is GPL-3.0; EIL is AGPL-3.0. Do not describe the stack as having one uniform license. The Lumivara custom app's license and distribution model must be reviewed for compatibility with both ERPNext GPL-3.0 and EIL AGPL-3.0, including the AGPL network-use/source-offer implications where applicable. Preserve all notices and record exact dependency commits, license texts and obligations in the P0 license register. Obtain qualified legal review before external distribution or hosted commercial operation.
@@ -71,7 +80,7 @@ flowchart LR
         W[Web + workers + scheduler]
         subgraph Apps["Installed apps"]
             ERP["ERPNext v16 (Selling, Buying, Stock, Accounts, CRM, Assets, Support/Maintenance, Quality, Projects, Workflow)"]
-            EIL["erpnext_indonesia_localization v1.4.x<br/>(Coretax XML export, VAT import, NITKU fields)"]
+            TAX["Lumivara Finance & Tax<br/>(Finance Policy, Tax Engine, XML/XLSX adapters)"]
             LV["lumivara (custom app)<br/>equipment, distribution, tax-ops, UX shell"]
         end
         DB[(MariaDB)]
@@ -124,7 +133,7 @@ lumivara/
 │   ├── doctype/                 #   Customer Qualification (licenses/SIA/IPTK), Stock Hold,
 │   │                            #   Item Registration (izin edar/AKL-AKD/NIE)
 │   └── report/                  #   FEFO availability, credit-limit exposure, license-expiry watch
-├── indonesia_tax_ops/           # module: tax workspace over EIL
+├── indonesia_finance_tax/        # module: Lumivara-owned finance policy, tax engine and Coretax file workflows
 │   ├── report/                  #   PPN in/out reconciliation, PPh withholding register,
 │   │                            #   faktur status dashboard data
 │   └── page/                    #   tax ops console (custom page, not a DocType)
@@ -145,10 +154,10 @@ Ownership matrix — where each concern lives:
 | Serial/batch/expiry ledgers, stock valuation, stock reconciliation | ERPNext core (Stock + Serial and Batch Bundle) | Configure; FEFO picking added by custom app |
 | Sales/buying transaction chains, workflows, permissions | ERPNext core + Frappe Workflow | Custom fields/validations via lumivara |
 | Maintenance visits, maintenance schedules, warranty claims, installation notes | ERPNext core (Maintenance/Support modules) | Extended by lumivara equipment module |
-| Coretax XML generation, VAT-output import, NITKU/transaction-code fields | EIL (pinned) | Lumivara adds workspace UX and reconciliation reports, does not duplicate generation |
-| PPN temporary-rate (12% on 11/12 DPP), transaction codes, reference master data | EIL configuration | Per EIL README setup tables |
+| Finance Policy, Tax Engine, tax registers, Coretax file adapters and reconciliation | Lumivara-owned app | Reuse native ERPNext GL; no parallel ledger; XML/XLSX format varies by official workflow |
+| Effective-dated PPN/PPh rules, transaction codes and reference master data | Lumivara-owned configuration/data with official source/version registry | No rate or reference data accepted without current official evidence and practitioner review |
 | FEFO auto-picking, batch holds, recall cases, customer qualification, equipment registry/calibration/AMC, service costing, tax ops UX | `lumivara` custom app | New DocTypes + hooks |
-| e-Bupot (PPh 22/23/4(2)) generation | **Gap** — external process or custom integration (P5 decision) | See fit-gap §6 |
+| e-Bupot and PPh file preparation | Lumivara-owned workflow, staged by P5 | Exact file format and manual Coretax steps verified per current official procedure |
 | Coretax portal submission | Manual upload by tax staff (P5 baseline) | API automation only after official API access is verifiable |
 
 ## 6. Data model
@@ -179,7 +188,7 @@ Ownership matrix — where each concern lives:
 
 ### 6.3 Custom fields on standard DocTypes (fixtures)
 
-- Company: NPWP/PKP status display (EIL adds NITKU).
+- Company/Branch: optional tax identity profile (NPWP/PKP/NITKU) owned by Lumivara; tax-only fields must not become mandatory on unrelated ERPNext transactions.
 - Customer: institution class, qualification status (rollup), pricing tier (hospital/clinic/lab/government/retail).
 - Item: principal/brand linkage, tracking class (serialized equipment / batched consumable / spare / reagent), default service interval (for PM plans).
 - Sales Order / Quotation: tender number, contract reference, project link.
@@ -190,8 +199,8 @@ Ownership matrix — where each concern lives:
 ### 6.4 Event and background architecture
 
 - `doc_events` hooks: validate stock movements against Stock Hold; block/flag sales to customers with expired licenses or over credit limit (uses ERPNext native credit-limit engine, custom messaging/warning per UX spec); sync Equipment Registry from Serial No status changes; trigger Equipment Acceptance availability after Delivery Note submit.
-- Scheduled jobs (scheduler daily): expiry-date alert batches, calibration-due reminders, license-expiry watch, reorder report refresh, EIL XML queue retry monitoring.
-- Long-running tasks: EIL batch XML generation (as EIL implements), mass stock reposting (native), recall-scope computation (custom, queued).
+- Scheduled jobs (scheduler daily): expiry-date alert batches, calibration-due reminders, license-expiry watch, reorder report refresh, Lumivara tax-file export queue and reconciliation monitoring.
+- Long-running tasks: Lumivara batch XML/XLSX generation and validation, mass stock reposting (native), recall-scope computation (custom, queued).
 
 ## 7. Extension strategy (upgrade safety)
 
@@ -207,21 +216,24 @@ Ownership matrix — where each concern lives:
 - Role-based model: Sales, Sales Manager, Purchasing, Purchasing Manager, Stock Keeper, Service Technician, Service Manager, Accountant, Finance Manager, Tax Officer, Approver (per workflow), System Manager. Role Profiles per job position.
 - User Permissions to scope users to company/warehouse/cost center where needed.
 - Submittable DocTypes with Workflow states for approvals; cancel/amend rights restricted to manager roles.
-- Audit: Frappe Version tracking on all business DocTypes; Access Log enabled for sensitive reports/prints; tax document state changes additionally captured by custom audit fields on EIL-linked invoices; login/session controls (2FA optional, session timeout per policy).
+- Audit: Frappe Version tracking on all business DocTypes; Access Log enabled for sensitive reports/prints; tax document state changes, calculation versions, export hashes, manual upload attestations and result evidence captured in Lumivara-owned audit records; login/session controls (2FA optional, session timeout per policy).
 - Data protection: secrets via environment variables only; no customer/tax identifiers in Git (existing roadmap rule).
 
 ## 9. Integration architecture
 
 | Integration | Direction | Mechanism (baseline) | Notes |
 |---|---|---|---|
-| Coretax (DJP) — faktur output | ERP → DJP | EIL generates Coretax-format XML from Sales Invoices; tax staff uploads via Coretax portal | Documented EIL capability. XML generation ≠ submission success; approval numbers return via EIL importer (Excel from DJP). API automation only if/when DJP publishes a supported ERP API; P5 decision. |
-| Coretax — status back | DJP → ERP | EIL Coretax Importer: import VAT-output Excel, validate, stamp invoices with approval numbers/verification status | Same constraint |
-| e-Bupot (PPh 22/23/4(2)) | ERP → DJP | **Gap**: export data package for manual e-Bupot Unifikasi entry, or build exporter after tax-practitioner review (P5) | ERPNext has generic withholding-tax categories for recording, not DJP-format generation |
-| Bank | Bank → ERP | Statement file import (MT940/CSV per bank) → Bank Transaction → Bank Reconciliation Tool | Native |
+| Coretax — e-Faktur and applicable bulk workflows | Lumivara → Coretax | Generate the exact official XML schema/file where the workflow supports XML; user manually imports/uploads and completes required Coretax steps | No API or automated browser submission. XML generation is not proof of submission or acceptance. |
+| Coretax — Excel/converter workflows | Lumivara ↔ user/Coretax | Generate or populate the current official workbook where prescribed; use DJP converter if required; user manually uploads/imports | Excel is not universal. Store template version/hash and golden fixtures. |
+| Coretax — result/status evidence | Coretax → Lumivara | User records receipt/reference/status from portal evidence or imports a registered official result file | Never infer accepted/submitted status from an export. |
+| PPh/e-Bupot | Lumivara → Coretax | Tax data preparation and workflow-specific file/manual handoff, after current official procedure and tax-practitioner validation | Do not claim an e-Bupot exporter until format and fixtures are verified. |
+| Bank | Bank → ERP | Statement file import (MT940/CSV per bank) → Bank Transaction → Bank Reconciliation Tool | Native ERPNext |
 | Email/SMS | ERP ↔ parties | Email Account (SMTP), Notification, invitations; SMS via gateway webhook later | Native + optional custom |
 | Barcode/label printers | Browser ↔ hardware | Keyboard-wedge scanners + browser print (thermal via queue/print template) | No server integration needed at baseline |
-| Government health reporting (e.g., distribution reports per Permenkes/CDAKB evidence) | ERP → regulator | Exportable report formats; format-specific exporters deferred until official templates are confirmed | No compliance claim; evidence generation only |
+| Government health reporting | ERP → regulator | Exportable report formats; format-specific exporters deferred until official templates are confirmed | No compliance claim; evidence generation only |
 
+---
+ 
 ## 10. Deployment architecture
 
 - Docker per `frappe_docker`: compose services for mariadb, redis-cache, redis-queue, backend (gunicorn), websocket, scheduler, nginx; site config via env files.
@@ -236,10 +248,10 @@ Ownership matrix — where each concern lives:
 |---|---|---|
 | ADR-000 | Frappe/ERPNext v16 candidate; no forks; exact-tag pinning | Provisional → ratify after P1 install/compatibility PoC |
 | ADR-001 | Frontend = hybrid Desk-first default; reconsider scoped SPA only with measured evidence | Provisional → ratify after P2 prototype |
-| ADR-002 | EIL pinned as the only Indonesia tax component; Lumivara adds workspace/reports only; no duplicate XML generation | Proposed |
+| ADR-002 | Lumivara-owned Finance & Tax extension; EIL optional reference only; ERPNext native GL remains sole ledger | Owner-confirmed direction; implementation pending fit-gap and audit |
 | ADR-003 | FEFO implemented as custom Pick List logic (native picking has no expiry-based strategy — see fit-gap) | Proposed → validate in P1 spike |
 | ADR-004 | Recall scope computed from ERPNext Serial & Batch Traceability report logic, wrapped in Recall Case DocType | Proposed |
-| ADR-005 | Coretax exchange via EIL file-based flow; no API automation until officially supported and verified | Proposed |
-| ADR-006 | Equipment lifecycle built on native Serial No + Maintenance/Support DocTypes, extended by Equipment Registry & service DocTypes | Proposed |
+| ADR-005 | Workflow-specific official Coretax file formats (XML and/or Excel/converter), manual final Coretax operation; no API | Owner-confirmed direction; format validation pending official fixtures |
+| ADR-006 | Equipment lifecycle built on native Serial No + Maintenance/Support DocTypes, extended by Equipment Registry & service DocTypes | Proposed |\n| ADR-007 | ERPNext native Accounting/GL is the sole accounting system; Lumivara extends it; no Odoo runtime or second ledger | Owner-confirmed direction |
 
 Each ADR becomes a full record under `docs/adr/` when ratified (context, options, consequences, evidence links).
