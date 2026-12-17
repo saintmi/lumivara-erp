@@ -620,3 +620,21 @@ The earlier run #28 / `49947606933` failed during Python test discovery because 
 - Certificate attachment field is permission level 1 (Maintenance Manager and System Manager only); Maintenance User remains at level 0. Uploaded service/calibration certificate files are moved to Frappe private storage using the File document lifecycle.
 - Tests cover field permission levels and conversion to private file storage. Exact-head CI #50075314316 is running; package/static had passed on the immediately preceding commit, but the latest commit still needs both jobs to pass.
 - This hardening responds to the prior equipment certificate privacy/access rollout gate. Real role/file URL regression remains part of the later administrator trial.
+
+
+### 13.21 P3 scope truth-check — implementation vs operational completeness
+
+The P3 safety-control foundation is not the same as completion of the full P3 distribution phase. Keep the following items open until implemented/configured and tested; do not close P3 merely because PRs #8–#11 merge:
+
+| P3 workflow/capability | Verified current state | Remaining work before P3 can be called complete |
+| --- | --- | --- |
+| Shared master data / CRM / customer / supplier / principal / pricing | External identifier mapping and customer qualification evidence exist. | Complete customer/supplier/principal lifecycle, price lists and customer-specific pricing configuration and tests. |
+| Procure-to-pay | GRN staging captures receipt evidence and reconciles PO quantities. It intentionally does not post stock. | Complete PO → receipt posting → inspection/QC → released stock → supplier invoice workflow and prove no duplicate stock/accounting effects. |
+| Quote/order-to-cash | Sales document evidence intake is review-gated. It does not create Sales Orders. | Complete quotation → qualification/credit decision → Sales Order → allocation → delivery → invoice → return workflow. Credit policy remains owner-approved, not inferred. |
+| Batch/serial lifecycle and FEFO | GRN captures batch/serial data; FEFO is read-only; QC release is explicit; native outbound QC guard is under PR #10. | Complete transactional batch/serial creation and traceability at every movement, safe allocation/reservation concurrency, native transaction regression and legacy-batch disposition. |
+| Expiry, quarantine, recall and disposal | Batch QC supports Pending Review / Released / Quarantined / Recalled. | Expiry alerts, recall case workflow, damage/expiry disposal and evidence/audit lifecycle. |
+| Multi-warehouse / transfer / stocktake / UOM / barcode | ERPNext native capabilities exist; no Lumivara-specific site configuration or integrated proof is claimed. | Configure and test warehouse permissions, transfers, stock reconciliation/opname, UOM conversions and barcode workflows on realistic fixtures. |
+| Consignment / loaner | Not implemented; scope intentionally awaits confirmed business requirements. | Confirm actual business cases and policy first; implement only if confirmed. |
+| Equipment service evidence | Equipment registry/service visit exists; PR #11 hardens certificate privacy. | Complete lifecycle from serialized receipt through delivery, installation, warranty, PM, calibration, service and retirement; role/file access regression. |
+
+**P3 exit rule:** all applicable rows above must have implementation/configuration evidence, automated integrated tests, permission/audit evidence and no unresolved safety-critical defects. Administrator trial and final business acceptance remain deferred until the application is genuinely ready for practical use, as already agreed in P2. No production deployment is authorized by this technical foundation alone.
