@@ -1,7 +1,7 @@
 # P1 — Platform Compatibility and ERPNext Proof
 
 Last updated: 2026-12-17  
-Status: **IN PROGRESS — clean-core install and 1,132 upstream regression tests PASS; Lumivara-specific transaction proof and exact pin ratification remain open**  
+Status: **IN PROGRESS — clean-core install and 1,132 upstream regression tests PASS; Lumivara-owned integration proof is added but pending CI execution; exact pin ratification remains open**  
 Authority: [ROADMAP.md](../ROADMAP.md), Phase P1
 
 ## 1. Purpose and exit criteria
@@ -38,7 +38,7 @@ Tax/localization compatibility is intentionally excluded from the P1 platform ga
 ## 3. Automated installation proof
 
 Workflow: [P1 — ERPNext v16 compatibility proof](../.github/workflows/p1-erpnext-v16.yml)  
-Latest inspected completed run: [GitHub Actions run #24 / 49913521653](https://github.com/saintmi/lumivara-erp/actions/runs/49913521653) on commit `5cc2520`. Clean Frappe + ERPNext install/migration, P1 smoke assertions and all nine selected ERPNext regression modules passed. The run executed 1,132 tests: Purchase Order (114), Purchase Receipt (246), Batch (38), Serial No (13), Sales Order (153), Delivery Note (165), Purchase Invoice (140), Sales Invoice (177) and Payment Entry (86). The earlier EIL-coupled run 49909609443 remains important diagnostic evidence: EIL made `Branch.branchs_nitku` mandatory and caused an upstream Purchase Invoice regression fixture to fail. The P1 workflow now excludes EIL entirely. P1 remains open because the clean-core test pass is not the same as Lumivara-specific integrated transaction proof or production pin ratification.
+Latest inspected completed baseline run: [GitHub Actions run #24 / 49913521653](https://github.com/saintmi/lumivara-erp/actions/runs/49913521653) on commit `5cc2520`. Clean Frappe + ERPNext install/migration, P1 smoke assertions and all nine selected ERPNext regression modules passed. The run executed 1,132 tests: Purchase Order (114), Purchase Receipt (246), Batch (38), Serial No (13), Sales Order (153), Delivery Note (165), Purchase Invoice (140), Sales Invoice (177) and Payment Entry (86). The earlier EIL-coupled run 49909609443 remains important diagnostic evidence: EIL made `Branch.branchs_nitku` mandatory and caused an upstream Purchase Invoice regression fixture to fail. The P1 workflow now excludes EIL entirely. P1 remains open because the clean-core test pass is not the same as Lumivara-specific integrated transaction proof or production pin ratification.
 
 The workflow provisions disposable services (MariaDB 11.8 and Redis 7), installs Python 3.14 / Node 24 / Bench, then:
 
@@ -98,7 +98,7 @@ The EIL repository's recent CodeQL workflow run on the pinned commit succeeded, 
 - The XML exporter tests currently visible in the pinned source do not demonstrate the discount/unit-price/DPP case reported in issue #129. Require a dedicated regression fixture before accepting EIL tax export for production.
 
 
-## 6. Remaining P1 execution work
+## 6. Lumivara-owned integration proof added\n\nTest source: [scripts/p1/test_lumivara_p1_transactions.py](../scripts/p1/test_lumivara_p1_transactions.py). The CI workflow copies this Lumivara-owned test module into the disposable ERPNext test namespace at runtime, then executes it separately from upstream tests. No upstream ERPNext source is committed or forked.\n\nFour tests are defined: (1) procure-to-pay Purchase Receipt → Purchase Invoice with Stock Ledger quantity and balanced GL assertions; (2) order-to-cash stock issue → Delivery Note → Sales Invoice → Payment Entry, including balanced GL and zero invoice outstanding; (3) batch identity preserved from receipt to delivery and expired batch rejected; (4) serial identity preserved from receipt to delivery and warehouse state updated after dispatch.\n\nLatest queued workflow attempt: [run #28 / 49947606933](https://github.com/saintmi/lumivara-erp/actions/runs/49947606933). The test source and workflow integration are committed, but no result is claimed until the test step completes and the artifact/log is reviewed.\n\n## 7. Remaining P1 execution work
 
 | ID | Work | Evidence | Status |
 |---|---|---|---|
@@ -112,7 +112,7 @@ The EIL repository's recent CodeQL workflow run on the pinned commit succeeded, 
 | P1-08 | Confirm optional tax adapter boundaries and licensing | ADR + source audit | EIL remains optional; no dependency accepted for P1 |
 | P1-09 | Ratify or reject exact platform version pins | ADR + green CI + integrated PoC | OPEN: run #24 green; explicit Lumivara PoC and version/upgrade review remain |
 
-## 7. Known blockers and honesty rules
+## 8. Known blockers and honesty rules
 
 - The Lumivara repository initially contained documentation only: no custom Frappe app, no dependency lock, no CI workflow, no install scripts and no test suite.
 - No GitHub Actions runs existed before this P1 workflow was added.
@@ -121,7 +121,7 @@ The EIL repository's recent CodeQL workflow run on the pinned commit succeeded, 
 - If a release pair fails, test the nearest compatible patch pair and update this document and ROADMAP before ratifying it.
 - Do not mark P1 complete based on a green install alone; transaction, inventory and accounting behavior remain mandatory.
 
-## 8. Source register
+## 9. Source register
 
 - [Frappe v16 installation requirements](https://docs.frappe.io/framework/user/en/installation)
 - [Frappe v16.66.0 release](https://github.com/frappe/frappe/releases/tag/v16.66.0)
