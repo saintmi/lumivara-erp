@@ -33,6 +33,7 @@ The prototype uses synthetic records and local browser interactions only. It is 
 - Tax queue validation states and a guarded “prepare export” demonstration that never claims Coretax submission.
 - Equipment lifecycle timeline and due-status presentation.
 - Responsive layouts for desktop/tablet/mobile widths.
+- A separate static validator and GitHub Actions workflow check six-view coverage, navigation mapping, unique IDs, synthetic-data notice, offline boundary and JavaScript syntax; first CI result is pending verification.
 - Explicit prototype banner and synthetic-data notice.
 
 ## 4. What remains unverified
