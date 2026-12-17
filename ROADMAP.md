@@ -116,7 +116,7 @@ Finance/accounting and Indonesian tax are core product workspaces, not later add
 
 **Digikes Supplier/PBF is the primary workflow benchmark**, with an approximate target of 90% similarity in workflow quality and usability for comparable distribution tasks. This is not pixel-perfect replication and is not a claim that the target has already been achieved.
 
-Seven screenshots supplied by the owner on 2026-12-16 show an Apotek THT account, not a verified Supplier/PBF account. They provide direct evidence for shared shell, navigation drawer, product list, cashier/sales console and purchase-invoice patterns only. The captured patterns and limitations are catalogued in [SCREEN_INVENTORY.md](docs/SCREEN_INVENTORY.md).
+Seven screenshots supplied by the owner on 2026-12-16 are direct in-app evidence from the Apotek THT account. The owner confirms their administrator is a direct Digikes user, so the screenshots plus that administrator's first-hand knowledge are primary research inputs for the captured screens and actual workflows. They do not establish unobserved Supplier/PBF-only rules; record those as targeted unknowns, not a reason to dismiss the evidence or block all P2 validation. See [SCREEN_INVENTORY.md](docs/SCREEN_INVENTORY.md).
 
 ### 4.2 Additional online UX research
 
@@ -228,9 +228,10 @@ ADR-001 accepts **Hybrid Desk-first** as the technical architecture baseline: ER
 - [x] Fix and verify action feedback, toast feedback and mobile overflow defects.
 - [x] Record ADR-001 Hybrid Desk-first technical baseline.
 - [ ] Owner/process users review fields, states, roles, exceptions, outputs and six workflow prototypes.
-- [ ] Obtain legitimate Digikes Supplier/PBF access or equivalent recordings; Apotek THT screenshots are not equivalent evidence.
-- [ ] Record unresolved business rules with owner and explicit phase disposition.
-- **Technical baseline: PASS. Business phase exit: OPEN pending owner/process-user acceptance and Supplier/PBF evidence.** Synthetic-data CI does not assert task usability, live ERPNext integration or business correctness. No P3 implementation may silently convert [I]/[V] design proposals into approved business rules.
+- [ ] Walk through the seven existing Digikes screenshots with the owner's direct-use administrator; record confirmed workflows, role knowledge and evidence references.
+- [ ] Review the six Lumivara workflow prototypes with the administrator/process owner; record decisions, corrections and unresolved rules.
+- [ ] Keep only genuinely unobserved Supplier/PBF-specific rules as targeted [I]/[V] gaps with owner and phase disposition; do not require new Supplier/PBF access to validate shared UX and captured Apotek-side patterns.
+- **Technical baseline: PASS. Business phase exit: OPEN pending administrator/process-user walkthrough and recorded owner decisions.** Synthetic-data CI does not assert live ERPNext integration or business correctness. No P3 implementation may silently convert [I]/[V] design proposals into approved business rules.
 
 ### P3 — Core distribution and inventory
 - [ ] Configure master data, CRM, customer/supplier/principal, price lists and customer-specific pricing.
