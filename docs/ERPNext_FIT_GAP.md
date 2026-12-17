@@ -1,10 +1,10 @@
 # Lumivara ERP — ERPNext Fit-Gap Analysis
 
-Last updated: 2026-12-16 · Status: Evidence-based candidate matrix; re-verify on installed stack during P1. Phase ownership is governed by ROADMAP.md.
+Last updated: 2026-12-17 · Status: Evidence-based candidate matrix; re-verify on installed stack during P1. Phase ownership is governed by ROADMAP.md.
 
-Method: capabilities were verified against the actual Frappe/ERPNext v16 sources and release notes, the ERPNext Indonesia Localization (EIL) repository (`agile-technica/erpnext-indonesia-localization`, v1.4.1), and official Indonesian tax sources. Each row classifies the capability as **NATIVE** (works out of the box), **CONFIGURATION** (achievable by setup: templates, workflows, permissions, fixtures), **CUSTOM** (Lumivara app code), **INTEGRATION** (external system), or **GAP** (unsupported/unresolved). Evidence cites the inspected artifact. Where a claim could not be verified from source, it says so and is queued for the P1 PoC.
+Method: native platform capabilities are candidate findings from Frappe/ERPNext v16 sources and release notes; the clean-core P1 CI run #24 verifies installation, smoke assertions and selected procure-to-pay/order-to-cash regression modules. EIL is examined only as optional reference code, not a runtime dependency. Indonesian tax workflows require current official DJP source and practitioner-reviewed fixtures before any production claim. Each row classifies the capability as **NATIVE** (works out of the box), **CONFIGURATION** (achievable by setup: templates, workflows, permissions, fixtures), **CUSTOM** (Lumivara app code), **INTEGRATION** (external system), or **GAP** (unsupported/unresolved). Evidence cites the inspected artifact. Where a claim could not be verified from source, it says so and is queued for the P1 PoC.
 
-Candidate source baseline (2026-12-16): Frappe v16.66.0, ERPNext v16.63.0 and EIL v1.4.1 were inspected as candidates. They are not yet a ratified installable stack; P1 must re-verify compatibility and tests.
+Candidate source baseline remains subject to exact pin ratification. P1 clean-core run #24 (49913521653) passed the recorded CI steps; this is not proof of every accounting, tax, EIL or production scenario.
 
 Legend: Phase = roadmap phase that owns the row; authoritative phase definitions are in ROADMAP.md. Must/Should/Nice = requirement criticality.
 
@@ -90,23 +90,46 @@ Legend: Phase = roadmap phase that owns the row; authoritative phase definitions
 | F11 | Automatic closing stock posting | Accounts/Stock | v16 automatic closing stock posting | NATIVE | — | Enable for periodic reconciliation | P4 / Should | v16 features page |
 | F12 | Multi-currency (imports from principals) | Accounts: currency, exchange rates | Multi-currency invoices, KMK-based manual rates | NATIVE | KMK rate automation | Scheduled KMK rate updater (custom) or manual entry policy | P4 / Should | Currency/exchange-rate engine |
 
-## 6. Indonesian tax
+## 6. Indonesian tax — Lumivara-owned implementation
 
-| # | Requirement | ERPNext/EIL capability | Native capability | Classification | Gap | Implementation | Phase / Priority | Evidence |
-|---|---|---|---|---|---|---|---|---|
-| T1 | Tax identities: NPWP/NIK/passport for customers; NITKU for company/branch | EIL custom fields | Customer ID type/number/email/NITKU fields; Company/Branch NITKU | CONFIGURATION (EIL) | — | Populate per EIL README setup | P5 / Must | EIL README setup tables |
-| T2 | PPN rates incl. 12% regime & temporary rate (11/12 DPP ≈ 11% effective) | EIL: Sales Taxes and Charges Template `Temporary Rate`/`Use Temporary Rate` | Template-driven rates per item group/transaction | CONFIGURATION (EIL) | Rate changes over time need policy mapping | Templates: 12% luxury, temporary-rate 12% on 11/12 DPP for standard goods | P5 / Must | DJP siaran pers DPP Nilai Lain (12% × 11/12 harga); PMK 81/2024; PMK 11/2025 & PMK 1/2026; EIL README rate tables |
-| T3 | Coretax transaction codes & reference master data | EIL: CoreTax Transaction Code/Barang Jasa/Unit/Facility Stamp/Additional Info/Country Ref DocTypes | Reference tables to import | CONFIGURATION (EIL) | Reference data must track DJP updates | Import EIL reference data; register update procedure | P5 / Must | EIL README + `coretax_reference_master_data/` |
-| T4 | e-Faktur XML generation (output tax) | EIL: Coretax XML Exporter | Batch XML from Sales Invoices, background processing | NATIVE (EIL) | XML must be uploaded manually to Coretax | Operational runbook; queue monitoring page (lumivara.tax_ops) | P5 / Must | EIL README "Coretax XML Exporter"; release notes |
-| T5 | Import approval status back (NSFP, verification) | EIL: Coretax Importer | Import VAT-output Excel from DJP; validates & stamps invoices | NATIVE (EIL) | Manual export from Coretax portal | Tax ops console for import workflow | P5 / Must | EIL README "Coretax Importer" |
-| T6 | Replacement, cancellation, return faktur | Coretax portal + ERP credit notes | ERP handles returns as credit/return invoices; Coretax handles faktur lifecycle | PARTIAL | Mapping of credit notes → replacement/cancellation codes per DJP rules unverified | Procedure + validation with tax practitioner in P5; possibly custom fields | P5 / Must (validate) | DJP Coretaxpedia; EIL docs do not cover replacement flows — documented limitation |
-| T7 | PPh withholding (22/23/4(2)) computation & ledger | ERPNext: Tax Withholding Category (generic) | Computes withholding on Purchase/Sales invoices, books payable | NATIVE (generic) | Not Indonesian-specific categories by default; **no e-Bupot export** | Configure categories (PPh 23 services/rental, 22 import); e-Bupot data export = CUSTOM (P5 decision) | P5 / Must | Tax Withholding Category DocType; no DJP-format exporter found in ERPNext or EIL |
-| T8 | e-Bupot Unifikasi generation | — | Not present | GAP | DJP-format e-Bupot creation | Baseline: structured export for manual entry in Coretax; later custom exporter after tax-practitioner sign-off | P5 / Must | Absence verified in EIL README/releases and ERPNext code search |
-| T9 | Coretax API integration | — | No official ERP API documented in EIL | GAP / INTEGRATION (future) | DJP has no publicly documented, verified ERP integration API | File-based flow (ADR-005); revisit if DJP publishes supported API | P5 decision | EIL mechanism is file-based (README); no API claim anywhere |
-| T10 | PPN in/out reconciliation reports | — | Not native | CUSTOM | — | lumivara.tax_ops reports: output vs input vs payment/receipt, faktur status | P5 / Must | Custom build |
-| T11 | Luxury goods tax (PPnBM-luxury 12% full rate) | EIL: `Luxury Goods Tax Rate` on Sales Invoice | Field present | CONFIGURATION (EIL) | Rare for medical distribution | Field available; configure only if applicable | P5 / Nice | EIL README transaction setup |
-| T12 | Regulatory evidence (CDAKB/izin edar tracking) | — | Not native | CUSTOM | Distribution permit validity per item | `Item Registration` DocType + expiry alerts; **no compliance claim** — evidence storage only | P5 / Should | No native registration DocType; Permenkes/CDAKB requirements per public distributor guidance (validate against official regs) |
+| # | Requirement | Native ERPNext capability / source | Classification | Gap / risk | Lumivara implementation | Phase / Priority | Evidence gate |
+|---|---|---|---|---|---|---|---|
+| T1 | NPWP/NIK/passport and NITKU identities | ERPNext Customer/Company/Branch plus optional custom fields | CONFIGURATION + CUSTOM | EIL fields exist, but some tax-only fields are mandatory and affect standard records | Own Tax Profile linked to Company/Branch/Customer; no mandatory tax-only fields on unrelated workflows | P5 / Must | Tax identity matrix, permission tests, incomplete-data negative tests |
+| T2 | Effective-dated PPN rules and tax bases | ERPNext Sales/Purchase Taxes and Charges templates and tax accounts | CONFIGURATION + CUSTOM | Indonesian rates, DPP rules, exceptions and effective dates require current official validation | Lumivara Tax Rule Version + approved templates; store rule version and reproducible calculation snapshot | P5 / Must | Official legal source and tax-practitioner golden cases |
+| T3 | Coretax transaction codes and reference master data | ERPNext generic masters; EIL has Coretax reference DocTypes | CUSTOM | Reference values can change; EIL dataset provenance/freshness must be verified | Lumivara-owned versioned reference registry with source, effective date and update audit | P5 / Must | Current DJP source, schema/fixture tests |
+| T4 | e-Faktur output XML | No native Indonesian exporter in ERPNext core; EIL has a Sales Invoice XML exporter | CUSTOM | EIL mapping, field assumptions and generated XML have not been independently validated against current official schema | Implement or adapt Lumivara XML adapter only after official schema and golden fixtures; manual Coretax upload/import | P5 / Must | XSD/schema validation, official sample and practitioner review |
+| T5 | Coretax result/status import | Generic file attachment/import tools; EIL has an Excel importer | CUSTOM | EIL importer directly updates Sales Invoice fields and needs idempotency, permissions and transaction-safety review | Registered result-file adapter; import into staging/result records, validate all rows, then controlled apply/reconciliation | P5 / Must | Sanitized official result fixture, idempotency and rollback tests |
+| T6 | Replacement, cancellation, returns and corrections | ERPNext return/credit-note lifecycle | PARTIAL + CUSTOM | Mapping to Coretax lifecycle codes and sequencing requires official rule review | Tax document lifecycle registry linked to source invoice/return/correction lineage | P5 / Must | Official procedure and scenario-based review |
+| T7 | PPh withholding calculation and accounting | ERPNext Tax Withholding Category and GL posting | CONFIGURATION + CUSTOM | Generic withholding is not proof of Indonesia-specific rates, bases, timing or document compliance | Configure native withholding and add Lumivara effective-dated rules/registers | P5 / Must | Official rules, practitioner-approved payer/recipient scenarios |
+| T8 | e-Bupot / PPh file preparation | No verified complete DJP-format exporter in ERPNext core or EIL evidence reviewed | GAP → CUSTOM | Exact current file workflow/schema and lifecycle not yet verified | Start with validated data preparation; add file exporter only after official format and fixtures are obtained | P5 / Must | Current official template/schema and golden files |
+| T9 | Coretax API / automatic submission | No verified public official API in the project evidence | OUT OF SCOPE | Do not automate portal login or infer acceptance | User performs final Coretax import/upload, authorization and submission manually | P5 / Decision | Owner-confirmed no-API decision |
+| T10 | Tax-to-GL reconciliation | ERPNext GL and standard financial reports | NATIVE + CUSTOM | Native GL does not itself provide all statutory tax reconciliation views | Lumivara tax register, reconciliation report and period-close gate | P5 / Must | Tax register-to-GL golden reconciliations |
+| T11 | Tax audit evidence | Frappe Version/Access Log and ERPNext document links | NATIVE + CUSTOM | Need immutable export lineage, rule versions and evidence-backed status | Lumivara export runs, file hashes, actor/time, manual-upload attestation and result evidence | P5 / Must | Audit event and permission tests |
+| T12 | Coretax file format per workflow | DJP documents may prescribe XML, Excel/converter or manual entry depending on workflow | CUSTOM | Excel must not be treated as universal | Format registry per workflow with official source, schema/template version, checksum and manual procedure | P5 / Must | Official source and schema/template fixtures |
 
+### 6.1 EIL optional-source audit — initial evidence
+
+Repository inspected: [agile-technica/erpnext-indonesia-localization](https://github.com/agile-technica/erpnext-indonesia-localization), commit `4c5273d14370920f3517fa75780fa497a0787c02`.
+
+Verified observations:
+- EIL manifest declares AGPL-3.0.
+- Its fixture file `erpnext_indonesia_localization/fixtures/custom_field.json` defines Branch field `branchs_nitku` with `reqd: 1`. This matches the observed behavior that a standard ERPNext Branch fixture without NITKU can fail.
+- EIL `hooks.py` registers document events on Sales Invoice (before_cancel, before_save and validate), JavaScript handlers for Sales Invoice/Customer/Item/Company, and an after_install setup function.
+- EIL's documented Coretax XML Exporter selects submitted Sales Invoices and maps company/customer tax identity, transaction codes, goods/services, UOM, tax bases, VAT and luxury tax data into XML.
+- EIL's Coretax Importer reads an XLSX result file and writes faktur date/number/status directly to Sales Invoice records.
+- These observations establish implementation scope and integration surfaces, not correctness, official-schema compliance, security or production readiness.
+
+Initial risk assessment:
+1. **Core workflow coupling:** mandatory NITKU field on Branch changes the validity of a core ERPNext master record.
+2. **Tax data on core DocTypes:** EIL adds many tax fields directly to Customer, Company, Item, UOM, Sales Invoice and tax templates; each field's requiredness, lifecycle and permissions need review.
+3. **Direct mutation on import:** importer writes Sales Invoice status fields after row iteration; atomicity, rollback behavior, duplicate handling, user permissions and immutable evidence need independent tests.
+4. **Exporter mapping risk:** mapping uses multiple Customer/Company/Invoice/Item fields and template-tax assumptions; all mappings need current official XML schema validation and golden examples.
+5. **License obligations:** AGPL-3.0 must be assessed before copying/adapting or distributing derivative code.
+6. **Test isolation:** the previously recorded EIL test suite pollutes Python module state by replacing Frappe modules with MagicMock; it must remain isolated from ERPNext's test discovery.
+
+Disposition: do not install EIL in the clean-core platform CI or make it a required production dependency. Use it as a source of testable ideas only; implement Lumivara-owned equivalents where justified by official requirements and validated fixtures.
+
+---
 ## 7. Workflow, permissions, audit, platform
 
 | # | Requirement | Capability | Classification | Gap | Implementation | Phase / Priority | Evidence |
@@ -150,3 +173,12 @@ Legend: Phase = roadmap phase that owns the row; authoritative phase definitions
 7. No native trip/route planning for deliveries — out of MVP scope.
 
 Every row above will be re-verified against the installed pinned stack during P1 and the table will be stamped with PoC evidence (test names/screenshots) before the P1 exit gate.
+
+
+## 11. Architecture and verification update — 2026-12-17
+
+- Owner-confirmed: ERPNext native Accounting/GL is the sole accounting system of record. Odoo is not selected as a runtime dependency or parallel ledger.
+- P1 clean-core CI run #24 (49913521653) passed. Verified scope: pinned Frappe bench initialization, ERPNext install, P1 smoke assertions, test dependency install, and selected procure-to-pay/order-to-cash regression modules. This does not close P1 by itself.
+- Finance rows F1–F12 remain classified as native/configuration candidates. P4 must prove actual Lumivara accounting behavior with golden scenarios for purchases, sales, discounts, landed costs, returns, stock valuation, payments, tax postings, multi-branch dimensions and period close.
+- EIL is optional reference only. The audit findings in §6.1 are source-level observations at a specific commit, not a full security or correctness audit.
+- All tax file format claims remain workflow-specific and require current official DJP source/schema/template fixtures. Do not assume Excel is universal or that XML generation equals tax document acceptance.
