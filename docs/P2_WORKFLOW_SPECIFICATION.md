@@ -61,8 +61,8 @@
 - Validations [I/V]: allocation cannot exceed unapplied receipt or invoice balance; party/company/currency consistency; duplicate bank/reference detection; approved write-off/discount; evidence required for disputed or short-paid item.
 - Proposed states [I]: Open → Due → Overdue → Follow-up → Promise to Pay / Disputed → Partially Paid / Paid; TTF Pending / Received / Rejected tracked separately.
 - Exceptions [V]: short payment, unidentified transfer, deduction, dispute, returned cheque, TTF mismatch, credit note pending.
-- Output [I]: native Payment Entry / Journal Entry / reconciliation evidence and auditable collection note.
-- Native/custom boundary: native AR, Payment Entry and GL; custom collection queue for prioritization and TTF follow-up.
+- Output [I]: Odoo receivable/payment allocation and reconciliation references, plus auditable collection note; operational receipt evidence is linked back to ERPNext where applicable.
+- Native/custom boundary: Odoo owns AR/AP, payments and GL; ERPNext remains operational source. The P2 prototype is synthetic and does not imply integration.
 
 ### 5. Tax document queue
 
@@ -73,7 +73,7 @@
 - Proposed states [I]: Not Ready → Validation Error / Ready → Prepared → Reviewed → Exported → Manually Imported → Accepted / Rejected / Corrected. External states require evidence.
 - Exceptions [V]: missing identity, mismatched tax base, invalid template version, correction/replacement, partial workbook failure, official portal rejection.
 - Output [I]: versioned XML/XLSX or official workflow file, validation report, source links, hash, actor/time and review evidence.
-- Native/custom boundary: native invoices and GL; custom queue/adapter for workflow-specific files. Manual final Coretax import/upload remains the operating model. No API or automated acceptance claim.
+- Native/custom boundary: Odoo owns tax calculation/register and supported statutory export; Lumivara integration maps ERPNext source documents into Odoo. Coretax final portal steps remain manual unless a supported official method is verified. No API or automated acceptance claim.
 
 ### 6. Equipment 360
 
@@ -89,13 +89,14 @@
 
 ## Cross-workflow canonical rules
 
-1. Native ERPNext documents remain authoritative for inventory, receivables, payments and GL.
+1. ERPNext operational documents remain authoritative for inventory and commercial execution; Odoo is authoritative for receivables, payables, payments and GL.
 2. A draft, physical receipt, prepared export or UI toast is not equivalent to a submitted/posted/accepted transaction.
 3. Every blocked transition must show the cause and next permitted action.
 4. Overrides require role authorization, reason, actor, timestamp and before/after evidence.
 5. Batch and serial identity must be preserved from receipt through transfer, delivery, return and recall.
 6. Statuses shown in the prototype are illustrative until mapped to native DocTypes and approved workflows.
 7. No AI/OCR auto-submit; extracted values remain a human-reviewed draft.
+9. ERPNext↔Odoo sync must be idempotent and auditable; never infer success from a queued event, and reconcile source references to Odoo vouchers.
 8. No custom tax rate, legal interpretation or official template is inferred from demo values.
 
 ## Business acceptance walkthrough
