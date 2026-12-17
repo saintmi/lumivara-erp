@@ -202,7 +202,8 @@ The phase names below are authoritative. Supporting documents must use these pha
 - [ ] Re-verify candidate Frappe/ERPNext versions from official repositories and compatibility metadata; run #24 exact tags/SHAs recorded, final pin ratification remains open.
 - [ ] Build disposable development/staging bench using pinned candidate versions.
 - [x] Install ERPNext core without EIL; run migrations, smoke tests and upstream regression CI (run #24 PASS). The Lumivara-owned integration proof is now part of the workflow; latest run #33 queued. EIL diagnostics remain a separate optional audit.
-- [x] Add Lumivara-owned disposable integration test harness for P2P/O2C, stock/GL balance, payment outstanding, batch lineage/expiry rejection and serial lineage; test execution is pending CI evidence.\n- [ ] Prove core flows: customer/supplier/item, PO, receipt, batch/serial capture, SO, delivery, invoice, payment, GL in a green CI run.
+- [x] Add Lumivara-owned disposable integration test harness for P2P/O2C, stock/GL balance, payment outstanding, batch lineage/expiry rejection and serial lineage; test execution is pending CI evidence.
+- [ ] Prove core flows: customer/supplier/item, PO, receipt, batch/serial capture, SO, delivery, invoice, payment, GL in a green CI run.
 - [ ] Verify serial/batch traceability and inspect FEFO behavior; record exact native gap.
 - [ ] Complete optional EIL source/license/permission/export/import audit separately; do not add EIL to core CI or make it a required runtime dependency.
 - [ ] Record licensing, upgrade and deployment compatibility.
