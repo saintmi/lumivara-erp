@@ -104,7 +104,7 @@ Test source: [scripts/p1/test_lumivara_p1_transactions.py](../scripts/p1/test_lu
 
 Four tests are defined: (1) procure-to-pay Purchase Receipt → Purchase Invoice with Stock Ledger quantity and balanced GL assertions; (2) order-to-cash stock issue → Delivery Note → Sales Invoice → Payment Entry, including balanced GL and zero invoice outstanding; (3) batch identity preserved from receipt to delivery and expired batch rejected; (4) serial identity preserved from receipt to delivery and warehouse state updated after dispatch.
 
-Latest workflow attempt: [run #32 / 49947963405](https://github.com/saintmi/lumivara-erp/actions/runs/49947963405). The test source and workflow integration are committed, but no result is claimed until the test step completes and the artifact/log is reviewed.
+Latest workflow attempt: [run #33 / 49948111623](https://github.com/saintmi/lumivara-erp/actions/runs/49948111623). The test source and workflow integration are committed, but no result is claimed until the test step completes and the artifact/log is reviewed.
 
 ## 7. Remaining P1 execution work
 
@@ -184,3 +184,8 @@ On 2026-12-17, the workflow action dependencies were upgraded after inspecting t
 | actions/upload-artifact | v4 | v7.0.2 | action.yml: node24 |
 
 The update triggered [P1 run #25](https://github.com/saintmi/lumivara-erp/actions/runs/49946091341). At the time of this documentation update, its Frappe bench initialization step was still running; no result is claimed yet.
+
+
+### 12.1 CI concurrency correction
+
+The workflow previously used a run-specific concurrency group, so every push launched a separate full ERPNext install and regression run. This caused redundant concurrent validation while the P1 harness was being refined. The group now keys on the Git ref, so a newer run on the same ref supersedes an older run. Runs already started under the former group remain separate and may finish independently. The latest workflow revision is run #33; its result is pending.
