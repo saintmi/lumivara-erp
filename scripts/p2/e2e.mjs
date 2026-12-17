@@ -37,6 +37,8 @@ try {
   await page.locator('.nav[data-view="sales"]').click();
   const width = await page.evaluate(() => document.documentElement.clientWidth);
   const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  const overflowNodes = await page.evaluate(() => [...document.querySelectorAll("body *")].map(el => { const r = el.getBoundingClientRect(); return {tag: el.tagName, id: el.id, className: String(el.className || "").slice(0,100), text: (el.textContent || "").trim().slice(0,55), left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width), scrollWidth: el.scrollWidth, overflowX: getComputedStyle(el).overflowX}; }).filter(x => x.right > innerWidth + 1 || x.left < -1).sort((a,b) => b.right-a.right).slice(0,20));
+  console.log("MOBILE_OVERFLOW_NODES=" + JSON.stringify(overflowNodes));
   assert.ok(scrollWidth <= width + 1, `horizontal page overflow: ${scrollWidth} > ${width}`);
   assert.deepEqual(errors, [], `browser errors: ${errors.join("; ")}`);
   console.log("PASS: six-view navigation, FEFO ordering/blocked lot visibility, AR filters, tax safety message, action feedback, mobile viewport and zero browser errors");
