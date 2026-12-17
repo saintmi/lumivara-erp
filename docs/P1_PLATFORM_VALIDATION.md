@@ -104,7 +104,7 @@ Test source: [scripts/p1/test_lumivara_p1_transactions.py](../scripts/p1/test_lu
 
 Four tests are defined: (1) procure-to-pay Purchase Receipt → Purchase Invoice with Stock Ledger quantity and balanced GL assertions; (2) order-to-cash stock issue → Delivery Note → Sales Invoice → Payment Entry, including balanced GL and zero invoice outstanding; (3) batch identity preserved from receipt to delivery and expired batch rejected; (4) serial identity preserved from receipt to delivery and warehouse state updated after dispatch.
 
-Latest workflow attempt: [run #29 / 49947665814](https://github.com/saintmi/lumivara-erp/actions/runs/49947665814). The test source and workflow integration are committed, but no result is claimed until the test step completes and the artifact/log is reviewed.
+Latest workflow attempt: [run #31 / 49947908885](https://github.com/saintmi/lumivara-erp/actions/runs/49947908885). The test source and workflow integration are committed, but no result is claimed until the test step completes and the artifact/log is reviewed.
 
 ## 7. Remaining P1 execution work
 
