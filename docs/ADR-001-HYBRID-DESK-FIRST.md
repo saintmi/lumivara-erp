@@ -1,6 +1,6 @@
 # ADR-001 — Hybrid Desk-First Frontend Architecture
 
-- Status: **Accepted as the technical baseline; owner/process-user validation remains a P2 exit condition**
+- Status: **Accepted as the technical architecture baseline; owner/process-user validation and Supplier/PBF evidence remain business acceptance gates**
 - Date: 2026-12-17
 - Scope: Lumivara ERP frontend architecture on Frappe/ERPNext v16
 - Supersedes: None
@@ -62,4 +62,4 @@ Reconsider a scoped SPA only if representative user tests demonstrate that more 
 
 ## P2/P7 acceptance dependencies
 
-This decision records the architecture baseline; it does not claim the P2 phase is fully closed. Before P2 exit, owner/process users must validate workflow fields, states, roles and exceptions, and review the six prototypes. The PBF-specific evidence gap must remain visible. The ≥90% Digikes comparison target and task-time/user satisfaction tests are measured during P7 UAT, not asserted from synthetic prototype data.
+The automated technical baseline is accepted: static validation and Chromium interaction run #11 passed. This does not close business acceptance. Owner/process users must validate workflow fields, states, roles, exceptions and outputs; Supplier/PBF-specific evidence must be obtained or explicitly deferred. The ≥90% Digikes comparison target and task-time/user satisfaction tests are measured during P7 UAT, not asserted from synthetic prototype data.
