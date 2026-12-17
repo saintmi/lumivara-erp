@@ -337,7 +337,7 @@ The 90% target is evaluated as workflow-quality similarity, not visual cloning:
 | [UX_FRONTEND_SPEC.md](docs/UX_FRONTEND_SPEC.md) | UX principles, shell, frontend architecture, design tokens, page templates and interaction rules | UX specification; must align with P2/P7 gates |
 | [SCREEN_INVENTORY.md](docs/SCREEN_INVENTORY.md) | Evidence-based reference screen inventory | UX evidence only |
 | [IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Detailed build tickets, role matrix and test execution plan | Execution detail; subordinate to this roadmap |
-| [INDONESIA_TAX_FILE_WORKFLOW.md](docs/INDONESIA_TAX_FILE_WORKFLOW.md) | Workflow-specific XML/Excel/converter registry, validation/export, manual Coretax handoff and audit workflow | P5 tax specification; requires official DJP schemas/templates and practitioner review |\n| [FINANCE_ACCOUNTING_FIT_GAP.md](docs/FINANCE_ACCOUNTING_FIT_GAP.md) | ERPNext native accounting ownership, Indonesian accounting policy gaps and 20 golden accounting scenarios | P4 verification plan; native GL remains system of record |\n| [ADR-007](docs/adr/ADR-007-erpnext-accounting-lumivara-finance-tax.md) | Owner-confirmed decision: ERPNext native GL plus Lumivara-owned Finance & Tax; no Odoo runtime or second ledger | Accepted architecture decision |
+| [INDONESIA_TAX_FILE_WORKFLOW.md](docs/INDONESIA_TAX_FILE_WORKFLOW.md) | Workflow-specific XML/Excel/converter registry, validation/export, manual Coretax handoff and audit workflow | P5 tax specification; requires official DJP schemas/templates and practitioner review |\n| [FINANCE_ACCOUNTING_FIT_GAP.md](docs/FINANCE_ACCOUNTING_FIT_GAP.md) | ERPNext native accounting ownership, Indonesian accounting policy gaps and 20 golden accounting scenarios | P4 verification plan; native GL remains system of record |\n| [P1_PLATFORM_VALIDATION.md](docs/P1_PLATFORM_VALIDATION.md) | P1 clean-core installation, exact pins, CI evidence and exit criteria | P1 validation evidence; this roadmap governs status |\n| [ADR-007](docs/adr/ADR-007-erpnext-accounting-lumivara-finance-tax.md) | Owner-confirmed decision: ERPNext native GL plus Lumivara-owned Finance & Tax; no Odoo runtime or second ledger | Accepted architecture decision |
 | ADR files (planned) | Decision context and alternatives | A decision is active only when referenced/ratified here |
 
 **Document maintenance rule:** when scope, phase, version, frontend architecture, tax approach or acceptance criteria change, update this roadmap first or in the same reviewed change as the supporting document. Never leave contradictory phase labels or “selected” decisions in companion docs.
@@ -355,14 +355,14 @@ The 90% target is evaluated as workflow-quality similarity, not visual cloning:
 
 ## 12. Decision update — Coretax file-based workflow (2026-12-17)
 
-**Owner-confirmed decision:** Coretax/DJP integration is file-based for Lumivara. The system will prepare data in the official Excel template format; an authorized user reviews and uploads the workbook manually in Coretax. Do not design, implement, test, or document a presumed DJP API. Do not display “submitted”, “accepted”, or “approved” merely because a workbook was generated.
+**Owner-confirmed decision:** Coretax/DJP integration is file-based for Lumivara, using the exact official file format prescribed for each workflow. This may be XML, official Excel workbook/converter output, or another officially documented format. An authorized user performs the final manual import/upload and portal-side steps. Do not design, implement, test, or document a presumed DJP API. Do not display “submitted”, “accepted”, or “approved” merely because a file was generated.
 
 **Architecture consequences**
 - ERPNext remains the operational, financial and accounting system of record; native ERPNext GL remains the sole ledger.
 - Lumivara Finance Policy and Tax Engine extensions own Indonesian-specific accounting policy, tax classification, tax registers, file mapping, validation, reconciliation and audit evidence.
 - Odoo is not selected for runtime use; do not add Odoo as a second accounting engine or introduce cross-ERP reconciliation.
 - EIL is not a required dependency for platform installation, P1 CI, or core ERP workflows. Its code may be audited as a source of reusable ideas, but no EIL capability is accepted without independent evidence.
-- Use versioned official Excel templates as fixtures. A template revision change must be detectable and reviewed; do not silently map columns by approximate header matching. Detailed specification: [INDONESIA_TAX_FILE_WORKFLOW.md](docs/INDONESIA_TAX_FILE_WORKFLOW.md).
+- Use a versioned official format registry for each workflow. Store XML schemas or official Excel templates/converter fixtures as applicable. A format revision change must be detectable and reviewed; do not silently map fields or columns. Detailed specification: [INDONESIA_TAX_FILE_WORKFLOW.md](docs/INDONESIA_TAX_FILE_WORKFLOW.md).
 - Export pipeline: select period and eligible records → validate identities/classification/effective-dated rules → calculate/reconcile DPP/PPN/PPh → render the exact official file format for that workflow (XML, Excel/converter output or another documented format) → row/record-level validation report → authorized user review → manual import/upload and completion of Coretax's required steps → record receipt/reference/status from actual evidence.
 - Preserve source-document links, template version/hash, generation timestamp, actor, validation output and exported file metadata in the audit trail.
 - No automatic browser upload, API calls, credential storage or claims of DJP acknowledgement.
@@ -370,7 +370,7 @@ The 90% target is evaluated as workflow-quality similarity, not visual cloning:
 **P1 CI finding from run 49909609443**
 - Frappe init, ERPNext install, EIL install/migration/build, P1 smoke assertions, isolated EIL integration test and the first six ERPNext regression modules passed.
 - The Purchase Invoice regression then failed because EIL made the Branch field branchs_nitku mandatory; the upstream ERPNext test fixture creates a Branch without that Indonesia-specific value. This demonstrates that the EIL app changes baseline ERPNext behavior and must not be a mandatory platform dependency.
-- Completed isolation changes: workflow commit [5fef239](https://github.com/saintmi/lumivara-erp/commit/5fef239635ee00812463974a28858dddd4372fcf), core-only smoke test commit [5cc2520](https://github.com/saintmi/lumivara-erp/commit/5cc25208f7263168797a46783c4197e801dd5eb3), and validation report commit [734c6e2](https://github.com/saintmi/lumivara-erp/commit/734c6e26da9bf10d150aae3fa3b39c9624ee7f37). Clean-core CI rerun [49913521653](https://github.com/saintmi/lumivara-erp/actions/runs/49913521653) is now in progress; evaluate tax adapters separately in P5.
+- Completed isolation changes: workflow commit [5fef239](https://github.com/saintmi/lumivara-erp/commit/5fef239635ee00812463974a28858dddd4372fcf), core-only smoke test commit [5cc2520](https://github.com/saintmi/lumivara-erp/commit/5cc25208f7263168797a46783c4197e801dd5eb3), and validation report commit [734c6e2](https://github.com/saintmi/lumivara-erp/commit/734c6e26da9bf10d150aae3fa3b39c9624ee7f37). Clean-core CI run [49913521653](https://github.com/saintmi/lumivara-erp/actions/runs/49913521653) completed PASS with 1,132 upstream regression tests; the P1 validation document records exact evidence. Run #25 revalidates the workflow after Node 24-compatible action upgrades.
 
 
 ## 13. Architecture decision update — Lumivara-owned Finance & Tax (2026-12-17)
@@ -460,3 +460,7 @@ Disposition:
 | **Total** | **1,132** | **PASS** |
 
 Source: GitHub Actions job log for run 49913521653, job 153832930990. This test pack gives meaningful upstream regression coverage for procurement, stock, sales, invoicing, payments and GL-producing transaction paths. It is not a Lumivara UAT pack and does not test the custom tax engine, current official Coretax files, full period close, every accounting policy, FEFO custom allocation or production deployment.
+
+### 13.10 Supporting-document consistency correction
+
+The supporting documents now reflect the owner-confirmed single-ledger architecture and workflow-specific Coretax formats. The older §12 narrative is retained as historical decision context, but the operative format policy is clarified here and in the current tax workflow specification: Excel is not universal; XML and official workbook/converter paths are selected per documented DJP workflow.
