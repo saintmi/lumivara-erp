@@ -1,4 +1,4 @@
-# ADR-007 — ERPNext Native Accounting with Lumivara-owned Finance & Tax
+# ADR-007 — ERPNext Operational ERP with Odoo Accounting & Tax
 
 - Status: Accepted by owner — 2026-12-17
 - Decision owner: Lumivara product owner
@@ -6,36 +6,36 @@
 
 ## Context
 
-Lumivara needs mature accounting and Indonesian tax/reporting while remaining self-hosted, source-controlled, extensible and independent of mandatory third-party tax vendors. Odoo was considered because of its Indonesia localization and Coretax file capabilities. However, operating ERPNext and Odoo together would create two ERP runtimes and risk duplicate master data, invoice lifecycles, AR/AP, payments, ledger balances, period close and reconciliation.
+Lumivara requires a mature operational ERP for medical distribution and a distinct accounting/tax workflow with Indonesian localization. The owner selected ERPNext for operational execution and Odoo for accounting and tax. The two systems must have explicit, non-overlapping ownership and a tested integration contract; running both without that contract risks duplicate invoices, payments, stock valuation and GL postings.
 
-ERPNext already contains a mature native double-entry accounting engine and standard financial workflows. The outstanding work is to verify Indonesian distribution accounting policy and build the Indonesia-specific finance/tax layer, not to replace the accounting engine.
+ERPNext owns commercial and inventory operations. Odoo owns the sole accounting ledger, AR/AP, payments, bank reconciliation and tax/statutory accounting workflows. Lumivara owns the integration, mapping, reconciliation, exception handling and audit evidence.
 
 ## Decision
 
-1. ERPNext remains Lumivara's ERP platform and sole accounting system of record.
-2. ERPNext native Accounting/General Ledger remains the only GL and AR/AP ledger.
-3. Lumivara will own the Indonesia Finance Policy, Tax Engine, tax registers/subledgers, validation, reporting, Coretax file adapters, reconciliation and audit evidence as separately versioned Frappe extensions.
-4. Odoo is not a production/runtime dependency, second ERP or parallel accounting ledger. It may be researched as a UX/process reference only.
+1. ERPNext remains Lumivara's operational ERP and system of record for commercial and inventory execution.
+2. Odoo is the selected accounting and tax platform and the sole GL, AR/AP, payment, bank-reconciliation and statutory accounting/tax system of record.
+3. Lumivara owns the ERPNext↔Odoo integration contract, source mapping, idempotency, reconciliation, exception queues and audit evidence.
+4. ERPNext must not create a second live accounting ledger. The handling of native ERPNext invoices and stock valuation postings is an explicit P4 design/test gate before production use.
 5. EIL is optional reference code, not a required dependency. No EIL installation in clean-core CI. Reuse requires a separate source, license, dependency, hook, DocType, permission, migration and behavior review.
 6. Coretax exchange is file-based and workflow-specific. Use XML, official Excel/converter, or another file format only where current official DJP documentation prescribes it. An authorized human performs final import/upload and all portal-side steps. No DJP API or browser automation is in scope.
 
 ## Consequences
 
 ### Positive
-- One ledger and one accounting source of truth.
-- No cross-ERP invoice/payment/GL synchronization.
-- Lower runtime, hosting, upgrade and operational complexity.
-- Lumivara-specific logic and UX remain under Lumivara source control.
-- ERPNext core can remain close to upstream and independently tested.
+- Clear separation between operational distribution and accounting/tax responsibilities.
+- Odoo localization/accounting workflows can be evaluated independently from ERPNext operations.
+- One authoritative GL and AR/AP ledger, provided integration safeguards prevent duplicate postings.
+- Lumivara integration and reconciliation logic remain under Lumivara source control.
 
 ### Trade-offs
-- Lumivara must perform a rigorous native accounting fit-gap and golden-scenario test pack.
-- Indonesian tax workflows, format adapters, statutory reporting and practitioner-reviewed rules require dedicated development.
+- Odoo edition/version, localization modules, license, hosting and Indonesian tax coverage require a formal fit-gap and practitioner review.
+- ERPNext-to-Odoo integration introduces synchronization, idempotency, correction, cancellation, retry and reconciliation complexity.
+- ERPNext native invoice/stock GL behavior must be disabled, isolated or otherwise controlled without breaking operational stock workflows.
 - EIL code cannot be installed wholesale; useful ideas must be audited and reimplemented/adapted carefully with license obligations respected.
 - Official Coretax file formats and manual portal steps can change; registry and fixtures need active maintenance.
 
 ## Guardrails
-- Never create a parallel GL or AR/AP ledger.
+- Never create a parallel GL or AR/AP ledger; Odoo is the only live accounting ledger.
 - Tax calculations must be reproducible and must not silently alter GL postings.
 - Tax-only fields must not become mandatory on unrelated ERPNext core transactions.
 - Do not claim a file is submitted/accepted without portal evidence.
@@ -44,6 +44,6 @@ ERPNext already contains a mature native double-entry accounting engine and stan
 
 ## Verification and follow-up
 - P1 clean-core CI run #24 (49913521653) passed the selected install/smoke/procure-to-pay/order-to-cash regression steps; this is not a full accounting/tax sign-off.
-- P4: complete the golden accounting scenarios in FINANCE_ACCOUNTING_FIT_GAP.md.
-- P5: complete official workflow/format registry, tax rule matrix, golden files and tax-to-GL reconciliation.
+- P4: select/verify Odoo edition, version and Indonesian localization; define and test the ERPNext↔Odoo integration contract and golden accounting scenarios in FINANCE_ACCOUNTING_FIT_GAP.md.
+- P5: verify Odoo tax/localization coverage, official workflow/format registry, golden files and tax-to-GL reconciliation.
 - Keep ROADMAP.md as the authoritative phase/status source.
