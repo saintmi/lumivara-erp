@@ -177,7 +177,7 @@ Every row above will be re-verified against the installed pinned stack during P1
 
 ## 11. Architecture and verification update — 2026-12-17
 
-- Owner-confirmed: ERPNext native Accounting/GL is the sole accounting system of record. Odoo is not selected as a runtime dependency or parallel ledger.
+- Owner-confirmed: ERPNext is the operational ERP for commercial and inventory execution. Odoo is selected as the sole accounting/tax platform and GL/AR/AP system of record. ERPNext native accounting/GL behavior must be controlled to prevent a parallel ledger; see ADR-007 and the P4 integration gate.
 - P1 clean-core CI run #24 (49913521653) passed. Verified scope: pinned Frappe bench initialization, ERPNext install, P1 smoke assertions, test dependency install, and selected procure-to-pay/order-to-cash regression modules. This does not close P1 by itself.
 - Finance rows F1–F12 remain classified as native/configuration candidates. P4 must prove actual Lumivara accounting behavior with golden scenarios for purchases, sales, discounts, landed costs, returns, stock valuation, payments, tax postings, multi-branch dimensions and period close.
 - EIL is optional reference only. The audit findings in §6.1 are source-level observations at a specific commit, not a full security or correctness audit.
