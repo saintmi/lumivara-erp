@@ -161,4 +161,18 @@ The artifact was downloaded and inspected, not merely inferred from the green ba
 2. Add batch/serial end-to-end traceability and negative tests proving expired/quarantined/blocked stock cannot be allocated through normal workflows. FEFO auto-allocation itself is a P3 feature unless P1 is only validating the native baseline.
 3. Record exact candidate tags/SHAs and compatibility matrix; test migrations on a clean disposable site and assess patch upgrade behavior before pin ratification.
 4. Keep P1 green with EIL absent. EIL's optional adapter review remains separate and must never reintroduce its mandatory Branch NITKU behavior into core flows.
-5. Review CI deprecation warnings from GitHub Actions currently forcing Node 24 for action versions that still target Node 20; this is non-blocking for run #24 but should be addressed in workflow maintenance.
+5. The previous Node 20 action-runtime warning was addressed by upgrading checkout to v7.0.1, setup-python to v7.1.0, setup-node to v7.2.0 and upload-artifact to v7.0.2; all four action manifests declare node24. Revalidation is P1 run #25 (49946091341), currently in progress at the time of this update.
+
+
+## 11. CI workflow maintenance
+
+On 2026-12-17, the workflow action dependencies were upgraded after inspecting the official action manifests and confirming their runtime is Node 24:
+
+| Action | Previous | Updated | Runtime evidence |
+|---|---|---|---|
+| actions/checkout | v4 | v7.0.1 | action.yml: node24 |
+| actions/setup-python | v5 | v7.1.0 | action.yml: node24 |
+| actions/setup-node | v4 | v7.2.0 | action.yml: node24 |
+| actions/upload-artifact | v4 | v7.0.2 | action.yml: node24 |
+
+The update triggered [P1 run #25](https://github.com/saintmi/lumivara-erp/actions/runs/49946091341). At the time of this documentation update, its Frappe bench initialization step was still running; no result is claimed yet.
