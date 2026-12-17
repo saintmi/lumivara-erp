@@ -18,7 +18,7 @@ The product must serve two related but distinct product lifecycles:
 - **Medical equipment:** high-value, serialised assets sold to hospitals/clinics/labs, requiring supplier-to-customer traceability, installation, commissioning, acceptance, warranty, preventive maintenance, calibration and service history.
 - **Medical consumables:** batch/lot-managed stock with manufacturing/expiry dates, FEFO allocation, quarantine/release, returns and rapid recall traceability.
 
-Finance/accounting and Indonesian tax are core product workspaces, not later add-ons. ERPNext native Accounting remains the single General Ledger and accounting system of record. Lumivara will own Indonesian finance-policy, tax, reporting, validation and Coretax file-workflow extensions. Odoo is not selected as a runtime dependency or second accounting ledger. UX and frontend are product architecture and must be designed and tested before broad module implementation.
+Finance/accounting and Indonesian tax are core product workspaces, not later add-ons. ERPNext remains the operational ERP and system of record for commercial and inventory execution; Odoo is the selected accounting and tax platform and the sole accounting General Ledger/AR/AP system of record. The integration boundary must prevent duplicate accounting postings and reconcile operational source documents to Odoo. UX and frontend are product architecture and must be designed and tested before broad module implementation.
 
 ### Product success principles
 
@@ -34,7 +34,7 @@ Finance/accounting and Indonesian tax are core product workspaces, not later add
 - Keep upstream Frappe/ERPNext close to upstream; custom behavior belongs in Lumivara app(s).
 - Pin exact compatible versions before any reproducible build or production deployment; do not follow moving branches in production.
 - Treat all release/version claims as candidates until verified in an installable POC and CI.
-- Keep ERPNext native accounting/GL as the single accounting engine. Build Lumivara-owned finance policy and Indonesian tax capabilities as independently tested Frappe extensions; do not introduce Odoo or another parallel ledger.
+- Use Odoo as the sole accounting and tax ledger/platform; ERPNext remains the operational/commercial/inventory system. Do not maintain parallel GL or AR/AP ledgers. Define and test a one-way, idempotent operational-event/accounting integration before enabling financial posting in either system.
 - Isolate Indonesian tax rules and Coretax exchange from ERPNext core. Treat EIL as an optional, independently audited code reference/adapter—not a required dependency. Coretax exchange is workflow-specific and may require official XML, Excel workbooks, converter output or other DJP-prescribed files. Determine the exact format per document/report from current official specifications; never assume Excel is universal. Authorized users perform final manual import/upload and submission in Coretax. Do not build or assume a DJP/Coretax API.
 - Separate physical receipt, quality/administrative release and commercial availability where the risk profile requires it.
 - Never let expired, quarantined, recalled or otherwise blocked stock be picked by a normal workflow.
@@ -82,7 +82,7 @@ Finance/accounting and Indonesian tax are core product workspaces, not later add
 - Complete equipment 360 history.
 
 ### 3.5 Finance and accounting
-- ERPNext native Accounting is the sole accounting engine and General Ledger system of record; do not create a second ledger or duplicate AR/AP subledgers.
+- Odoo owns the sole General Ledger, AR/AP, accounting periods, bank reconciliation and statutory accounting/tax workflows. ERPNext remains the source of operational commercial and inventory events; it must not create a second live accounting ledger.
 - Indonesian chart of accounts, accounting policies, fiscal periods, dimensions, branches, cost/profit centers and project accounting.
 - AR/AP, aging, collections, payment allocation, supplier payments and credit controls.
 - Cash/bank, bank statement import, matching and reconciliation.
@@ -90,7 +90,7 @@ Finance/accounting and Indonesian tax are core product workspaces, not later add
 - Budget controls, financial statements, cash-flow and management reporting.
 - Stock valuation, landed cost, revenue/expense recognition and tax-account mapping.
 - Reconciliation between commercial documents, stock valuation, tax subledgers/registers and the General Ledger.
-- Lumivara Finance Policy layer: effective-dated posting rules, approval controls, exception queues and reproducible accounting decisions, implemented through supported ERPNext extension points.
+- Odoo configuration/localization owns accounting policy, posting, AR/AP and tax execution. Lumivara owns the integration contract, operational-to-accounting mapping, validation, reconciliation, exception UX and audit evidence across ERPNext and Odoo.
 
 ### 3.6 Indonesia tax and compliance operations
 - Lumivara-owned tax subledger/register linked to ERPNext source documents and GL entries; tax calculations must not silently mutate accounting postings.
@@ -159,19 +159,19 @@ Use these sources as design references, not as proof that Lumivara has implement
 ## 5. Platform and architecture direction
 
 ### 5.1 Platform and finance architecture
-Frappe Framework + ERPNext v16 remains the selected platform candidate, subject to P1 evidence and exact version ratification. ERPNext native Accounting is retained as the sole accounting engine and General Ledger. Lumivara will extend it through a separately versioned, Lumivara-owned Frappe application and tested configuration; it will not run Odoo as a second accounting platform.
+Frappe Framework + ERPNext v16 remains the selected operational ERP platform, subject to P1 evidence and exact version ratification. Odoo is selected as the separate accounting and tax platform and sole GL/AR/AP system of record. ERPNext remains authoritative for commercial operations and inventory; Odoo receives approved accounting events/documents through a controlled, idempotent integration. The detailed posting boundary and treatment of ERPNext's native GL-generating invoices/stock valuation must be resolved and tested before P4/P5 implementation or production use.
 
-Indonesia tax strategy: implement Lumivara-owned Finance Policy and Tax Engine capabilities using supported ERPNext/Frappe extension points. EIL is optional reference code only until an independent source, license, security, compatibility and behavior audit proves specific components safe to reuse. No EIL installation is required for core ERPNext compatibility CI. Coretax is file-based for Lumivara: each tax workflow must use the exact currently prescribed official format. Applicable bulk workflows may use XML; other workflows may use official Excel templates/converters. An authorized user reviews and manually imports/uploads in Coretax, completes any required validation/signature/submission steps, and records actual receipt/status evidence. No DJP/Coretax API or automated browser submission is assumed.
+Indonesia accounting/tax strategy: use Odoo for accounting, Indonesian localization/tax capabilities and statutory preparation, subject to version/license/localization/security and real workflow verification. ERPNext remains operational; Lumivara owns the cross-system integration, reconciliation and operational UX. Coretax exchange remains workflow-specific and evidence-led: use XML, official Excel/converter or another prescribed format only when current official DJP/Coretax instructions confirm it. An authorized user performs final portal steps unless a supported official integration is independently verified; do not assume a DJP/Coretax API or automatic submission. EIL remains optional reference code and is not required for ERPNext core CI.
 
 ### 5.2 Repository boundaries
 - saintmi/lumivara-erp: project control plane, roadmap, architecture, fit-gap, UX references, ADRs, test plans and deployment/rehearsal configuration.
-- Dedicated Lumivara Frappe app repository: owned DocTypes, hooks, workspaces, pages, reports, Finance Policy, Tax Engine, Coretax file adapters and tests. Repository creation and ownership are P0/P1 deliverables, not an implicit assumption.
+- Dedicated Lumivara Frappe app repository: owned DocTypes, hooks, workspaces, pages, operational controls, ERPNext↔Odoo integration adapters, reconciliation queues and tests. Odoo configuration/custom modules and deployment are governed separately; do not embed Odoo as an ERPNext app.
 - Upstream Frappe/ERPNext remain pinned dependencies; do not copy full upstream source into the control-plane repository.
 - EIL is not a required dependency. Any reused code must be copied/adapted only after license and provenance review, with notices and obligations preserved.
 - Fork upstream only when a documented blocker cannot be solved via supported extension points.
 
 ### 5.3 Architecture safeguards
-- ERPNext remains system of record for commercial, inventory and accounting transactions. Its native General Ledger is the single accounting ledger; Lumivara tax registers/subledgers provide tax-specific classification and reconciliation without creating a parallel ledger.
+- ERPNext is system of record for commercial and inventory execution. Odoo is system of record for accounting, AR/AP, GL and tax. Exactly one system may post each accounting event. Integration must be idempotent, replay-safe, traceable and reconciled; ERPNext GL-generating document behavior must be explicitly controlled so it cannot become a parallel live ledger.
 - Do not duplicate native DocTypes or GL logic without fit-gap evidence.
 - Custom app owns distributor domain logic and UX.
 - All critical validations execute server-side; client UI is not a security boundary.
@@ -244,7 +244,7 @@ ADR-001 accepts **Hybrid Desk-first** as the technical architecture baseline: ER
 - **Exit:** tested end-to-end distribution flows; batch/serial traceability; FEFO/hold/recall controls; role permissions and audit trail.
 
 ### P4 — Finance and accounting
-- [ ] Confirm ERPNext native Accounting fit-gap against Lumivara's real Indonesian distribution accounting scenarios; do not replace the native GL.
+- [ ] Complete Odoo accounting/tax fit-gap, localization and license/security review; confirm the Odoo GL/AR/AP configuration as the sole accounting ledger.
 - [ ] Finalize Indonesian chart of accounts and accounting policy with finance owner/practitioner.
 - [ ] Configure AR/AP, payment terms, credit controls, allocation, cash/bank and bank reconciliation.
 - [ ] Configure GL, dimensions, cost centers, branches, projects, fixed assets and depreciation as applicable.
@@ -254,7 +254,7 @@ ADR-001 accepts **Hybrid Desk-first** as the technical architecture baseline: ER
 - **Exit:** signed accounting mapping; reconciled transaction-to-GL tests; finance users accept workflows and reports.
 
 ### P5 — Indonesian tax and regulatory evidence
-- [ ] Define Lumivara-owned Finance Policy and Tax Engine extensions; do not require EIL or Odoo for ERPNext core/accounting operation.
+- [ ] Define Odoo Indonesian accounting/tax configuration and the ERPNext↔Odoo integration contract; keep EIL optional and do not make it an ERPNext core dependency.
 - [ ] Map NPWP/NIK/NITKU and company/branch tax profiles without imposing unverified mandatory fields on unrelated ERPNext workflows.
 - [ ] Validate PPN input/output cases, effective-dated rates, DPP/discount/rounding rules and applicable tax categories with a qualified Indonesian tax practitioner.
 - [ ] Inventory each Coretax workflow and determine its current official exchange mechanism (XML, official Excel template/converter, or other documented file format); record official source, effective date and manual steps per workflow.
@@ -339,7 +339,7 @@ The 90% target is evaluated as workflow-quality similarity, not visual cloning:
 - ADR-003 FEFO: custom allocator only if P1 proves native gap; validate at P1/P3.
 - ADR-004 Recall: use native traceability source data plus Lumivara Recall Case; validate at P3.
 - ADR-005 Coretax exchange: **XML and/or official Excel/converter formats as prescribed per workflow; manual final Coretax operation; no API integration**.
-- ADR-007 Finance and accounting: **ERPNext native Accounting/GL is the sole accounting system of record; Lumivara extends it; Odoo is not a runtime dependency or parallel ledger**.
+- ADR-007 Finance and accounting: **ERPNext is the operational ERP; Odoo is the sole accounting and tax platform/GL; Lumivara integrates and reconciles the two without duplicate postings**.
 - ADR-006 Equipment lifecycle: native serial/maintenance capabilities plus Lumivara registry/service extensions; validate at P6.
 
 ## 10. Supporting document register
@@ -356,11 +356,11 @@ The 90% target is evaluated as workflow-quality similarity, not visual cloning:
 | [SCREEN_INVENTORY.md](docs/SCREEN_INVENTORY.md) | Evidence-based reference screen inventory | UX evidence only |
 | [IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Detailed build tickets, role matrix and test execution plan | Execution detail; subordinate to this roadmap |
 | [INDONESIA_TAX_FILE_WORKFLOW.md](docs/INDONESIA_TAX_FILE_WORKFLOW.md) | Workflow-specific XML/Excel/converter registry, validation/export, manual Coretax handoff and audit workflow | P5 tax specification; requires official DJP schemas/templates and practitioner review |
-| [FINANCE_ACCOUNTING_FIT_GAP.md](docs/FINANCE_ACCOUNTING_FIT_GAP.md) | ERPNext native accounting ownership, Indonesian accounting policy gaps and 20 golden accounting scenarios | P4 verification plan; native GL remains system of record |
+| [FINANCE_ACCOUNTING_FIT_GAP.md](docs/FINANCE_ACCOUNTING_FIT_GAP.md) | Odoo accounting/tax fit-gap, integration boundary and 20 golden accounting scenarios | P4 verification plan; Odoo is sole accounting ledger |
 | [P1_PLATFORM_VALIDATION.md](docs/P1_PLATFORM_VALIDATION.md) | P1 clean-core installation, exact pins, CI evidence and exit criteria | P1 validation evidence; this roadmap governs status |
 | [LICENSE_DEPENDENCY_REGISTER.md](docs/LICENSE_DEPENDENCY_REGISTER.md) | Open-source licenses, runtime/build dependencies, optional integrations and source-ownership controls | Initial register; full SBOM and legal review remain P0 work |
 | [SECURITY_DATA_HANDLING.md](docs/SECURITY_DATA_HANDLING.md) | Secrets, data classification, test data, access/audit, backup and incident handling baseline | Baseline policy; detailed threat model and retention schedule remain P7 work |
-| [ADR-007](docs/adr/ADR-007-erpnext-accounting-lumivara-finance-tax.md) | Owner-confirmed decision: ERPNext native GL plus Lumivara-owned Finance & Tax; no Odoo runtime or second ledger | Accepted architecture decision |
+| [ADR-007](docs/adr/ADR-007-erpnext-accounting-lumivara-finance-tax.md) | Owner-confirmed decision: ERPNext operational ERP + Odoo sole accounting/tax platform; integration must prevent duplicate postings | Accepted architecture decision |
 | ADR files (planned) | Decision context and alternatives | A decision is active only when referenced/ratified here |
 
 **Document maintenance rule:** when scope, phase, version, frontend architecture, tax approach or acceptance criteria change, update this roadmap first or in the same reviewed change as the supporting document. Never leave contradictory phase labels or “selected” decisions in companion docs.
@@ -381,9 +381,10 @@ The 90% target is evaluated as workflow-quality similarity, not visual cloning:
 **Owner-confirmed decision:** Coretax/DJP integration is file-based for Lumivara, using the exact official file format prescribed for each workflow. This may be XML, official Excel workbook/converter output, or another officially documented format. An authorized user performs the final manual import/upload and portal-side steps. Do not design, implement, test, or document a presumed DJP API. Do not display “submitted”, “accepted”, or “approved” merely because a file was generated.
 
 **Architecture consequences**
-- ERPNext remains the operational, financial and accounting system of record; native ERPNext GL remains the sole ledger.
-- Lumivara Finance Policy and Tax Engine extensions own Indonesian-specific accounting policy, tax classification, tax registers, file mapping, validation, reconciliation and audit evidence.
-- Odoo is not selected for runtime use; do not add Odoo as a second accounting engine or introduce cross-ERP reconciliation.
+- ERPNext remains the operational system of record for sales/purchasing execution, stock, batch/serial and distribution workflows.
+- Odoo is the selected accounting and tax platform and sole GL/AR/AP system of record. No parallel live GL or AR/AP ledger is permitted.
+- Lumivara owns the ERPNext↔Odoo integration contract, event mapping, idempotency, reconciliation, exception handling and audit evidence.
+- Odoo version, edition, Indonesian localization, tax capabilities, hosting, security and licensing must be verified before selecting the production deployment profile.
 - EIL is not a required dependency for platform installation, P1 CI, or core ERP workflows. Its code may be audited as a source of reusable ideas, but no EIL capability is accepted without independent evidence.
 - Use a versioned official format registry for each workflow. Store XML schemas or official Excel templates/converter fixtures as applicable. A format revision change must be detectable and reviewed; do not silently map fields or columns. Detailed specification: [INDONESIA_TAX_FILE_WORKFLOW.md](docs/INDONESIA_TAX_FILE_WORKFLOW.md).
 - Export pipeline: select period and eligible records → validate identities/classification/effective-dated rules → calculate/reconcile DPP/PPN/PPh → render the exact official file format for that workflow (XML, Excel/converter output or another documented format) → row/record-level validation report → authorized user review → manual import/upload and completion of Coretax's required steps → record receipt/reference/status from actual evidence.
@@ -398,13 +399,13 @@ The 90% target is evaluated as workflow-quality similarity, not visual cloning:
 
 ## 13. Architecture decision update — Lumivara-owned Finance & Tax (2026-12-17)
 
-**Owner-confirmed direction:** ERPNext remains the platform and native accounting engine. The owner considered separating accounting/tax into Odoo, then accepted the recommendation to retain ERPNext and build Lumivara-owned Finance & Tax capabilities on top of its mature native Accounting/GL. Odoo is not selected as a runtime dependency, accounting system, or second ledger. No parallel accounting database or duplicated GL is to be introduced.
+**Owner-confirmed direction (supersedes the earlier ADR-007 text):** ERPNext remains the operational ERP for distribution, purchasing, sales, inventory, batch/serial traceability and service workflows. Odoo is selected for accounting and Indonesian tax because those workflows have distinct maturity/localization needs. Odoo is the sole accounting GL and AR/AP system of record; ERPNext must not run a second live ledger. The integration boundary is not yet implementation-approved: in particular, the treatment of ERPNext Sales Invoice/Purchase Invoice and stock valuation postings must be proven so the same business event cannot post twice. This is a required P4 architecture gate, not permission to deploy either system.
 
 ### 13.1 Why this decision
 - ERPNext already provides double-entry GL, AR/AP, payment allocation, bank reconciliation, fixed assets/depreciation, dimensions/cost centers, budgeting, period closing and financial statements. P4 must verify these capabilities against real Lumivara scenarios rather than reimplement them.
 - The unresolved local gap is Indonesian accounting policy, tax classification, statutory tax file workflows, reporting, reconciliation and UX—not the absence of a general accounting engine.
-- A second ERP would create duplicated master data, invoice lifecycle, payment state, ledger balances, period close and cross-system reconciliation, while increasing hosting, upgrade and operational complexity.
-- Odoo may remain a design/research reference only. No Odoo Community/Enterprise code or service is to be installed in production without a new owner-approved ADR.
+- Running two systems without a defined boundary can duplicate master data, invoices, payment state, stock valuation and ledger postings. This is controlled by assigning operational ownership to ERPNext and accounting/tax ownership to Odoo, then enforcing a versioned integration contract and reconciliation.
+- Odoo is an intended runtime platform for accounting/tax, but edition, version, localization modules, hosting and license must pass the P4/P5 verification gates before production selection.
 
 ### 13.2 Ownership and boundaries
 - ERPNext owns the authoritative GL, AR/AP, accounting documents, payment entries, bank reconciliation, fixed assets, stock valuation and financial statements.
@@ -418,17 +419,17 @@ The 90% target is evaluated as workflow-quality similarity, not visual cloning:
 Coretax exchange is file-based, but Excel is not a universal upload format. Determine the prescribed official mechanism separately for each workflow: XML where Coretax provides an XML import schema/template; Excel workbook and/or DJP converter-generated XML where the official procedure prescribes that route; other file types only when a current official DJP source explicitly documents them. For every format, retain official source URL, retrieval date, template/schema version, effective period, checksum, sanitized golden fixtures and exact manual user steps. Exported files are not evidence of submission or acceptance. No API, automatic browser upload or stored Coretax credentials.
 
 ### 13.4 Implementation guardrails
-- First finish P1 clean-core ERPNext proof and document exact pinned versions/test coverage.
-- P4 must perform a native accounting fit-gap and golden posting scenarios before any custom accounting feature is approved.
-- P5 must build tax capabilities incrementally, beginning with the highest-value verified workflow; no tax rate or template structure may be guessed.
+- Finish P1 clean-core ERPNext operational proof and document exact pinned versions/test coverage.
+- P4 must select and validate Odoo edition/version/localization, define the ERPNext↔Odoo posting contract, prevent duplicate ERPNext GL postings, and pass golden accounting scenarios.
+- P5 must validate Odoo's Indonesian tax/localization capabilities against current official workflows and Coretax file requirements; no tax rate or template structure may be guessed.
 - EIL remains optional reference material. Audit its source, dependencies, hooks, DocType changes, permission effects, XML behavior and license before any reuse. Core CI must pass with EIL absent.
 - All new finance/tax code must be owned in a Lumivara repository, independently tested, permission-checked, upgrade-tested and documented.
 - No production deployment or migration is authorized by this decision.
 
 ### 13.5 Immediate execution order
 1. Close P1 evidence review for run #24 (49913521653): inspect the workflow artifact and regression test list; record exactly what passed and what remains untested.
-2. Audit ERPNext native Accounting and create a scenario-based finance fit-gap matrix.
-3. Audit EIL as optional source code only; identify reusable logic and core-invasive changes.
+2. Validate the owner-selected Odoo accounting/tax platform and define the ERPNext↔Odoo integration and single-ledger contract.
+3. Audit Odoo edition/version/localization/licensing/security and Coretax workflow coverage; retain EIL as optional ERPNext reference code only.
 4. Reconcile ARCHITECTURE.md, ERPNext_FIT_GAP.md, FINANCE_ACCOUNTING_FIT_GAP.md and INDONESIA_TAX_FILE_WORKFLOW.md with this decision. **Completed in commits 8b1eafb, d3e8d59, c0876cb, dc798b8 and 72efc2d.**
 5. Continue P1 core transaction proof, then enter P2/P3/P4 only according to the gates and dependencies in this roadmap.
 
