@@ -188,21 +188,21 @@ The phase names below are authoritative. Supporting documents must use these pha
 - [x] Create architecture, fit-gap and UX baseline documents.
 - [x] Capture owner-provided Digikes screenshots and inventory.
 - [ ] Configure branch protection, review policy and repository access.
-- [ ] Establish ADR register and decision owner.
+- [x] Establish ADR register and decision owner (ADR-007 accepted; ADR index maintained in ROADMAP/ARCHITECTURE).
 - [ ] Establish license/dependency register and secret-handling policy.
 - **Exit:** authoritative docs aligned; no contradictory phase/architecture claims; repo governance agreed.
 
 ### P1 — Platform compatibility and ERPNext proof
 
-**Live status (2026-12-17):** [run 49908115848](https://github.com/saintmi/lumivara-erp/actions/runs/49908115848) confirms pinned Frappe bench initialization, ERPNext/EIL installation, migrations, EIL asset build and P1 smoke assertions all pass. The EIL standalone diagnostic reports 14 passed / 14 failed. Full site-integrated test discovery then fails before executing tests because the pinned upstream EIL `tests/test_utils.py` replaces both `sys.modules['frappe']` and `sys.modules['frappe.utils']` with a `MagicMock` at import time. This pollutes the Frappe test runner and makes a later import of the real, present `frappe.utils.xlsxutils` fail with "'frappe.utils' is not a package". This is upstream test isolation damage, not a missing Frappe v16 module. The same diagnostic also shows stale legacy module patch paths, mocked behavior assertions and an outdated DocType expectation. Corrective workflow [commit d4f69f5](https://github.com/saintmi/lumivara-erp/commit/d4f69f5023862e90414962758d82345d03af48f2) keeps the upstream suite visible but non-gating and replaces full-app discovery with an isolated site-integrated install test module; it also retains installation of `freezegun~=1.5.5` before ERPNext regression. A fresh CI run and evidence review are required. P1 remains open; do not ratify version pins yet.
+**Live status (2026-12-17):** Clean-core P1 run #24 [49913521653](https://github.com/saintmi/lumivara-erp/actions/runs/49913521653) completed PASS. The artifact confirms Frappe 16.66.0 (SHA e3c5247fffaa20697c84d6acbda7e3d493c01d21), ERPNext 16.63.0 (SHA 316a03a7b660b672b40f23c75c920128a924669e), Python 3.14.10, Node 24.22.3, only frappe and erpnext installed, 12 baseline DocTypes, smoke PASS and 1,132 upstream regression tests PASS across nine modules. This is platform regression evidence, not P1 exit: explicit Lumivara-owned procure-to-pay/order-to-cash transaction and GL assertions and batch/serial negative-state traceability proof remain open. Earlier EIL-coupled run #22 exposed mandatory Branch.branchs_nitku and test-runner pollution; EIL is now optional reference only. P1 run #25 [49946091341](https://github.com/saintmi/lumivara-erp/actions/runs/49946091341) is revalidating the workflow after upgrading all GitHub Actions to Node 24-native releases; it was still in progress at the latest check. P1 remains open and version pins are not yet ratified.
 
 - [x] Create reproducible disposable CI harness with pinned source references and test artifact collection.
-- [ ] Re-verify candidate Frappe/ERPNext/EIL versions from official repositories and compatibility metadata.
+- [ ] Re-verify candidate Frappe/ERPNext versions from official repositories and compatibility metadata; run #24 exact tags/SHAs recorded, final pin ratification remains open.
 - [ ] Build disposable development/staging bench using pinned candidate versions.
-- [ ] Install ERPNext and EIL; run migrations, smoke tests and CI.
+- [x] Install ERPNext core without EIL; run migrations, smoke tests and CI (run #24 PASS; run #25 revalidation in progress). EIL diagnostics remain a separate optional audit.
 - [ ] Prove core flows: customer/supplier/item, PO, receipt, batch/serial capture, SO, delivery, invoice, payment, GL.
 - [ ] Verify serial/batch traceability and inspect FEFO behavior; record exact native gap.
-- [ ] Verify EIL tax fields, XML/export/import behavior and permissions.
+- [ ] Complete optional EIL source/license/permission/export/import audit separately; do not add EIL to core CI or make it a required runtime dependency.
 - [ ] Record licensing, upgrade and deployment compatibility.
 - **Exit:** reproducible install; compatibility matrix; core transaction PoC; test evidence; unresolved critical blockers listed with owner.
 
