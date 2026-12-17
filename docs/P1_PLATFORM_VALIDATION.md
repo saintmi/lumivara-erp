@@ -113,9 +113,9 @@ Latest workflow attempt: [run #36 / 49948774998](https://github.com/saintmi/lumi
 | P1-01 | Install pinned Frappe + ERPNext core in CI | Workflow run + artifact | PASS — run #24 |
 | P1-02 | Verify baseline ERPNext core DocTypes | Smoke artifact | PASS — clean-core run #24 |
 | P1-03 | Verify baseline master/transaction DocTypes | Smoke artifact + regression tests | PARTIAL — 12 core DocTypes checked; expand scenario coverage |
-| P1-04 | Execute procure-to-pay transaction | Purchase Receipt / Purchase Invoice / GL evidence | PARTIAL — upstream regression modules pass; add explicit Lumivara PoC with captured GL assertions |
-| P1-05 | Execute order-to-cash transaction | Sales Order / Delivery Note / Sales Invoice / GL evidence | PARTIAL — upstream regression modules pass; add explicit Lumivara PoC with captured GL assertions |
-| P1-06 | Verify batch/serial capture and traceability | Automated test output | PARTIAL — Batch/Serial regression tests pass; prove end-to-end traceability and blocked-state behavior in Lumivara PoC |
+| P1-04 | Execute procure-to-pay transaction | Purchase Receipt / Purchase Invoice / GL evidence | PARTIAL — Lumivara-owned PO → PR → PI and receipt/invoice GL harness committed; run #36 execution pending |
+| P1-05 | Execute order-to-cash transaction | Sales Order / Delivery Note / Sales Invoice / GL evidence | PARTIAL — Lumivara-owned SO → DN → SI → Payment Entry and GL/outstanding harness committed; run #36 execution pending |
+| P1-06 | Verify batch/serial capture and traceability | Automated test output | PARTIAL — batch/serial lineage, expired-batch rejection and FEFO ordering harness committed; run #36 execution pending |
 | P1-07 | Establish tax adapter strategy and file-based Coretax scope | ROADMAP ADR + P5 test matrix | Decision established; P5 format is workflow-specific (XML and/or official Excel/converter), manual final Coretax operation |
 | P1-08 | Confirm optional tax adapter boundaries and licensing | ADR + source audit | EIL remains optional; no dependency accepted for P1 |
 | P1-09 | Ratify or reject exact platform version pins | ADR + green CI + integrated PoC | OPEN: run #24 green; explicit Lumivara PoC and version/upgrade review remain |
