@@ -44,7 +44,7 @@ P1 run #24 passed the install/smoke and nine upstream regression modules. Exact 
 | Component | Purpose | License | Decision | Required safeguards |
 |---|---|---|---|---|
 | ERPNext Indonesia Localization (EIL) | Reference implementation for Indonesia tax fields, Coretax XML export and XLSX result import | AGPL-3.0 declared in app hooks and LICENSE | Optional audit/reference only; not installed in clean-core CI or required at runtime | Audit exact commit, license, dependencies, hooks, mandatory fields, DocTypes, permissions, import atomicity, XML mapping and tests before reuse |
-| Odoo | Accounting/tax/UX research reference | Community source is LGPL-3.0; Enterprise is proprietary; confirm specific component before any use | Not a runtime dependency, second ERP or ledger | No Odoo installation or code adoption without owner-approved ADR and license review |
+| Odoo | Selected accounting and Indonesian tax platform | Community source is LGPL-3.0; Enterprise is proprietary; confirm exact edition/modules and obligations | Intended runtime for sole GL/AR/AP/tax; production selection gated by P4/P5 version, license, security and localization review | Verify edition, version, module licenses, localization, hosting, security, upgrade and support model before deployment |
 | PJAP providers | Potential optional tax-service channel | Commercial/contract-specific | Not required for core product | No dependency for tax calculation, reporting or Coretax file generation |
 
 EIL source audit commit: 4c5273d14370920f3517fa75780fa497a0787c02. Its Branch custom field branchs_nitku is marked required, and this changes baseline ERPNext Branch creation behavior. See [ERPNext_FIT_GAP.md §6.1](ERPNext_FIT_GAP.md).
@@ -86,6 +86,6 @@ EIL source audit commit: 4c5273d14370920f3517fa75780fa497a0787c02. Its Branch cu
 ## 7. Non-goals
 
 - Do not replace ERPNext merely to claim 100% original code.
-- Do not introduce Odoo, PJAP or another commercial service as a mandatory dependency.
+- Odoo is an owner-selected accounting/tax runtime platform, subject to P4/P5 verification. Do not introduce any additional PJAP or other commercial service as a mandatory dependency without a separate decision.
 - Do not fork upstream without a documented blocker and maintenance capacity.
 - Do not remove or ignore open-source license obligations.
