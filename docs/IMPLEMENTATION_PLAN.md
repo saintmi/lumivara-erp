@@ -80,8 +80,8 @@ Current P1 technical evidence (2026-12-17): run #25 passed 1,132/1,132 upstream 
 
 | ID | Deliverable | Acceptance evidence |
 |---|---|---|
-| P3-00 | Provision dedicated Lumivara app repository | Private `saintmi/lumivara` exists; connected GitHub integration has write access; branch/CI governance enabled. Tracked by [Issue #1](https://github.com/saintmi/lumivara-erp/issues/1). |
-| P3-00a | Bootstrap Frappe app package | `lumivara` installs/migrates on pinned Frappe v16.66.0 / ERPNext v16.63.0; clean-site CI and app test harness pass. |
+| P3-00 | Provision dedicated Lumivara app repository | **PASS (2026-12-17):** private `saintmi/lumivara`, default branch `main`; connected integration push/admin permissions verified. [Issue #1 closed](https://github.com/saintmi/lumivara-erp/issues/1). |
+| P3-00a | Bootstrap Frappe app package | Package, modules, authenticated health endpoint, tests and CI committed in [saintmi/lumivara](https://github.com/saintmi/lumivara); clean-site install/migrate/app-test CI still pending. Tracked by [Issue #4](https://github.com/saintmi/lumivara-erp/issues/4). |
 | P3-01 | Shared master data | Customer/supplier/principal/item/UOM/warehouse and duplicate controls |
 | P3-02 | Procure-to-pay operational workflow | MR/RFQ/PO/receipt/inspection/hold-release/supplier invoice |
 | P3-03 | Order-to-cash operational workflow | Qualification/credit/quotation/SO/allocation/delivery/invoice/return |
