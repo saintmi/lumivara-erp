@@ -601,8 +601,8 @@ The earlier run #28 / `49947606933` failed during Python test discovery because 
 
 ### 13.18 Native outbound QC enforcement implementation — 2026-12-17
 
-- Opened draft [PR #10](https://github.com/saintmi/lumivara/pull/10), branch `feature/p3-native-outbound-qc-guard`, current head `cb2a3a0f6ae53033f31354365ceeb57da7705b21`.
+- Opened draft [PR #10](https://github.com/saintmi/lumivara/pull/10), branch `feature/p3-native-outbound-qc-guard`, current head `0aca0d1e94a2a997a948bcb59f79ed771ebda277`.
 - Adds an opt-in `before_submit` guard for ERPNext Delivery Note, stock-updating Sales Invoice and Stock Entry. Outward Serial and Batch Bundle entries (and legacy direct batch fields) require the latest QC record to be `Released`; missing QC records fail closed. Inward bundles are not blocked.
 - The guard is intentionally disabled by default. Enable only after the inventory owner has reviewed existing batches and assigned explicit Released / Quarantined / Recalled dispositions, using `lumivara_enforce_batch_quality_on_outbound = true` in site configuration. This avoids unexpectedly blocking legacy stock before an approved backfill.
-- Exact-head CI for the latest PR #10 commit is queued/running; earlier attempts failed only Ruff formatting and were corrected. No pass is claimed yet. Do not merge until exact-head package/static and clean-site install both pass.
+- Exact-head CI run #50073995136 for the latest PR #10 commit is running. Earlier exact-head attempts failed only Ruff formatting; formatting was corrected and the latest run must pass both jobs. No pass is claimed yet. Do not merge until exact-head package/static and clean-site install both pass.
 - This closes the implementation gap at code level only; actual ERPNext transaction-path regression and legacy inventory backfill remain activation gates. P3 remains in progress.
