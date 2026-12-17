@@ -1,7 +1,7 @@
 # P1 — Platform Compatibility and ERPNext Proof
 
 Last updated: 2026-12-17  
-Status: **IN PROGRESS — clean ERPNext core CI rerun required after isolating EIL from the platform baseline**  
+Status: **IN PROGRESS — clean-core install and 1,132 upstream regression tests PASS; Lumivara-specific transaction proof and exact pin ratification remain open**  
 Authority: [ROADMAP.md](../ROADMAP.md), Phase P1
 
 ## 1. Purpose and exit criteria
@@ -31,14 +31,14 @@ P1 exit requires:
 | MariaDB | 11.8 | same | Required by current v16 docs |
 | Redis | 7 in CI (Frappe minimum documented as 6+) | same | CI service candidate |
 
-The Frappe and ERPNext patch versions are deliberately recorded independently. Do not assume matching patch numbers are required. The exact pair must pass the install and transaction test suite.
+The Frappe and ERPNext patch versions are deliberately recorded independently. Do not assume matching patch numbers are required. Run #24 records exact commit SHAs: Frappe `e3c5247fffaa20697c84d6acbda7e3d493c01d21`; ERPNext `316a03a7b660b672b40f23c75c920128a924669e`. Installed versions: Frappe 16.66.0, ERPNext 16.63.0, Python 3.14.10, Node 24.22.3. Exact pair remains a candidate until P1 exit and broader compatibility review.
 
-Tax/localization compatibility is intentionally excluded from the P1 platform gate. EIL is optional and will be evaluated separately in P5 only if it provides measurable value without destabilizing ERPNext core.
+Tax/localization compatibility is intentionally excluded from the P1 platform gate. EIL is optional source/reference material only and will be evaluated separately; no EIL dependency is accepted.
 
 ## 3. Automated installation proof
 
 Workflow: [P1 — ERPNext v16 compatibility proof](../.github/workflows/p1-erpnext-v16.yml)  
-Latest inspected completed run: [GitHub Actions run 49909609443](https://github.com/saintmi/lumivara-erp/actions/runs/49909609443) on commit `d4f69f5`. Frappe init, ERPNext install/migration, EIL install/migration/build, smoke assertions and the isolated EIL integration test passed. The first six ERPNext regression modules also passed: Purchase Order (114 tests), Purchase Receipt (246), Batch (38), Serial No (13), Sales Order (153), and Delivery Note (165). Purchase Invoice then failed one of 140 tests because EIL makes `Branch.branchs_nitku` mandatory while the upstream ERPNext test fixture creates a Branch without that localization-only field. This is direct evidence that EIL changes baseline ERPNext behavior and should not be installed in the platform compatibility job. The next CI revision removes EIL from P1 entirely and tests a clean ERPNext core stack. This does not reject the possibility of using selected tax logic later; it keeps tax work in a separate adapter/P5 validation track. P1 remains open.
+Latest inspected completed run: [GitHub Actions run #24 / 49913521653](https://github.com/saintmi/lumivara-erp/actions/runs/49913521653) on commit `5cc2520`. Clean Frappe + ERPNext install/migration, P1 smoke assertions and all nine selected ERPNext regression modules passed. The run executed 1,132 tests: Purchase Order (114), Purchase Receipt (246), Batch (38), Serial No (13), Sales Order (153), Delivery Note (165), Purchase Invoice (140), Sales Invoice (177) and Payment Entry (86). The earlier EIL-coupled run 49909609443 remains important diagnostic evidence: EIL made `Branch.branchs_nitku` mandatory and caused an upstream Purchase Invoice regression fixture to fail. The P1 workflow now excludes EIL entirely. P1 remains open because the clean-core test pass is not the same as Lumivara-specific integrated transaction proof or production pin ratification.
 
 The workflow provisions disposable services (MariaDB 11.8 and Redis 7), installs Python 3.14 / Node 24 / Bench, then:
 
@@ -49,7 +49,9 @@ The workflow provisions disposable services (MariaDB 11.8 and Redis 7), installs
 - runs ERPNext migrations;
 - installs the Frappe-declared `freezegun~=1.5.5` test dependency before upstream ERPNext regression modules;
 - checks ERPNext app installation, Python import identity and baseline core DocTypes;
-- uploads version and smoke-test evidence.
+- uploads version, installed-app, DocType, smoke-test and regression-log evidence.
+
+Run #24 artifact: `lumivara-p1-evidence-49913521653` (artifact ID 17055013820; SHA-256 `358d863afc5b32427325d395da27ceb4d76ff6c4870a5ee721c4d7964d0318a6`). The artifact confirms installed apps are exactly `[frappe, erpnext]`, smoke assertions PASS, and baseline DocTypes include Purchase Receipt, Item, Sales Invoice, Payment Entry, Sales Order, Customer, Delivery Note, Purchase Order, Purchase Invoice, Serial No, Batch and Supplier. Exact commit SHAs are recorded above.
 
 No production credentials, production database, tax identity or customer data are used. The disposable admin password is only a CI test secret-like placeholder and must never be reused outside this workflow.
 
@@ -80,7 +82,7 @@ These are project-documented capabilities, not yet validated against Lumivara's 
 
 The pinned EIL source tree contains dedicated tests for Coretax reference doctypes, Coretax Importer, Coretax XML Exporter, tax invoice export/import, Sales Invoice and utility/setup behavior. These tests are not part of the P1 platform gate. EIL is optional; any future evaluation belongs in P5 and must use a separate disposable site or dedicated compatibility workflow.
 
-The workflow runs upstream ERPNext regression modules for Purchase Order, Purchase Receipt, Batch, Serial No, Sales Order, Delivery Note, Purchase Invoice, Sales Invoice and Payment Entry. These are regression tests from upstream; they do not replace Lumivara-specific integrated scenario tests or prove accounting correctness for every Indonesian tax case.
+The workflow runs upstream ERPNext regression modules for Purchase Order, Purchase Receipt, Batch, Serial No, Sales Order, Delivery Note, Purchase Invoice, Sales Invoice and Payment Entry (1,132 tests in run #24). These are regression tests from upstream; they do not replace Lumivara-specific integrated scenario tests or prove accounting correctness for every Indonesian tax case.
 
 ### EIL open issue audit
 
@@ -100,15 +102,15 @@ The EIL repository's recent CodeQL workflow run on the pinned commit succeeded, 
 
 | ID | Work | Evidence | Status |
 |---|---|---|---|
-| P1-01 | Install pinned Frappe + ERPNext core in CI | Workflow run + artifact | Rerun pending on clean-core workflow |
-| P1-02 | Verify baseline ERPNext core DocTypes | Smoke artifact | PASS on run 49909609443 with EIL installed; clean-core rerun pending |
-| P1-03 | Verify baseline master/transaction DocTypes | Test output | Not implemented |
-| P1-04 | Execute procure-to-pay transaction | Purchase Receipt / Purchase Invoice / GL evidence | Not implemented |
-| P1-05 | Execute order-to-cash transaction | Sales Order / Delivery Note / Sales Invoice / GL evidence | Not implemented |
-| P1-06 | Verify batch/serial capture and traceability | Automated test output | Not implemented |
-| P1-07 | Establish tax adapter strategy and file-based Coretax scope | ROADMAP ADR + P5 test matrix | P1 excluded; P5 will implement official Excel-template export and manual upload handoff |
+| P1-01 | Install pinned Frappe + ERPNext core in CI | Workflow run + artifact | PASS — run #24 |
+| P1-02 | Verify baseline ERPNext core DocTypes | Smoke artifact | PASS — clean-core run #24 |
+| P1-03 | Verify baseline master/transaction DocTypes | Smoke artifact + regression tests | PARTIAL — 12 core DocTypes checked; expand scenario coverage |
+| P1-04 | Execute procure-to-pay transaction | Purchase Receipt / Purchase Invoice / GL evidence | PARTIAL — upstream regression modules pass; add explicit Lumivara PoC with captured GL assertions |
+| P1-05 | Execute order-to-cash transaction | Sales Order / Delivery Note / Sales Invoice / GL evidence | PARTIAL — upstream regression modules pass; add explicit Lumivara PoC with captured GL assertions |
+| P1-06 | Verify batch/serial capture and traceability | Automated test output | PARTIAL — Batch/Serial regression tests pass; prove end-to-end traceability and blocked-state behavior in Lumivara PoC |
+| P1-07 | Establish tax adapter strategy and file-based Coretax scope | ROADMAP ADR + P5 test matrix | Decision established; P5 format is workflow-specific (XML and/or official Excel/converter), manual final Coretax operation |
 | P1-08 | Confirm optional tax adapter boundaries and licensing | ADR + source audit | EIL remains optional; no dependency accepted for P1 |
-| P1-09 | Ratify or reject exact platform version pins | ADR + green CI | Blocked: clean-core regression rerun and P1-03 through P1-06 remain outstanding |
+| P1-09 | Ratify or reject exact platform version pins | ADR + green CI + integrated PoC | OPEN: run #24 green; explicit Lumivara PoC and version/upgrade review remain |
 
 ## 7. Known blockers and honesty rules
 
@@ -133,6 +135,30 @@ The EIL repository's recent CodeQL workflow run on the pinned commit succeeded, 
 
 ## 9. Coretax workflow decision and P1 isolation finding (2026-12-17)
 
-Owner-confirmed Coretax operating model: Lumivara generates and validates the current official Excel workbook template; a user reviews and uploads it manually in Coretax. No DJP/Coretax API, automated browser upload, or automatic submission-status claim is in scope. Store template revision/hash, source-document links, export timestamp, actor and validation report for audit. Record any Coretax receipt/reference/status only from evidence provided by the user or an official result file.
+Owner-confirmed Coretax operating model: Lumivara generates and validates the exact current official file format prescribed for each workflow. Some workflows may use XML; others may use official Excel templates and/or DJP converters. An authorized user performs final manual import/upload and required portal-side steps. No DJP/Coretax API, automated browser upload, or automatic submission-status claim is in scope. Store schema/template revision/hash, source-document links, export timestamp, actor and validation report for audit. Record any Coretax receipt/reference/status only from evidence provided by the user or an official result file.
 
 Run 49909609443 exposed an EIL side effect: the app adds mandatory Branch field `branchs_nitku`, which caused upstream ERPNext Purchase Invoice test `test_offsetting_entries_for_accounting_dimensions` to fail because its fixture did not populate the Indonesia-specific field. Six preceding ERPNext regression modules passed (729 tests total); Purchase Invoice ran 140 tests with one error. The CI workflow and smoke test have now been changed to test ERPNext core without EIL. This is a deliberate separation of platform P1 from optional tax adapter P5, not a claim that EIL is unusable in every deployment.
+
+
+## 10. Run #24 evidence review (2026-12-17)
+
+The artifact was downloaded and inspected, not merely inferred from the green badge.
+
+| Evidence item | Observed result |
+|---|---|
+| Installed apps | frappe, erpnext only — no EIL |
+| Frappe version / commit | 16.66.0 / e3c5247fffaa20697c84d6acbda7e3d493c01d21 |
+| ERPNext version / commit | 16.63.0 / 316a03a7b660b672b40f23c75c920128a924669e |
+| Runtime | Python 3.14.10, Node 24.22.3, Yarn 1.22.22 |
+| Smoke assertions | PASS |
+| Baseline DocTypes | 12 checked: Purchase Receipt, Item, Sales Invoice, Payment Entry, Sales Order, Customer, Delivery Note, Purchase Order, Purchase Invoice, Serial No, Batch, Supplier |
+| Regression modules | 9 modules, 1,132 tests, all PASS |
+| Artifact | ID 17055013820; SHA-256 358d863afc5b32427325d395da27ceb4d76ff6c4870a5ee721c4d7964d0318a6 |
+
+### Remaining P1 work — do not overstate the result
+
+1. Add explicit Lumivara-owned disposable-site scenario scripts that create representative procurement and sales documents and assert resulting GL Entry balances, stock ledger/value effects and document links. Upstream regression tests are broad but are not a substitute for this PoC.
+2. Add batch/serial end-to-end traceability and negative tests proving expired/quarantined/blocked stock cannot be allocated through normal workflows. FEFO auto-allocation itself is a P3 feature unless P1 is only validating the native baseline.
+3. Record exact candidate tags/SHAs and compatibility matrix; test migrations on a clean disposable site and assess patch upgrade behavior before pin ratification.
+4. Keep P1 green with EIL absent. EIL's optional adapter review remains separate and must never reintroduce its mandatory Branch NITKU behavior into core flows.
+5. Review CI deprecation warnings from GitHub Actions currently forcing Node 24 for action versions that still target Node 20; this is non-blocking for run #24 but should be addressed in workflow maintenance.
