@@ -1,3 +1,6 @@
+> **NOTICE — SUPERSEDED / READ-ONLY FROM 2026-12-18**  
+> The single authoritative Lumivara roadmap has moved to [`saintmi/lumivara/ROADMAP.md`](https://github.com/saintmi/lumivara/blob/main/ROADMAP.md), inside the application repository. Do not add new plans or status updates here. This copy is retained temporarily as a migration/archive source; verify the canonical file before archiving this repository.
+
 # Lumivara ERP — Master Roadmap
 
 Last updated: 2026-12-18 (post-merge audit)
