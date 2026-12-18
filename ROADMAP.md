@@ -1,6 +1,6 @@
 # Lumivara ERP — Master Roadmap
 
-Last updated: 2026-12-18  
+Last updated: 2026-12-18 (post-merge audit)
 Status: **Authoritative project control document**  
 Repository: `saintmi/lumivara-erp`  
 Product: Self-hosted ERP for an Indonesian medical-equipment and medical-consumables distributor
@@ -656,3 +656,65 @@ The P3 safety-control foundation is not the same as completion of the full P3 di
 - **Post-merge main CI:** the squash push triggered main-branch run #189 (`50274173410`) covering `ddc9212a`; treat the merge as fully verified only after it completes both jobs. (An earlier roadmap note about a broken push branch filter was an artifact of a corrupted tarball extraction; the real workflow on `main` is `branches: [main]`.)
 - **Constraints honored:** no production deployment; no new Neon DB; the outbound quality guard remains opt-in per site (`lumivara_enforce_batch_quality_on_outbound`) and no global legacy-batch QC enforcement was added without approval; ERPNext remains the operational core and Odoo the accounting authority — the handoff queue creates no GL/AR/AP documents.
 - **Still open before P3 can be called operationally complete** (the §13.21 table governs): live integrated receiving → QC release → FEFO → dispatch workflow regression; legacy-batch disposition and controlled activation of the outbound guard; permission/audit review across roles; Odoo single-ledger/no-double-post proof (P4); Coretax official-template manual upload test (P5); administrator practical trial.
+
+
+### 13.23 Post-merge audit and next execution baseline — 2026-12-18
+
+**Repository truth and exact CI evidence (audited 2026-12-18):**
+- Code repository is `saintmi/lumivara`; authoritative roadmap repository is `saintmi/lumivara-erp`. Keep implementation and control-document changes in their respective repositories.
+- Current `saintmi/lumivara/main` HEAD remains `ddc9212a235832660fb0eae1aa91565d4a492004` (PR #12 squash merge). No later commit is present on main at audit time.
+- PR #12 is merged. Its exact-head clean-site CI run `50269611720` passed and ran 153 tests. This validates the merge candidate at that SHA, but does not override the post-merge main failure below.
+- Post-merge main run #189 (`50274173410`) is **FAILED**: `package-and-static` PASS; clean-site install and migrate PASS; test suite ran 153 tests and failed with one error:
+  `lumivara.tests.test_expiry_alert.TestGenerateExpiryAlerts.test_skips_batches_with_existing_open_alert`.
+  Exact failure: `TypeError: fake_get_doc() takes 1 positional argument but 2 were given`, reached through `frappe.utils.nowdate()` → timezone/System Settings lookup on a cold client cache. This is a test-fixture determinism defect, not evidence of a production-code regression.
+- PR #13 (`fix(p3): make expiry alert skip test independent of settings cache`) was **closed without merge**. Its head commit `068ce0d55674db705d9a88e34d3e205945c9f6e2` changes only `lumivara/tests/test_expiry_alert.py`: supplies explicit `as_of="2026-12-17"` to remove dependence on lazy timezone/cache state. The fix is not in main, and no successful CI run is recorded for that SHA. Do not mark the defect fixed until a fresh PR exact-head CI and subsequent main CI pass.
+- PR #10, #11 and #12 are merged; their implementation remains distinct from live-site configuration, business-process integration proof and administrator UAT. PR #12 delivered recall/disposal/expiry alerts, Odoo handoff queue, supplier authorization evidence and three traceability reports, but does not close the operational P3 gaps listed in §13.21.
+- No production deployment, production migration, live accounting posting, or global outbound QC enforcement is authorized by this audit.
+
+**Current status:**
+- P3 foundation: **substantially implemented / not operationally complete**.
+- CI: **RED on current main** due to the single deterministic expiry-alert test failure above.
+- P4 accounting integration: **BLOCKED** until the ERPNext↔Odoo posting boundary is proven with transaction-to-ledger tests; no dual ledger or duplicate posting is permitted.
+- P5 tax: **OPEN**; Coretax exchange remains workflow-specific official file/template export and manual authorized upload/import. No DJP API assumption.
+- P6 equipment: **partially implemented**; registry/service evidence and private certificate controls exist, while full lifecycle and live role/file access acceptance remain open.
+- P7 readiness/UAT: **NOT STARTED / deferred** until application workflows are genuinely ready for practical use.
+
+**Next execution plan (ordered gates):**
+
+1. **P0 — Restore deterministic CI (immediate, blocking).**
+   - Reopen PR #13 if its branch and exact fix are intact; otherwise create one small fix branch from current main and reapply only the explicit-`as_of` test correction.
+   - Normalize line endings to LF and run formatter/linter before push.
+   - Require exact-head `package-and-static` and `clean-site-install` green. Confirm the test suite passes all 153 tests.
+   - Merge only the tested head; then require a new push-triggered main CI run green on the resulting exact main SHA. If it fails, capture raw job logs and fix the actual failing test; do not label the earlier PR #12 CI as post-merge validation.
+   - Acceptance evidence: PR URL, exact head SHA, run ID, both job conclusions, test count, merge SHA, and post-merge main run.
+
+2. **P3 — Close operational distribution gaps (after CI green; parallel workstreams with explicit file/test ownership).**
+   - **WS-01 master data:** complete customer, supplier and principal lifecycle, external identifiers, authorization/qualification evidence, price lists and customer-specific pricing. Policies that need business decisions remain blocked for owner input; do not invent them.
+   - **WS-02 procure-to-pay:** implement and test the controlled path from PO through native Purchase Receipt/stock posting, batch/serial capture, QC hold/release and supplier invoice. Prove no duplicate receipt, stock ledger or accounting effect. Preserve GRN staging as non-posting intake.
+   - **WS-03 order-to-cash:** complete quotation/SP, customer qualification/credit gate, Sales Order, allocation, Delivery Note, invoice and return/credit workflow. Sales intake remains evidence-only until an explicit conversion action is approved.
+   - **WS-04 batch/serial controls:** add safe allocation/reservation concurrency and one real integrated receiving → QC → FEFO → dispatch regression across native ERPNext transaction paths. Audit legacy batch dispositions before enabling `lumivara_enforce_batch_quality_on_outbound`; keep the guard opt-in until owner approval and backfill evidence.
+   - **WS-05 expiry/recall/disposal:** add integrated recall drill from batch to affected customers, acknowledgement, quarantine of remaining stock, disposal evidence and scheduler verification on a real non-production site.
+   - **WS-06 warehouse operations:** configure/test multi-warehouse permissions, transfer, Stock Reconciliation/opname, UOM conversion and barcode flows. P3 Stock Reconciliation decision remains no machine enforcement of outbound QC; document and test compensating controls.
+   - **WS-07 consignment/loaner:** do not build until actual use cases and ownership/accounting policy are confirmed.
+   - **WS-08 equipment:** complete receipt → serial registration → delivery → installation/commissioning → warranty → PM/calibration → service/retirement evidence, including privacy and role/file access regression.
+   - **WS-09 Odoo handoff:** prove delivery, idempotent retries, dead-letter recovery, reconciliation and duplicate prevention against an actual Odoo test instance. Current queue contract is not proof of transport or ledger posting.
+   - **WS-10 tax operations:** validate each required official Coretax workflow/file format using current official golden fixtures, versioned exports, error reports and manual handoff evidence; do not claim submission/acceptance from file generation.
+   - **WS-11 reporting/UX:** validate the three new reports against realistic transaction fixtures and complete operational dashboards, filters, permissions and drill-downs.
+   - P3 exit remains the §13.21 rule: applicable workflows implemented/configured, integrated automated tests green, permission/audit evidence complete, and no unresolved safety-critical defect. UAT is a later release gate, not a substitute for engineering tests.
+
+3. **P4 — Accounting boundary proof (critical dependency before financial activation).**
+   - Execute the 24 scenarios in `docs/P4_ERPNext_ODOO_POSTING_BOUNDARY.md` against pinned ERPNext/Odoo test instances.
+   - Decide the supported operational stock/valuation pattern with finance owner; prove one and only one accounting ledger, idempotent event delivery, retry/reconciliation and transaction-to-GL results for purchase, sale, return, adjustment and payment.
+   - No Odoo posting integration or production accounting enablement until finance sign-off and all negative duplicate-post tests pass.
+
+4. **P5 — Tax and Coretax evidence.**
+   - Build a workflow-by-workflow official format matrix (XML, official XLSX/template/converter or other prescribed file), effective dates and manual steps.
+   - Test invoice, return/credit note, correction/replacement, withholding and tax-to-GL reconciliation with official fixtures and qualified practitioner review.
+   - Keep manual authorized Coretax upload/import; record returned references/status only from actual operator evidence.
+
+5. **P6 — Equipment completion, then P7 release readiness.**
+   - Finish equipment lifecycle and role-based service evidence tests.
+   - Only after P3–P6 engineering gates pass, run migration rehearsal, backup/restore, security, concurrency/performance, monitoring/runbooks and role-based teacher/admin/business UAT as applicable.
+   - Production go-live requires explicit owner authorization and signed business, finance and tax acceptance. No implied approval.
+
+**Execution discipline:** keep one integration branch per coherent workstream, avoid branch proliferation, parallelize only non-overlapping files/modules, assign a single integrator, and update this roadmap with exact commit/PR/CI evidence after each gate. Never mark a task complete based only on code presence or a mocked unit test.
